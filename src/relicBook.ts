@@ -16,7 +16,14 @@ export const slots = [0, 4, 9];
 export const relicBook = () => ({
   collected: Array<number>(patterns.length * 3).fill(0),
 });
-export const validBook = (s: State) => s.collected.every((n) => n <= 1);
+export const validBook = (s: State) =>
+  (!s.target || canTrack(s, s.target - 1)) && s.collected.every((n) => n <= 1);
+export const tracking = () => ({ target: 0 });
+export const canTrack = (s: State, i: number) =>
+  Number.isInteger(i) &&
+  i >= 0 &&
+  i < s.collected.length &&
+  Math.floor(i / 3) === s.region - 1;
 export const affinity = (family: number) =>
   family < 5 ? family : affinities[family - 5];
 export function rewardIndex(s: State, chance: number) {

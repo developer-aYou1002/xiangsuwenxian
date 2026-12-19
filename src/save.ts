@@ -1,4 +1,4 @@
-import { relicBook, validBook } from "./relicBook.ts";
+import { tracking, relicBook, validBook } from "./relicBook.ts";
 import { settlement, validSettlement } from "./settlement.ts";
 import { mountain, validMountain } from "./mountain.ts";
 import { garden, validGarden } from "./garden.ts";
@@ -144,6 +144,7 @@ export function restore(text: string): State {
     mountain(),
     settlement(),
     relicBook(),
+    tracking(),
     growth(),
     formation(),
     fightState(),

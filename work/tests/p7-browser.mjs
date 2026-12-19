@@ -78,6 +78,15 @@ try {
     await key(p, "catalog");
     assert.match(await p.locator("dialog").innerText(), /天枢帝/);
     await view(p, "catalog" + width);
+    await key(p, "track", 0);
+    assert.equal((await read(p)).target, 1);
+    await click(p, "#pause");
+    await skip(p, 90);
+    await click(p, "#pause");
+    assert.ok((await read(p)).conquests[0] > 1);
+    await key(p, "catalog");
+    await key(p, "track", 0);
+    assert.equal((await read(p)).target, 0);
     await p.close();
   }
   assert.deepEqual(errors, []);

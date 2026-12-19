@@ -453,7 +453,7 @@ function render() {
           : bossWarning(s, w.monster(s) === 3)
         : roleSummary(s) || "自动战斗",
   );
-  text("auto", s.auto ? "自动推进  ✓" : "本关循环  ↻");
+  text("auto", s.target ? "停止追踪" : s.auto ? "自动推进  ✓" : "本关循环  ↻");
   text(
     "score",
     "击败 " +
@@ -662,7 +662,8 @@ function action(b: HTMLButtonElement) {
       s.time = Date.now();
       break;
     case "auto":
-      s.auto = !s.auto;
+      if (s.target) s.target = 0;
+      else s.auto = !s.auto;
       break;
     case "travel":
       w.travel(s, i);

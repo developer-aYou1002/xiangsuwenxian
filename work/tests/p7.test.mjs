@@ -19,3 +19,23 @@ test("十地首领专属灵装按入囊点亮，分解后读档仍保留", () =>
   );
   assert.match(catalog(restore(backup(s))), /篁影剑.*已集/);
 });
+import { track } from "../../src/catalog.ts";
+import { readFileSync } from "node:fs";
+import { advance } from "../../src/save.ts";
+const veteran = () => ({
+  ...restore(readFileSync("work/tests/party-save.json", "utf8")),
+  paused: false,
+});
+test("追踪保留推进偏好，离线循环十地并锁定目标", () => {
+  const s = veteran(),
+    auto = s.auto;
+  assert.ok(!track(s, 29));
+  assert.ok(track(s, 0));
+  advance(s, s.time + 180000);
+  assert.ok(s.conquests[0] > 1);
+  assert.equal(s.region, 1);
+  assert.equal(restore(backup(s)).target, 1);
+  assert.ok(track(s, 0));
+  assert.equal(s.target, 0);
+  assert.equal(s.auto, auto);
+});

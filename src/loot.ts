@@ -170,7 +170,7 @@ export function drop(s: State, chief: boolean, foe: number) {
     family,
     grade,
     gem: 0,
-    locked: false,
+    locked: index >= 0 && s.target === index + 1,
     mods: [],
     mark: 0,
     durability: 100,

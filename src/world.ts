@@ -1,4 +1,4 @@
-import { relicBook } from "./relicBook.ts";
+import { tracking, relicBook } from "./relicBook.ts";
 import { settlement } from "./settlement.ts";
 import { mountain } from "./mountain.ts";
 import { garden } from "./garden.ts";
@@ -145,6 +145,7 @@ export function fresh() {
     ...mountain(),
     ...settlement(),
     ...relicBook(),
+    ...tracking(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -340,6 +341,7 @@ export function travel(s: State, to: number, result = 3, region = 0) {
   wearDown(s);
   closeBattle(s, result);
   s.mode = 0;
+  if (region !== s.region) s.target = 0;
   s.region = region;
   s.stage = to;
   s.wave = 0;
@@ -461,7 +463,7 @@ function reward(s: State): Event {
         s,
         s.stage,
         1,
-        s.auto ? Math.min(lands.length, s.region + 1) : s.region,
+        s.auto && !s.target ? Math.min(lands.length, s.region + 1) : s.region,
       );
       return msg;
     }
