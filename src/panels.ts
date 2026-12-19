@@ -1,3 +1,4 @@
+import { hallPanel } from "./guild.ts";
 import { adventures } from "./adventures.ts";
 import { mapPanel } from "./mapPanel.ts";
 import { lands } from "./atlas.ts";
@@ -196,6 +197,7 @@ ${["诛魔阵 +18% 攻", "御雷阵 +20% 血"].map((n, j) => button("rite", j + 
 }`;
 }
 export function panel(s: State, key: string, i: number) {
+  if (key === "guild") return hallPanel(s);
   if (
     [
       "adventures",

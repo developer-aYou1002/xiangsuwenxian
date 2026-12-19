@@ -1,3 +1,4 @@
+import { manageGuild, hallPanel } from "./guild.ts";
 import { progress, summary, castOrder, finish } from "./surge.ts";
 import { lords, foretold } from "./landlords.ts";
 import { lands, route } from "./atlas.ts";
@@ -204,12 +205,15 @@ function run() {
   if (
     dialog.open &&
     currentPanel &&
-    (s.kills !== kills ||
-      (["team", "tactics", "summary", "war"].includes(currentPanel) &&
-        s.phase === 16 &&
-        s.time !== teamRefresh))
+    (currentPanel === "guild"
+      ? !!s.hall && Math.floor(s.elapsedTicks / 10) !== teamRefresh
+      : s.kills !== kills ||
+        (["team", "tactics", "summary", "war"].includes(currentPanel) &&
+          s.phase === 16 &&
+          s.time !== teamRefresh))
   ) {
-    teamRefresh = s.time;
+    teamRefresh =
+      currentPanel === "guild" ? Math.floor(s.elapsedTicks / 10) : s.time;
     const pos = dialog.scrollTop;
     popup(panel(s, currentPanel, NaN), currentPanel);
     dialog.scrollTop = pos;
@@ -571,6 +575,22 @@ function action(b: HTMLButtonElement) {
         log(summary(s));
       }
       break;
+    case "hall": {
+      const name = (
+        document.querySelector<HTMLInputElement>("#houseName")?.value || ""
+      ).trim();
+      if (!manageGuild(s, b.dataset.act!, i, name) && !s.hall) {
+        text(
+          "naming",
+          "名称需为 2～8 个汉字、英文字母或数字，并满足立宗条件。",
+        );
+        return;
+      }
+      const pos = dialog.scrollTop;
+      popup(hallPanel(s), "guild");
+      dialog.scrollTop = pos;
+      break;
+    }
     case "extra":
       {
         const next = b.dataset.key === "outfit";
@@ -588,6 +608,7 @@ function action(b: HTMLButtonElement) {
           if (
             next ||
             b.dataset.section ||
+            b.dataset.key === "guild" ||
             b.dataset.key === "atlas" ||
             s.fork ||
             b.dataset.key === "adventures"

@@ -121,3 +121,28 @@ test("五路布阵、地形预算、狼群、焰阵、风险报酬与撤离清�
   assert.equal(s.inscriptions + s.cache + s.purse, 0);
   restore(backup(s));
 });
+import { manageGuild } from "../../src/guild.ts";
+test("开宗、派遣、特长、扩建、召回、名称校验与离线交差", () => {
+  const s = veteran(),
+    sect = s.sect;
+  const act = (a, i = 0, n = "听雪宗") => manageGuild(s, a, i, n);
+  assert.ok(!act("found", 0, "<img>"));
+  assert.ok(act("found"));
+  assert.ok(!act("found"));
+  assert.equal(s.sect, sect);
+  assert.ok(act("recruit") && act("recruit"));
+  assert.ok(!act("recruit") && !act("expand"));
+  assert.ok(act("send", 0) && act("send", 4));
+  assert.ok(!act("send", 2) && !act("report"));
+  assert.ok(act("recall", 1) && act("send", 4));
+  advance(s, s.time + 60000);
+  const a = s.herbs,
+    b = s.ore;
+  assert.ok(act("report") && act("report", 1));
+  assert.equal(s.herbs - a, 12);
+  assert.equal(s.ore - b, 10);
+  assert.ok(!act("report") && act("expand") && act("recruit"));
+  restore(backup(s));
+  s.house = "<script>";
+  assert.throws(() => restore(backup(s)));
+});

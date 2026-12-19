@@ -1,3 +1,4 @@
+import { guild } from "./guild.ts";
 import { layout } from "./layout.ts";
 import { labyrinth } from "./labyrinth.ts";
 import { fronts } from "./fronts.ts";
@@ -135,6 +136,7 @@ export function fresh() {
     ...fronts(),
     ...labyrinth(),
     ...layout(),
+    ...guild(),
     ...growth(),
     ...formation(),
     ...fightState(),

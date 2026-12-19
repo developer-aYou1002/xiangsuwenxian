@@ -1,3 +1,4 @@
+import { guild, validGuild } from "./guild.ts";
 import { layout, validLayout } from "./layout.ts";
 import { labyrinth, validLabyrinth } from "./labyrinth.ts";
 import { fronts, validFronts } from "./fronts.ts";
@@ -134,6 +135,7 @@ export function restore(text: string): State {
     fronts(),
     labyrinth(),
     layout(),
+    guild(),
     growth(),
     formation(),
     fightState(),
@@ -184,6 +186,7 @@ export function restore(text: string): State {
         "runs",
         "swarm",
         "march",
+        "assignUntil",
         "threat",
         "wounds",
         "cooldown",
@@ -246,6 +249,7 @@ export function restore(text: string): State {
     !validFronts(s) ||
     !validLabyrinth(s) ||
     !validLayout(s) ||
+    !validGuild(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

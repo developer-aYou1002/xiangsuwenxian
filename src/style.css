@@ -954,3 +954,5 @@ dialog summary{color:#f4d592;cursor:pointer;margin:10px 0}
 .lane button{padding:5px 1px;font-size:13px}
 .lane button:first-of-type{color:#a0f4ed}
 .lane button:last-of-type{color:#ffca87}
+.estate{background:url("./art/atlas/scenery.png") 0 0/200% 500%;image-rendering:pixelated;aspect-ratio:3;border:1px solid #587769;border-radius:6px}
+#houseName{color:#ffe0a1;background:#142625;border:1px solid #517872;border-radius:5px;padding:9px;width:63%;font:inherit}

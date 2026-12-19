@@ -116,6 +116,23 @@ try {
       if (i !== 1) await click(p, "#routes");
     }
     assert.equal((await read(p)).inscriptions, 2);
+    await key(p, "guild");
+    await p.fill("#houseName", "听雪宗");
+    const hall = (a, i = 0) =>
+      click(p, '[data-act="' + a + '"][data-i="' + i + '"]');
+    await hall("found");
+    await hall("recruit");
+    await hall("send", 0);
+    await view(p, "hall" + width);
+    const close = () => click(p, "dialog .close");
+    await close();
+    await click(p, "#pause");
+    await skip(p, 31);
+    await click(p, "#pause");
+    await key(p, "guild");
+    await hall("report");
+    assert.equal((await read(p)).renown, 1);
+    assert.equal((await read(p)).house, "听雪宗");
     await p.close();
   }
   assert.deepEqual(errors, []);
