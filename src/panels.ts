@@ -1,3 +1,12 @@
+import {
+  allyStats,
+  advanceAlly,
+  threshold,
+  limitLevel,
+  realmPrice,
+  professions,
+} from "./followers.ts";
+import { realms } from "./world.ts";
 import { pathsInfo, resonance, switchPath } from "./paths.ts";
 import {
   intrinsic,
@@ -100,6 +109,10 @@ export function panel(s: State, key: string, i: number) {
       ? home(s)
       : library(s);
   }
+  if (key === "promote") {
+    advanceAlly(s, i);
+    return team(s);
+  }
   if (["team", "invite", "swap", "gift"].includes(key)) {
     party(s, key, i);
     return team(s);
@@ -113,7 +126,7 @@ export function panel(s: State, key: string, i: number) {
 }
 function team(s: State) {
   return (
-    "<h2>结伴同行</h2><p>可携两人，双好感 ≥ 3 时合击伤害 +50%。法器每阶提升 3 点助攻基础。余额 " +
+    "<h2>结伴同行</h2><p>上阵历练自动升级，每五级可突破。双好感 ≥ 3 时合击 +50%。余额 " +
     s.gold +
     " 铜</p>" +
     companions
@@ -121,7 +134,7 @@ function team(s: State) {
         const rank = s.bond[i],
           gear = s.relic[i],
           active = s.team.includes(i + 1);
-        return `<article><i class="${portrait(i + 4)}"></i><b>${name} · 好感 ${rank}</b><p>${skill}</p>${rank >= 3 ? "<p>「" + story + "」</p>" : ""}<div class="actions">${button("invite", i, s.unlocked < i ? "通关第 " + i + " 关" : rank === 5 ? "知己" : (rank ? "赠礼 " : "结识 ") + price(rank), s.unlocked >= i && rank < 5 && s.gold >= price(rank))}${rank ? button("swap", i, active ? "离队" : "上阵", active || s.team.includes(0)) + button("gift", i, "法器 +" + gear + (gear < 5 ? " ↑ " + price(gear) : ""), gear < 5 && s.gold >= price(gear)) : ""}</div></article>`;
+        return `<article><i class="${portrait(i + 4)}"></i><b>${name} · 好感 ${rank}</b><p>${skill}</p>${rank ? profile(s, i) : ""}${rank >= 3 ? "<p>「" + story + "」</p>" : ""}<div class="actions">${button("invite", i, s.unlocked < i ? "通关第 " + i + " 关" : rank === 5 ? "知己" : (rank ? "赠礼 " : "结识 ") + price(rank), s.unlocked >= i && rank < 5 && s.gold >= price(rank))}${rank ? button("swap", i, active ? "离队" : "上阵", active || s.team.includes(0)) + button("gift", i, "法器 +" + gear + (gear < 5 ? " ↑ " + price(gear) : ""), gear < 5 && s.gold >= price(gear)) : ""}</div></article>`;
       })
       .join("")
   );
@@ -219,4 +232,13 @@ function pathPanel(s: State) {
       )
       .join("")
   );
+}
+function profile(s: State, i: number) {
+  const { atk, def, crit, hp, interval } = allyStats(s, i),
+    r = s.allyRealm[i],
+    level = s.allyLevel[i] + 1,
+    ready = level === limitLevel(r);
+  return `<div class="allyStats"><b>${professions[i]} · ${realms[r]}　Lv.${level}</b>
+<p>气血 ${hp}　攻击 ${atk}　防御 ${def}<br>暴击 ${crit}%　攻击间隔 ${(interval / 10).toFixed(1)} 秒</p>
+${level === 45 ? "已飞升" : ready ? button("promote", i, "突破 · " + realmPrice(r) + " 铜", s.gold >= realmPrice(r)) : "历练 " + s.allyXP[i] + " / " + threshold(level - 1)}</div>`;
 }

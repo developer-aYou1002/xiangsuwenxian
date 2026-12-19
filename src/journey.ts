@@ -1,3 +1,4 @@
+import { allyStats } from "./followers.ts";
 import type { State } from "./world.ts";
 export const skins = [
   "逐风剑客",
@@ -98,7 +99,7 @@ export function assist(s: State, max: number) {
   for (const id of s.team) {
     if (!id) continue;
     const rank = s.bond[id - 1],
-      power = rank * 2 + s.relic[id - 1] * 3 + s.level;
+      power = allyStats(s, id - 1).atk;
     if (rank >= 3) bond++;
     if (id === 2) s.hp = Math.min(max, s.hp + power);
     damage += power * (id === 1 ? 2 : id === 3 && s.wave === 3 ? 3 : 1);

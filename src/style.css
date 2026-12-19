@@ -832,3 +832,15 @@ body.compact #compact {
 .treasure .actions {
   flex-wrap: wrap;
 }
+.allyStats {
+  clear: both;
+  background: #10282b;
+  padding: 10px 12px;
+  border-left: 2px solid #80c4aa;
+  font-size: 13px;
+  color: #e3cc98;
+  margin: 10px 0;
+}
+.allyStats p {
+  line-height: 1.75;
+}

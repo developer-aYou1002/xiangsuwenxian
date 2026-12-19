@@ -1,3 +1,4 @@
+import { growth, validGrowth } from "./followers.ts";
 import { records, validEncounter } from "./chiefs.ts";
 import { paths } from "./paths.ts";
 import { inventory, validBag } from "./loot.ts";
@@ -61,6 +62,7 @@ export function restore(text: string): State {
   for (const group of [
     { skin },
     party,
+    growth(),
     { pierced },
     training(),
     town(),
@@ -82,18 +84,17 @@ export function restore(text: string): State {
     const v = s[k];
     if (k === "bag") continue;
     if (Array.isArray(sample)) {
-      const cap =
-        k === "outfit"
-          ? 1e14
-          : k === "flank"
-            ? 100000
-            : k === "team"
-              ? 4
-              : k === "bond" || k === "relic"
-                ? 5
-                : ["found", "worn"].includes(k)
-                  ? 3
-                  : 12;
+      const cap = ["allyXP", "allyLevel", "outfit"].includes(k)
+        ? 1e14
+        : k === "flank"
+          ? 100000
+          : k === "team"
+            ? 4
+            : k === "bond" || k === "relic"
+              ? 5
+              : ["found", "worn"].includes(k)
+                ? 3
+                : 12;
       if (
         !Array.isArray(v) ||
         v.length !== sample.length ||
@@ -110,6 +111,7 @@ export function restore(text: string): State {
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||
+    !validGrowth(s) ||
     !validJourney(s) ||
     !validNumbers(s) ||
     s.worn.some((v: number, i: number) => v > s.found[i])

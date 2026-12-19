@@ -1,3 +1,4 @@
+import { growth, earn } from "./followers.ts";
 import { journey, assist } from "./journey.ts";
 import { traits, training, strike } from "./training.ts";
 import { town } from "./town.ts";
@@ -66,6 +67,7 @@ export function fresh() {
     groupSize: 3,
     wins: 0,
     ...journey(),
+    ...growth(),
     ...training(),
     ...town(),
     time: Date.now(),
@@ -237,6 +239,7 @@ function reward(s: State): Event {
   s.kills += s.groupSize;
   s.wins++;
   s.xp += value;
+  earn(s, value);
   s.gold += value * 2;
   const msg: Event = {
     type: "win",

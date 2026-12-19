@@ -1,0 +1,58 @@
+import type { State } from "./world.ts";
+export const professions = ["枪卫", "医修", "弓手", "符师"];
+export const four = () => [0, 0, 0, 0];
+export const growth = () => ({
+  allyXP: four(),
+  allyLevel: four(),
+  allyRealm: four(),
+});
+export const limitLevel = (realm: number) => 5 * (realm + 1);
+export const threshold = (level: number) => 25 + level * 12;
+export const realmPrice = (r: number) => 60 * (r + 1) ** 2;
+export function validGrowth(s: State) {
+  return s.allyRealm.every(
+    (realm, i) =>
+      realm <= 8 &&
+      s.allyLevel[i] >= realm * 5 &&
+      s.allyLevel[i] < limitLevel(realm) &&
+      (s.bond[i] || !(realm || s.allyLevel[i] || s.allyXP[i])),
+  );
+}
+export function allyStats(s: State, i: number) {
+  const level = s.allyLevel[i],
+    realm = s.allyRealm[i];
+  return {
+    atk: s.bond[i] * 2 + s.relic[i] * 3 + Math.floor(level / 2) + realm * 3,
+    hp: [136, 96, 105, 110][i] + level * 9 + realm * 28 + s.bond[i] * 6,
+    def: [5, 2, 3, 3][i] + Math.floor(level / 3) + realm * 2,
+    crit: [7, 4, 14, 6][i] + realm * 2,
+    interval: [14, 19, 12, 16][i] - Math.floor(realm / 3),
+  };
+}
+function levelUp(s: State, i: number) {
+  const max = limitLevel(s.allyRealm[i]) - 1;
+  while (s.allyLevel[i] < max && s.allyXP[i] >= threshold(s.allyLevel[i])) {
+    s.allyXP[i] -= threshold(s.allyLevel[i]);
+    s.allyLevel[i]++;
+  }
+  if (s.allyLevel[i] === 44) s.allyXP[i] = 0;
+}
+export function earn(s: State, xp: number) {
+  for (const id of s.team)
+    if (id) {
+      s.allyXP[id - 1] += xp;
+      levelUp(s, id - 1);
+    }
+}
+export function advanceAlly(s: State, i: number) {
+  if (!s.bond[i]) return false;
+  const r = s.allyRealm[i],
+    cost = realmPrice(r);
+  if (r >= 8 || s.allyLevel[i] + 1 !== limitLevel(r) || s.gold < cost)
+    return false;
+  s.gold -= cost;
+  s.allyRealm[i]++;
+  s.allyLevel[i]++;
+  levelUp(s, i);
+  return true;
+}
