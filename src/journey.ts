@@ -1,3 +1,4 @@
+import { tales } from "./legends.ts";
 import { maxAllies, normalize } from "./formation.ts";
 import { allyStats, alive, healLowest } from "./followers.ts";
 import type { State } from "./world.ts";
@@ -70,6 +71,7 @@ export const companions = [
   ["沈青璃", "花雨伞 · 每击回血", "云关石灯下，是我种下的第一株药草。"],
   ["林知秋", "穿云箭 · 对首领三倍助攻", "我循着一支断箭，追了玄将三年。"],
   ["云知月", "镇魂符 · 每四击封招", "剑冢的符是师父留下的。如今轮到我守山。"],
+  ...tales,
 ];
 export const price = (rank: number) => 30 * (rank + 1) ** 2;
 export function party(s: State, key: string, i: number) {
@@ -86,7 +88,7 @@ export function party(s: State, key: string, i: number) {
   }
   if (
     !["invite", "gift"].includes(key) ||
-    s.unlocked < i ||
+    (i < 4 ? s.unlocked < i : !s.bond[i]) ||
     (key === "gift" && !s.bond[i])
   )
     return false;

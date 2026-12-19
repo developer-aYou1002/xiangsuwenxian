@@ -911,3 +911,5 @@ dialog .actions {
 .metrics th:first-child{text-align:left;white-space:nowrap}
 .metrics th,.metrics td{padding:6px 1px;border-bottom:1px solid #ffffff20;overflow-wrap:anywhere}
 .metrics td:last-child{color:#f1cc80}
+.cast2 {background-image:url("./art/allies0.webp")}
+.cast3 {background-image:url("./art/allies1.webp")}

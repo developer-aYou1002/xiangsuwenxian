@@ -90,6 +90,30 @@ try {
     await close();
     assert.equal((await read(p)).returned, 1);
     assert.equal((await read(p)).solved, 1);
+    await key("home");
+    await key("beasts");
+    await key("hatch", 7);
+    await key("follow", 7);
+    await close();
+    await key("team");
+    for (let j = 0; j < 8; j++) {
+      await key("story", j);
+      await key("story", j);
+    }
+    for (let j = 1; j < 4; j++) await key("swap", j);
+    for (let j = 8; j < 12; j++) await key("swap", j);
+    await view(p, "legends" + width);
+    await close();
+    await click(p, "#pause");
+    await skip(p, 10);
+    await p.waitForTimeout(900);
+    await view(p, "newParty" + width);
+    await click(p, "#pause");
+    await p.reload();
+    await p.waitForSelector("canvas");
+    const roster = await read(p);
+    assert.deepEqual(roster.team, [9, 10, 11, 12]);
+    assert.ok(roster.attacks.slice(8).some(Boolean));
     await p.close();
   }
   assert.deepEqual(errors, []);

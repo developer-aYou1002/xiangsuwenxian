@@ -1,3 +1,4 @@
+import { signature } from "./legends.ts";
 import { pulse } from "./treasures.ts";
 import { enemyLife, teamLifeDelta } from "./metrics.ts";
 import { cast } from "./tactics.ts";
@@ -16,7 +17,7 @@ export const fightState = () => ({
 });
 export function validFight(s: State) {
   return (
-    s.healed <= 4 &&
+    s.healed <= s.bond.length &&
     s.wounds.every(
       (v, i) =>
         (v === fallen || v < allyStats(s, i).hp) &&
@@ -38,8 +39,12 @@ export function injure(
 ): Event {
   const i = id - 1,
     stats = allyStats(s, i);
-  const damage = afterDefense ? raw : Math.max(1, raw - stats.def);
-  s.totals[10 + id] += Math.min(stats.hp - s.wounds[i], damage);
+  const hit = afterDefense ? raw : Math.max(1, raw - stats.def);
+  const damage = id === 9 ? Math.floor(hit * 0.8) : hit;
+  s.totals[2 * s.front.length + id] += Math.max(
+    0,
+    Math.min(stats.hp - s.wounds[i], damage),
+  );
   s.wounds[i] += damage;
   if (s.wounds[i] >= stats.hp) s.wounds[i] = fallen;
   return { type: "hurt", target: id, amount: damage };
@@ -77,8 +82,12 @@ export function act(
   const before = enemyLife(s),
     life = teamLifeDelta(s);
   const blessing = pulse(s, id, heroMax());
+  const unique = signature(s, id, count, stats.atk, heroMax(), enemyMax());
+  blessing.area += unique.area;
   const bonus =
-    blessing.damage + cast(s, i, heroMax(), enemyMax(), deer, stats.atk);
+    unique.damage +
+    blessing.damage +
+    cast(s, i, heroMax(), enemyMax(), deer, stats.atk);
   const base =
     bonus +
     assist(s, heroMax(), [id]) * (critical ? 2 : 1) +
@@ -115,7 +124,7 @@ export function act(
   );
   s.enemy = Math.max(0, s.enemy - amount);
   s.totals[id] += before - enemyLife(s);
-  s.totals[5 + id] += teamLifeDelta(s) - life;
+  s.totals[s.front.length + id] += teamLifeDelta(s) - life;
   if (boss) transition(s, deer, enemyMax());
   if (!s.enemy && !s.flank.some(Boolean) && s.phase < 12) s.phase = 12;
   return { type: "hit", amount, actor: id, critical };

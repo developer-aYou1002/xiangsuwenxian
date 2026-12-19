@@ -104,7 +104,7 @@ export function pathHit(
       s.rebound = 0;
       break;
     case 3:
-      s.totals[5] += Math.floor(s.hp * 0.04); // 抵消血修献祭，战报只计实际回复
+      s.totals[s.front.length] += Math.floor(s.hp * 0.04); // 抵消血修献祭，战报只计实际回复
       s.hp -= Math.floor(s.hp * 0.04);
       amount += bonus(0.1 + 0.5 * (1 - s.hp / max));
       s.hp = Math.min(max, s.hp + Math.ceil(amount * power * 0.04));

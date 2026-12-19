@@ -15,6 +15,10 @@ const priorities = [
   [0, 1, 2, 3],
   [1, 2, 0, 3],
 ];
+export const defaults = (n: number) => [
+  plans[n] ?? plans[0],
+  priorities[n] ?? priorities[0],
+];
 export const tactics = () => ({
   strategy: 0,
   medicine: 0,
@@ -51,22 +55,22 @@ export function configure(s: State, key: string, n: number) {
   }
   if (key === "plan" && plans[n]) {
     s.strategy = n;
-    s.rules = four().flatMap(() => plans[n]);
-    s.order = four().flatMap(() => priorities[n]);
+    s.rules = s.bond.flatMap(() => plans[n]);
+    s.order = s.bond.flatMap(() => priorities[n]);
     s.drinkAt = [3, 2, 6, 4][n];
     return;
   }
   if (key === "drink") s.drinkAt = (s.drinkAt + 1) % 10;
-  else if (key === "rule" && n < 16)
+  else if (key === "rule" && n < s.rules.length)
     s.rules[n] = (s.rules[n] + 1) % [10, 2, 6, 2][n % 4];
-  else if (key === "first" && n < 16) {
+  else if (key === "first" && n < s.order.length) {
     const [skill] = s.order.splice(n, 1);
     s.order.splice(n - (n % 4), 0, skill);
   } else return;
   s.strategy = 4;
 }
 export function prepare(s: State, max: () => number) {
-  for (let i = 0; i < 4; i++) if (s.spellCD[i]) s.spellCD[i]--;
+  for (let i = 0; i < s.bond.length; i++) if (s.spellCD[i]) s.spellCD[i]--;
   if (s.drinkCD) s.drinkCD--;
   if (
     s.hp &&
@@ -75,7 +79,7 @@ export function prepare(s: State, max: () => number) {
     s.drinkAt &&
     s.hp * 10 <= max() * s.drinkAt
   ) {
-    s.totals[5] += Math.min(max() - s.hp, Math.ceil(max() * 0.35));
+    s.totals[s.front.length] += Math.min(max() - s.hp, Math.ceil(max() * 0.35));
     s.hp = Math.min(max(), s.hp + Math.ceil(max() * 0.35));
     s.medicine--;
     s.drinkCD = 80;

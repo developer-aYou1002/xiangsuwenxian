@@ -2,6 +2,8 @@ import { drawBeast } from "./beastArt.ts";
 import { floatTreasures } from "./treasureArt.ts";
 import { alive, health, allyStats } from "./followers.ts";
 import { position, focus } from "./formation.ts";
+import allies0 from "./art/allies0.webp";
+import allies1 from "./art/allies1.webp";
 import cast0 from "./art/cast0.webp";
 import cast1 from "./art/cast1.webp";
 import { look } from "./journey.ts";
@@ -57,7 +59,7 @@ export class Battle extends Phaser.Scene {
   magic!: Phaser.GameObjects.Graphics;
   skyShade!: Phaser.GameObjects.Rectangle;
   preload() {
-    [cast0, cast1].forEach((url, i) =>
+    [cast0, cast1, allies0, allies1].forEach((url, i) =>
       this.load.spritesheet("cast" + i, url, {
         frameWidth: 224,
         frameHeight: 224,
@@ -161,7 +163,7 @@ export class Battle extends Phaser.Scene {
               : 0;
       const spot = position(s, id);
       const x = spot.x + (attack ? 6 : 0);
-      a.setFrame(i + frame * 4)
+      a.setTexture("cast" + (1 + Math.floor(i / 4)), (i % 4) + frame * 4)
         .setAlpha(ready ? 1 : 0.38)
         .setAngle(ready ? 0 : -50)
         .setDisplaySize(94, 94)
@@ -180,7 +182,10 @@ export class Battle extends Phaser.Scene {
             18 + u * 22,
           );
       }
-      const color = [0xff754b, 0x66ffbd, 0xe4ff67, 0xdc98ff][id - 1];
+      const color = [
+        0xff754b, 0x66ffbd, 0xe4ff67, 0xdc98ff, 0xa5dbff, 0x65e7d8, 0xaef181,
+        0x9174ff, 0xffbd48, 0xe670ce, 0xf04331, 0xffc9f4,
+      ][id - 1];
       this.magic
         .lineStyle(4, color)
         .lineBetween(
@@ -515,13 +520,29 @@ export class Battle extends Phaser.Scene {
     if (e.type === "finish" || e.type === "win") this.reward();
     if (!this.state.numbers || !["hit", "hurt"].includes(e.type)) return;
     const x = e.type === "hit" ? this.mob.x : (victim ?? this.hero.x);
-    const offset = e.actor ? (e.actor - 1) * 56 - 76 : -24;
+    const offset = e.actor ? this.state.team.indexOf(e.actor) * 56 - 76 : -24;
     const y = e.actor ? 134 - (e.actor % 2) * 26 : 175;
     const text = this.add.text(
       x + offset,
       y,
       e.amount
-        ? (e.actor ? ["", "枪", "伞", "弓", "符"][e.actor] : "") +
+        ? (e.actor
+            ? [
+                "",
+                "枪",
+                "伞",
+                "弓",
+                "符",
+                "霜",
+                "音",
+                "玉",
+                "影",
+                "盾",
+                "蛊",
+                "剑",
+                "幻",
+              ][e.actor]
+            : "") +
             (e.critical ? (e.actor ? "✦" : "暴击 ") : "") +
             "−" +
             e.amount

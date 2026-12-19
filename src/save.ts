@@ -1,3 +1,4 @@
+import { expand, legends, validLegends } from "./legends.ts";
 import { missions, validMissions } from "./missions.ts";
 import { beasts, validBeasts } from "./beasts.ts";
 import { treasures, validTreasures } from "./treasures.ts";
@@ -74,6 +75,7 @@ export function restore(text: string): State {
     treasures(),
     beasts(),
     missions(),
+    legends(),
     growth(),
     formation(),
     fightState(),
@@ -100,7 +102,9 @@ export function restore(text: string): State {
     s.racks.every((n: number) => !n)
   )
     s.outfit.push(...Array(parts.length - 3).fill(0));
-  const fields = Object.entries(fresh());
+  const schema = fresh();
+  if (s.bond?.length === 12) expand(schema);
+  const fields = Object.entries(schema);
   if (Object.keys(s).length !== fields.length) throw Error("存档版本不匹配");
   for (const [k, sample] of fields) {
     const v = s[k];
@@ -126,7 +130,7 @@ export function restore(text: string): State {
         : k === "flank"
           ? 100000
           : k === "team"
-            ? 4
+            ? schema.bond.length
             : k === "bond" || k === "relic"
               ? 5
               : ["found", "worn"].includes(k)
@@ -152,6 +156,7 @@ export function restore(text: string): State {
     !validTreasures(s) ||
     !validBeasts(s) ||
     !validMissions(s) ||
+    !validLegends(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

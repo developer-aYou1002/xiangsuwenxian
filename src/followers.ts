@@ -1,6 +1,19 @@
 import { loadout } from "./loot.ts";
 import type { State } from "./world.ts";
-export const professions = ["枪卫", "医修", "弓手", "符师"];
+export const professions = [
+  "枪卫",
+  "医修",
+  "弓手",
+  "符师",
+  "冰剑",
+  "乐师",
+  "药师",
+  "影卫",
+  "盾卫",
+  "毒师",
+  "剑宗",
+  "幻师",
+];
 export const four = () => [0, 0, 0, 0];
 export const growth = () => ({
   allyXP: four(),
@@ -30,10 +43,20 @@ export function allyStats(s: State, i: number) {
       s.relic[i] * 3 +
       Math.floor(level / 2) +
       realm * 3,
-    hp: [136, 96, 105, 110][i] + level * 9 + realm * 28 + s.bond[i] * 6,
-    def: kit.def + [5, 2, 3, 3][i] + Math.floor(level / 3) + realm * 2,
-    crit: kit.crit + [7, 4, 14, 6][i] + realm * 2,
-    interval: [14, 19, 12, 16][i] - Math.floor(realm / 3),
+    hp:
+      [136, 96, 105, 110, 115, 97, 98, 101, 155, 105, 118, 104][i] +
+      level * 9 +
+      realm * 28 +
+      s.bond[i] * 6,
+    def:
+      kit.def +
+      [5, 2, 3, 3, 4, 2, 3, 3, 6, 2, 4, 3][i] +
+      Math.floor(level / 3) +
+      realm * 2,
+    crit: kit.crit + [7, 4, 14, 6, 8, 6, 5, 18, 4, 8, 13, 10][i] + realm * 2,
+    interval:
+      [14, 19, 12, 16, 16, 14, 17, 11, 18, 15, 14, 16][i] -
+      Math.floor(realm / 3),
   };
 }
 function levelUp(s: State, i: number) {

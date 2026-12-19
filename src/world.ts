@@ -1,3 +1,4 @@
+import { legends } from "./legends.ts";
 import { hunt, missions } from "./missions.ts";
 import { capture, beasts } from "./beasts.ts";
 import { pulse, guard, treasures } from "./treasures.ts";
@@ -81,6 +82,7 @@ export function fresh() {
     ...treasures(),
     ...beasts(),
     ...missions(),
+    ...legends(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -375,7 +377,7 @@ export function tick(s: State): Event | undefined {
     provoke(s, 0, amount);
     s.enemy = Math.max(0, s.enemy - amount);
     s.totals[0] += before - enemyLife(s);
-    s.totals[5] += teamLifeDelta(s) - life;
+    s.totals[s.front.length] += teamLifeDelta(s) - life;
     if (chief) transition(s, deer, danger(s).hp);
     return { type: "hit", amount, critical };
   }
@@ -403,7 +405,7 @@ export function tick(s: State): Event | undefined {
     s.sealNext = false;
     if (defender) return injure(s, defender, hit, true);
     const amount = (s.turn * 53) % 100 < traits(s).dodge ? 0 : mitigate(s, hit);
-    s.totals[10] += Math.min(amount, s.hp);
+    s.totals[2 * s.front.length] += Math.min(amount, s.hp);
     if (amount >= s.hp) {
       s.lostTo = monster(s) + 1;
       s.finalHit = amount;

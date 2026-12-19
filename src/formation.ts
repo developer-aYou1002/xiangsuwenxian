@@ -12,7 +12,7 @@ export function validFormation(s: State) {
   const ids = membersOnField(s),
     count = ids.filter((id) => s.front[id]).length;
   return (
-    s.focused <= 4 &&
+    s.focused <= s.bond.length &&
     s.front.every((v, id) => !v || (v === 1 && ids.includes(id))) &&
     count >= 1 &&
     count <= 2 &&

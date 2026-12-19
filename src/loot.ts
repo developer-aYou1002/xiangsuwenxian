@@ -83,7 +83,7 @@ export function validBag(s: State) {
     ids.add(g.id);
   }
   const used = new Set<number>();
-  for (let owner = 0; owner <= 4; owner++) {
+  for (let owner = 0; owner <= s.bond.length; owner++) {
     for (const [slot, id] of equipped(s, owner).entries()) {
       if (!id) continue;
       if (
@@ -171,7 +171,7 @@ export function manage(s: State, key: string, id: number, owner = 0) {
   if (
     !Number.isInteger(owner) ||
     owner < 0 ||
-    owner > 4 ||
+    owner > s.bond.length ||
     (owner && !s.bond[owner - 1])
   )
     return false;
@@ -242,7 +242,7 @@ export function score(g: Gear, owner: number) {
     [4, 3, 1, 2, 1, 1],
     [3, 1, 4, 1, 1, 3],
     [2, 2, 1, 1, 4, 1],
-  ][owner];
+  ][[0, 1, 2, 3, 4, 4, 2, 2, 3, 1, 4, 3, 4][owner]];
   return (
     intrinsic(g) * weights[mainStat[g.slot]] +
     g.grade * 3 +

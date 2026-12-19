@@ -1,3 +1,4 @@
+import { story, tales, visible } from "./legends.ts";
 import { mission, routes, prizes, minutes, goal } from "./missions.ts";
 import {
   treasuresList,
@@ -285,6 +286,10 @@ export function panel(s: State, key: string, i: number) {
     party(s, key, i);
     return team(s);
   }
+  if (key === "story") {
+    story(s, i);
+    return team(s);
+  }
   if (key === "match") {
     s.skin = 0;
     s.matchGear = true;
@@ -299,10 +304,16 @@ function team(s: State) {
     " 铜</p>" +
     companions
       .map(([name, skill, story], i) => {
+        if (i >= 4 && !s.bond[i]) {
+          const j = i - 4,
+            ready = visible(s, j),
+            met = s.chapters[j] > 0;
+          return `<article>${ready || met ? '<i class="' + portrait(i + 4) + '"></i>' : ""}<b>${ready || met ? name : "隐世奇遇"} · ${tales[j][3]}</b><p>${met ? "「" + story + "」" : ready ? skill : "循线索寻访"}</p>${button("story", j, met ? tales[j][4] + " · 结缘" : "探访", ready || met)}</article>`;
+        }
         const rank = s.bond[i],
           gear = s.relic[i],
           active = s.team.includes(i + 1);
-        return `<article><i class="${portrait(i + 4)}"></i><b>${name} · 好感 ${rank}</b><p>${skill}</p>${rank ? profile(s, i) : ""}${rank >= 3 ? "<p>「" + story + "」</p>" : ""}<div class="actions">${button("invite", i, s.unlocked < i ? "通关第 " + i + " 关" : rank === 5 ? "知己" : (rank ? "赠礼 " : "结识 ") + price(rank), s.unlocked >= i && rank < 5 && s.gold >= price(rank))}${rank ? button("swap", i, s.jobs[i] ? "派遣中" : active ? "离队" : "上阵", !s.jobs[i] && (active || s.team.includes(0) || s.team.length < maxAllies(s))) + button("gift", i, "法器 +" + gear + (gear < 5 ? " ↑ " + price(gear) : ""), gear < 5 && s.gold >= price(gear)) : ""}</div></article>`;
+        return `<article><i class="${portrait(i + 4)}"></i><b>${name} · 好感 ${rank}</b><p>${skill}</p>${rank ? profile(s, i) : ""}${rank >= 3 ? "<p>「" + story + "」</p>" : ""}<div class="actions">${button("invite", i, i < 4 && s.unlocked < i ? "通关第 " + i + " 关" : rank === 5 ? "知己" : (rank ? "赠礼 " : "结识 ") + price(rank), (i >= 4 || s.unlocked >= i) && rank < 5 && s.gold >= price(rank))}${rank ? button("swap", i, s.jobs[i] ? "派遣中" : active ? "离队" : "上阵", !s.jobs[i] && (active || s.team.includes(0) || s.team.length < maxAllies(s))) + button("gift", i, "法器 +" + gear + (gear < 5 ? " ↑ " + price(gear) : ""), gear < 5 && s.gold >= price(gear)) : ""}</div></article>`;
       })
       .join("")
   );

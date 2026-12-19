@@ -40,3 +40,73 @@ test("通缉只计接取后的目标，放弃清零", () => {
   assert.equal(s.dust, 10);
   assert.ok(!mission(s, "collect", 0));
 });
+import { story, signature } from "../../src/legends.ts";
+import { bind } from "../../src/treasures.ts";
+import { manage, drop } from "../../src/loot.ts";
+import { configure } from "../../src/tactics.ts";
+test("八段奇遇门槛、旧战报扩容、配装、法宝与五人离线", () => {
+  const s = fresh();
+  assert.ok(!story(s, 0));
+  assert.ok(!party(s, "invite", 4));
+  Object.assign(s, {
+    level: 8,
+    unlocked: 11,
+    solved: 1,
+    returned: 1,
+    ruins: 1,
+    tower: 1,
+    clears: 1,
+    spirit: 1,
+  });
+  s.aptitude[0] = 60;
+  s.blood[0] = 1;
+  s.totals[5] = 35;
+  for (let j = 0; j < 8; j++) {
+    assert.ok(story(s, j));
+    assert.ok(story(s, j));
+    assert.ok(!story(s, j));
+  }
+  assert.equal(s.totals[13], 35);
+  s.refined[0] = 1;
+  assert.ok(bind(s, 12, 0));
+  drop(s, true, 3);
+  assert.ok(manage(s, "don", 1, 12));
+  configure(s, "plan", 2);
+  for (const group of [4, 8]) {
+    for (let j = group; j < group + 4; j++) assert.ok(party(s, "swap", j));
+    const b = restore(backup(s));
+    advance(b, s.time + 40000);
+    for (let n = 0; n < 400; n++) {
+      tick(s);
+      restore(backup(s));
+    }
+    s.time = b.time;
+    assert.deepEqual(s, b);
+    for (let j = group; j < group + 4; j++) {
+      assert.ok(s.attacks[j]);
+      party(s, "swap", j);
+    }
+  }
+  s.chapters[7] = 0;
+  assert.throws(() => restore(backup(s)));
+});
+test("八名道友专属技能逐一触发", () => {
+  const s = fresh();
+  s.hp = 30;
+  s.enemy = 10;
+  s.threat = Array(13).fill(0);
+  const run = (id) => signature(s, id, 6, 10, 100, 100);
+  run(5);
+  assert.ok(s.sealNext);
+  run(6);
+  assert.equal(s.inner, 8);
+  run(7);
+  assert.equal(s.hp, 50);
+  assert.equal(run(8).damage, 30);
+  run(9);
+  assert.equal(s.threat[9], 100);
+  run(10);
+  assert.equal(s.poison, 6);
+  assert.equal(run(11).area, 10);
+  assert.equal(run(12).damage, 40);
+});

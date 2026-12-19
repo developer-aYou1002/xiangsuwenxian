@@ -64,7 +64,7 @@ export function bind(s: State, id: number, i: number) {
     !Number.isInteger(i) ||
     !s.refined[i] ||
     id < 0 ||
-    id > 4 ||
+    id > s.bond.length ||
     (id && !s.bond[id - 1])
   )
     return false;
