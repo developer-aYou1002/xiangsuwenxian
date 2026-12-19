@@ -250,7 +250,7 @@ function hint() {
       ? "飞升登顶，山河无恙。"
       : "已飞升，在洛水城挑战试炼塔。";
   if (s.clears) return "十二关已通，继续积攒修为，问道飞升。";
-  return "每三次击杀掉落装备，重复品自动换成铜钱。";
+  return "每三波掉落装备，重复品自动换成铜钱。";
 }
 function render() {
   const hero = w.stats(s),

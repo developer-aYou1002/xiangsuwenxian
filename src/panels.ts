@@ -104,7 +104,7 @@ function upgrade(s: State, key: "cave" | "meridian", name: string) {
 }
 function home(s: State) {
   const a = traits(s);
-  return `<h2>洞府</h2><p>铜钱 ${s.gold} · 药草 ${s.herbs} · 玄铁 ${s.ore}<br>每两次击杀采药 ${1 + s.cave} 株，首领掉落玄铁。悟性使每次击杀额外获得 ${a.insight} 修为。</p>
+  return `<h2>洞府</h2><p>铜钱 ${s.gold} · 药草 ${s.herbs} · 玄铁 ${s.ore}<br>每两波采药 ${1 + s.cave} 株，首领掉落玄铁。悟性使每次击杀额外获得 ${a.insight} 修为。</p>
 ${upgrade(s, "cave", "扩建 · 采药与悟性")}
 <article>丹房与灵兽<p>淬体丹永久增加 15 气血。灵狐每阶追加 4 伤害。</p><div class="actions">${option(s, "pills", 0, "炼丹 " + s.pills + "/6 · 4 草")}${option(s, "pet", 0, "灵狐 " + s.pet + "/6 · 6 草")}</div></article>
 <article>炼器 · 云纹套装 ${a.sets} 阶<p>锻成自动穿戴。三件齐升每阶再加 5 攻、1 防，福缘 ${a.luck}% 额外得铁。</p>${["发冠 · 防御 +2", "步履 · 闪避 +2% 身法 +3", "腰带 · 气血 +24"].map((n, i) => "<p>" + n + "　" + option(s, "craft", i, "+" + s.craft[i] + (s.craft[i] < 6 ? " ↑ " + (s.craft[i] + 1) + " 铁" : " 已满")) + "</p>").join("")}</article>`;

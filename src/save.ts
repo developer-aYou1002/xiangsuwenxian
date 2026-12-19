@@ -2,6 +2,8 @@ import { town, validTown } from "./town.ts";
 import { training, validTraining } from "./training.ts";
 import { journey, validJourney } from "./journey.ts";
 import {
+  guardHP,
+  guardCount,
   rearLimit,
   fresh,
   stats,
@@ -30,11 +32,14 @@ function validNumbers(s: State) {
   }
   return (
     s.version === 1 &&
+    (s.groupSize === guardCount(s) + 1 ||
+      (s.groupSize === 1 && !s.flank.some(Boolean))) &&
     s.pierced <= rearLimit(s) &&
     s.hp <= stats(s).hp &&
     s.enemy <= danger(s).hp &&
+    s.flank.every((v, i) => v <= (i < guardCount(s) ? guardHP(s) : 0)) &&
     (s.hp > 0 || s.phase >= 16) &&
-    (s.enemy > 0 || (s.phase >= 12 && s.phase < 16))
+    (s.enemy > 0 || s.flank.some(Boolean) || (s.phase >= 12 && s.phase < 16))
   );
 }
 // 仅在存档入口校验，拒绝越界数值和不完整的旧格式。
@@ -54,19 +59,26 @@ export function restore(text: string): State {
   ]) {
     if (Object.keys(group).every((k) => !(k in s))) Object.assign(s, group);
   }
+  if (!("flank" in s) && !("wins" in s)) {
+    s.groupSize = 1;
+    s.flank = [0, 0, 0, 0];
+    s.wins = s.kills;
+  }
   const fields = Object.entries(fresh());
   if (Object.keys(s).length !== fields.length) throw Error("存档版本不匹配");
   for (const [k, sample] of fields) {
     const v = s[k];
     if (Array.isArray(sample)) {
       const cap =
-        k === "team"
-          ? 4
-          : k === "bond" || k === "relic"
-            ? 5
-            : ["found", "worn"].includes(k)
-              ? 3
-              : 12;
+        k === "flank"
+          ? 100000
+          : k === "team"
+            ? 4
+            : k === "bond" || k === "relic"
+              ? 5
+              : ["found", "worn"].includes(k)
+                ? 3
+                : 12;
       if (
         !Array.isArray(v) ||
         v.length !== sample.length ||

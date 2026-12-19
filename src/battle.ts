@@ -11,6 +11,8 @@ import enemies from "./art/enemies.webp";
 import {
   boss,
   stages,
+  guardHP,
+  volley,
   rearLimit,
   danger,
   foes,
@@ -38,6 +40,7 @@ export class Battle extends Phaser.Scene {
   state!: State;
   allies: Phaser.GameObjects.Sprite[] = [];
   hero!: Phaser.GameObjects.Sprite;
+  guards: Phaser.GameObjects.Sprite[] = [];
   rear!: Phaser.GameObjects.Sprite;
   scroll = 0;
   mob!: Phaser.GameObjects.Sprite;
@@ -75,6 +78,7 @@ export class Battle extends Phaser.Scene {
       this.add.sprite(0, 0, "cast1", 0).setOrigin(0.5, 0.88),
     );
     this.hero = this.add.sprite(heroX, ground, "idle", 0).setOrigin(0.5, 0.9);
+    this.guards = [0, 1, 2, 3].map(() => this.add.sprite(0, 0, "mob"));
     this.rear = this.add.sprite(655, 204, "mob");
     this.mob = this.add.sprite(600, ground, "mob", 0);
     this.magic = this.add.graphics();
@@ -207,6 +211,19 @@ export class Battle extends Phaser.Scene {
     this.mob
       .setTexture(s.enemy && p >= 14 && p <= 16 ? "strike" : "mob", f)
       .setDisplaySize(size, size);
+    this.guards.forEach((sprite, i) => {
+      const id = stages[s.stage][(s.wave + 1 + (i % 2)) % 3];
+      const shoot = p >= 14 && p <= 16 && volley(s, i);
+      const side = i % 2;
+      const x = [575, 650, 548, 634][i] + Math.max(0, 6 - p - t / 100) * 13;
+      const y = [217, 229, 129, 133][i] - side * 2;
+      const width = heights[id] * 0.68;
+      sprite
+        .setVisible(s.flank[i] > 0)
+        .setTexture(shoot ? "strike" : "mob", id)
+        .setDisplaySize(width, width)
+        .setPosition(x + (hit ? 5 : 0) - (shoot ? 8 : 0), y);
+    });
     this.rear.setVisible(!!rearLimit(s));
     if (this.rear.visible) {
       const next = stages[s.stage][s.wave + 1],
@@ -214,14 +231,20 @@ export class Battle extends Phaser.Scene {
       this.rear
         .setFrame(next)
         .setDisplaySize(size, size)
-        .setPosition(659 + (p === 12 ? 8 : 0), ground - size * 0.45);
+        .setPosition(732 + (p === 12 ? 8 : 0), 179);
     }
     this.mob.setPosition(
       x + (hit ? 9 : 0) - lunge * (airborne ? 5 : 50),
       base - lift - lunge * 9,
     );
     this.mob.angle = (f === 3 ? -9 : f === 6 ? -38 : -5) * lunge;
-    this.mob.setAlpha(s.enemy ? 1 : Math.max(0, 1 - (p - 12 + t / 100) / 4));
+    this.mob.setAlpha(
+      s.enemy
+        ? 1
+        : p < 12 || s.flank.some(Boolean)
+          ? 0
+          : Math.max(0, 1 - (p - 12 + t / 100) / 4),
+    );
     if (hit && p === 12) this.mob.setTintFill(0xffefb3);
     else this.mob.clearTint();
   }
@@ -230,6 +253,24 @@ export class Battle extends Phaser.Scene {
     const g = this.magic.clear(),
       s = this.state;
     if (s.paused) return;
+    this.guards.forEach((a, i) => {
+      if (!a.visible) return;
+      if (t >= 11 && t < 13)
+        g.lineStyle(2, 0xa1fffa, 0.68).lineBetween(
+          this.hero.x + 40,
+          210,
+          a.x,
+          a.y,
+        );
+      if (t >= 14 && t < 16.5 && volley(s, i)) {
+        const u = Math.min(1, (t - 14) / 2);
+        g.fillStyle(0xffab49).fillCircle(
+          a.x + (heroX - a.x) * u,
+          a.y + (215 - a.y) * u,
+          6,
+        );
+      }
+    });
     const tier = s.skill[0];
     // 装备品阶随角色显示，功法层数改变杖气的重数。
     const [weapon, armor, jewel] = s.worn;
@@ -336,8 +377,13 @@ export class Battle extends Phaser.Scene {
   status(f: number) {
     const s = this.state,
       g = this.bars.clear();
+    this.guards.forEach((a, i) => {
+      if (a.visible)
+        this.meter(a.x, a.y - 43, [s.flank[i] / guardHP(s), 0xffb44e, 46]);
+    });
+    this.label.setVisible(!!s.enemy);
     if (this.rear.visible)
-      this.meter(this.rear.x, 142, [
+      this.meter(this.rear.x, 117, [
         1 - s.pierced / danger({ ...s, wave: s.wave + 1 }).hp,
         0xff795a,
         60,
@@ -357,11 +403,12 @@ export class Battle extends Phaser.Scene {
       g.fillStyle(0x081e20, 0.38).fillEllipse(x, ground, 87, 12);
     this.meter(this.hero.x, ground - 102, [s.inner / 100, 0x86c4ff, 84]);
     this.meter(this.hero.x, ground - 110, [s.hp / stats(s).hp, 0x64edb1, 84]);
-    this.meter(this.mob.x, y, [
-      s.enemy / danger(s).hp,
-      0xff795a,
-      boss(s) ? 148 * Math.min(1, (s.phase + 1) / 6) : 80,
-    ]);
+    if (s.enemy)
+      this.meter(this.mob.x, y, [
+        s.enemy / danger(s).hp,
+        0xff795a,
+        boss(s) ? 148 * Math.min(1, (s.phase + 1) / 6) : 80,
+      ]);
   }
   meter(x: number, y: number, [v, c, w]: number[]) {
     this.bars.fillStyle(0x12252b).fillRect(x - w / 2 - 2, y - 2, w + 4, 9);

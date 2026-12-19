@@ -49,6 +49,9 @@ export const last = stages.length - 1;
 export function fresh() {
   return {
     version: 1,
+    flank: [9, 9, 0, 0],
+    groupSize: 3,
+    wins: 0,
     ...journey(),
     ...training(),
     ...town(),
@@ -109,6 +112,20 @@ export function danger(s: State) {
     atk: Math.round((boss(s) ? 17 : 6 + s.wave) * (1 + rank * 0.38)),
   };
 }
+export function guardCount(s: State) {
+  return boss(s) ? 0 : 2 + zone(s);
+}
+export function guardHP(s: State) {
+  return Math.ceil(danger(s).hp * (0.3 + 0.03 * zone(s)));
+}
+export function spawn(s: State) {
+  s.groupSize = 1 + guardCount(s);
+  const hp = guardHP(s);
+  s.flank = [0, 1, 2, 3].map((i) => (i < guardCount(s) ? hp : 0));
+}
+export function volley(s: State, i: number) {
+  return s.flank[i] > 0 && (s.turn + i) % 2 === 0;
+}
 export function rearLimit(s: State) {
   return s.skill[0] >= 6 && s.wave < 2
     ? Math.floor(danger({ ...s, wave: s.wave + 1 }).hp * 0.75)
@@ -157,6 +174,7 @@ export function travel(s: State, to: number) {
   s.pierced = 0;
   s.phase = 0;
   s.enemy = danger(s).hp;
+  spawn(s);
   s.hp = stats(s).hp;
   return true;
 }
@@ -171,6 +189,7 @@ export function challenge(s: State, mode: number) {
   travel(s, s.stage);
   s.mode = mode;
   if (mode === 2) s.wave = 3;
+  spawn(s);
   s.enemy = danger(s).hp;
   return true;
 }
@@ -188,15 +207,16 @@ function reward(s: State): Event {
   const value = (s.stage + 1) * (chief ? 20 : 5) + insight;
   s.poison = 0;
   if (chief) s.ore += 1 + zone(s);
-  if (s.kills % 2 === 1) s.herbs += 1 + s.cave;
+  if (s.wins % 2 === 1) s.herbs += 1 + s.cave;
   if ((s.kills * 37) % 100 < luck) s.ore++;
-  s.kills++;
+  s.kills += s.groupSize;
+  s.wins++;
   s.xp += value;
   s.gold += value * 2;
   const msg: Event = { type: "win", amount: value };
   // 每三次击败敌人轮换掉落部位，重复装备自动折算铜钱，背包只保留各品阶一件。
-  if (s.kills % 3 === 0) {
-    const i = (s.kills / 3 - 1) % 3;
+  if (s.wins % 3 === 0) {
+    const i = (s.wins / 3 - 1) % 3;
     if (s.found[i] <= zone(s)) {
       s.found[i]++;
       msg.loot = items[i][s.found[i]];
@@ -233,6 +253,7 @@ function reward(s: State): Event {
   } else {
     s.wave++;
     s.enemy = danger(s).hp - s.pierced;
+    spawn(s);
     s.pierced = 0;
     s.hp = Math.min(stats(s).hp, s.hp + Math.ceil(stats(s).hp * 0.35));
   }
@@ -248,16 +269,29 @@ export function tick(s: State): Event | undefined {
     const amount =
       strike(s, hero.atk * (critical ? 2 : 1), hero.hp) + assist(s, hero.hp);
     s.pierced = Math.min(rearLimit(s), s.pierced + Math.floor(amount / 2));
+    const target = s.enemy ? -1 : s.flank.findIndex((v) => v > 0);
+    const sweep = Math.floor(amount * Math.min(0.9, 0.38 + s.skill[0] * 0.06));
+    s.flank.forEach((hp, i) => {
+      s.flank[i] = Math.max(0, hp - (i === target ? amount : sweep));
+    });
     s.enemy = Math.max(0, s.enemy - amount);
     return { type: "hit", amount, critical };
   }
   if (s.phase === 16) {
-    if (!s.enemy) return reward(s);
+    if (!s.enemy && !s.flank.some(Boolean)) return reward(s);
+    const guards = s.flank.filter((_, i) => volley(s, i)).length;
+    const incoming =
+      (s.enemy ? Math.max(1, danger(s).atk - stats(s).def) : 0) +
+      guards *
+        Math.max(
+          1,
+          Math.ceil(danger(s).atk * 0.32) - Math.floor(stats(s).def * 0.3),
+        );
     const amount =
       (s.team.includes(4) && s.turn % 4 === 0) ||
       (s.turn * 53) % 100 < traits(s).dodge
         ? 0
-        : Math.max(1, danger(s).atk - stats(s).def);
+        : incoming;
     s.hp = Math.max(0, s.hp - amount);
     return { type: "hurt", amount };
   }

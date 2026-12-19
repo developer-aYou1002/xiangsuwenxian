@@ -1,0 +1,23 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as w from "../../src/world.ts";
+import { restore, backup, advance } from "../../src/save.ts";
+test("同屏分组反击，后排独立血量，清空整队才结算", () => {
+  const s = w.fresh();
+  s.enemy = 1;
+  for (let n = 0; n < 16; n++) w.tick(s);
+  assert.equal(s.enemy, 0);
+  assert.deepEqual(s.flank, [6, 6, 0, 0]);
+  assert.ok(s.hp < 100);
+  assert.equal(s.kills, 0);
+  const a = restore(backup(s));
+  advance(a, a.time + 60000);
+  for (let n = 0; n < 600; n++) w.tick(s);
+  s.time = a.time;
+  assert.deepEqual(a, s);
+  s.unlocked = 11;
+  w.travel(s, 11);
+  assert.equal(s.flank.filter(Boolean).length, 4);
+  w.challenge(s, 2);
+  assert.ok(!s.flank.some(Boolean));
+});
