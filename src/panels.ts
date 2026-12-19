@@ -174,6 +174,7 @@ function beastPanel(s: State) {
      "",
    )}<p>每次一只随行，灵狐原有伤害与御兽加成始终保留。变异改变外观并强化能力。</p>`;
 }
+let washing = 0;
 let owner = 0,
   category = 0;
 const members = ["主角", ...companions.map((c) => c[0])];
@@ -345,7 +346,16 @@ export function panel(s: State, key: string, i: number) {
     category = i;
     return stash(s);
   }
+  if (key === "selectMod") {
+    washing = washing === i ? 0 : i;
+    return stash(s);
+  }
+  if (/^wash[0-4]$/.test(key)) {
+    manage(s, key, i, owner);
+    return stash(s);
+  }
   if (key === "stash" && i === 0) {
+    washing = 0;
     category = 0;
     owner = 0;
   }
@@ -538,7 +548,7 @@ function stash(s: State) {
   const kit = loadout(s, owner);
   return `<h2>行囊 <small>${s.bag.length}/${capacity}</small></h2><div class="actions">${members.map((v, i) => (!i || s.bond[i - 1] ? button("owner", i, v, owner !== i) : "")).join("")}</div><p><b>${members[owner]} · ${equipped(s, owner).filter(Boolean).length}/10 件</b>　灵砂 ${s.dust}　攻击 +${kit.atk} · 防御 +${kit.def} · 暴击 +${kit.crit}%<br>每件仅供一人使用。转交会卸下原持有者的装备。推荐仅从闲置和本人装备中选择。法器起激活专效。同系两件攻击 +3，三件再触发两重专效。满包时高阶替换未锁定、未镶嵌、未穿戴的最低阶，其余化砂。加工自动锁定。</p>
 <div class="actions">${button("recommend", 0, "一键推荐")}${button("strip", 0, "全部卸下")}${button("filter", 0, s.salvage ? "自动分解 ≤ " + grades[s.salvage - 1] : "自动分解 · 关")}</div>
-${wardrobePanel(s, kit.matching)}<p>洗练更换末条属性，重铸升一品，镶嵌每级 +1 基础属性。破甲按首领额外伤害计算。</p>
+${wardrobePanel(s, kit.matching)}<p>指定洗炼每次消耗 3 灵砂，只替换所选词条并自动锁定。快洗更换末条属性，重铸升一品，镶嵌每级 +1 基础属性。破甲按首领额外伤害计算。</p>
 ${s.bag.length ? "" : "<p>击败普通敌群有机会掉落，首领必掉。</p>"}
 ${kit.sets.map((count, i) => (count >= 2 ? "<p>✦ " + families[i] + " " + count + " 件 · 攻击 +3 " + setText(i, count) + (count >= 3 ? " · " + gearEffects[i] + " ×2" : "") + "</p>" : "")).join("")}
 <div class="actions">${["全部", ...parts, "已穿"].map((v, i) => button("category", i, v, category !== i)).join("")}</div>
@@ -558,7 +568,7 @@ ${s.bag
     const delta = score(g, owner) - (old ? score(old, owner) : 0);
     return `<article class="treasure ${on ? "worn" : ""}"><b style="color:${["#ddd", "#9bfa93", "#85cdff", "#d7abff", "#ffc362", "#ff9595", "#ffdf87"][g.grade]}">${title(g)} ${g.locked ? "◆" : ""} #${g.id}</b><p>${holder >= 0 ? members[holder] + "持有" : "闲置"} · 评分差 ${delta > 0 ? "+" : ""}${delta}<br>${parts[g.slot]} · ${bonuses[mainStat[g.slot]]} +${intrinsic(g)}　${g.mods.map((m) => bonuses[Math.floor(m / 10)] + " +" + (m % 10)).join(" · ")}</p>
 ${g.grade >= 3 ? "<p>✦ " + gearEffects[g.family] + (g.grade === 6 ? " ×2" : "") + "</p>" : ""}
-${gearPanel(s, g, on)}<div class="actions">${button("don", g.id, on ? "卸下" : holder >= 0 ? "转交" : "佩戴")}${button("lock", g.id, g.locked ? "解锁" : "锁定")}${button("scrap", g.id, "分解", holder < 0 && !g.locked && !s.presets.includes(g.id))}${button("reroll", g.id, "洗练 3", !!g.mods.length && s.dust >= 3)}${button("recast", g.id, "重铸 8", g.grade < 6 && s.dust >= 8)}${button("gem", g.id, "镶嵌 " + g.gem + "/3 · 5", g.gem < 3 && s.dust >= 5)}</div></article>`;
+${gearPanel(s, g, on)}<div class="actions">${button("don", g.id, on ? "卸下" : holder >= 0 ? "转交" : "佩戴")}${button("lock", g.id, g.locked ? "解锁" : "锁定")}${button("scrap", g.id, "分解", holder < 0 && !g.locked && !s.presets.includes(g.id))}${g.mods.length ? button("selectMod", g.id, washing === g.id ? "收起洗炼" : "指定洗炼") : ""}${button("reroll", g.id, "快洗末条 3", !!g.mods.length && s.dust >= 3)}${button("recast", g.id, "重铸 8", g.grade < 6 && s.dust >= 8)}${button("gem", g.id, "镶嵌 " + g.gem + "/3 · 5", g.gem < 3 && s.dust >= 5)}</div>${washing === g.id ? `<p>选择要换掉的词条 · 每次 3 灵砂</p><div class="actions">${g.mods.map((m, i) => button("wash" + i, g.id, bonuses[Math.floor(m / 10)] + " +" + (m % 10) + " ↻", s.dust >= 3)).join("")}</div>` : ""}</article>`;
   })
   .join("")}`;
 }

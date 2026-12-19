@@ -289,9 +289,12 @@ export function manage(s: State, key: string, id: number, owner = 0) {
     g.locked = true;
     return true;
   }
-  if (key === "reroll" && s.dust >= 3 && g.mods.length) {
+  if (key === "reroll" || /^wash[0-4]$/.test(key)) {
+    const selected =
+      key === "reroll" ? g.mods.length - 1 : Number(key.slice(-1));
+    if (selected < 0 || selected >= g.mods.length || s.dust < 3) return false;
     s.dust -= 3;
-    g.mods[g.mods.length - 1] = affix(s, g);
+    g.mods[selected] = affix(s, g);
     g.locked = true;
     return true;
   }

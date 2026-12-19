@@ -106,3 +106,22 @@ test("追踪残片只累计未入囊次数，满包拒绝兑换且不扣材料",
   const g = restore(backup(s)).bag.at(-1);
   assert.ok(g.locked && g.family === 5 && g.slot === 0);
 });
+test("洗炼可指定首条或中间词条，其余不变，失败不扣砂", () => {
+  const s = fresh();
+  s.seed = 44;
+  track(s, 1);
+  while (!s.collected.some(Boolean)) drop(s, true, 3);
+  const g = s.bag.find((g) => g.family === 5);
+  s.dust = 6;
+  for (let j = 0; j < 2; j++) {
+    const old = g.mods.slice();
+    assert.ok(manage(s, "wash" + j, g.id));
+    assert.notEqual(old[j], g.mods[j]);
+    old[j] = g.mods[j];
+    assert.deepEqual(old, g.mods);
+    assert.ok(g.locked);
+    restore(backup(s));
+  }
+  assert.equal(s.dust, 0);
+  assert.ok(!manage(s, "wash0", g.id));
+});

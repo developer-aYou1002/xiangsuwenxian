@@ -96,6 +96,14 @@ try {
     await key(p, "catalog");
     assert.match(await p.locator("dialog").innerText(), /专属残片/);
     await click(p, ".close");
+    await key(p, "stash");
+    const item = (await read(p)).bag.find((g) => g.mods.length >= 2);
+    await key(p, "selectMod", item.id);
+    await key(p, "wash0", item.id);
+    const changed = (await read(p)).bag.find((g) => g.id === item.id);
+    assert.notEqual(changed.mods[0], item.mods[0]);
+    assert.deepEqual(changed.mods.slice(1), item.mods.slice(1));
+    await click(p, ".close");
     await p.close();
   }
   assert.deepEqual(errors, []);
