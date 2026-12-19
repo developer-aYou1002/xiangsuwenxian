@@ -124,6 +124,38 @@ try {
     await skip(p, 20);
     await click(p, "#pause");
     assert.ok((await read(p)).invocations > 0);
+    await key("stash", 0);
+    await key("recommend");
+    await key("category", 11);
+    const ids = (await read(p)).outfit.filter(Boolean);
+    assert.ok(ids.length >= 6);
+    for (const id of ids.slice(0, 6)) await key("mark", id);
+    await key("polish", ids[0]);
+    await key("record", 0);
+    await key("strip");
+    await key("apply", 0);
+    assert.deepEqual((await read(p)).outfit.filter(Boolean), ids);
+    assert.ok((await p.locator("dialog").innerText()).includes("已激活"));
+    await view(p, "sets" + width);
+    await close();
+    await key("town");
+    await key("challenge", 1);
+    await click(p, "#pause");
+    await skip(p, 60);
+    await click(p, "#pause");
+    assert.equal(
+      (await read(p)).bag.find((g) => g.id === ids[0]).durability,
+      90,
+    );
+    await key("stash", 0);
+    await key("category", 11);
+    await key("repair", ids[0]);
+    await close();
+    await p.reload();
+    await p.waitForSelector("canvas");
+    const final = await read(p);
+    assert.equal(final.bag.find((g) => g.id === ids[0]).durability, 100);
+    assert.equal(final.presets.filter(Boolean).length, ids.length);
     await p.close();
   }
   assert.deepEqual(errors, []);

@@ -1,3 +1,4 @@
+import { resonanceStat, resonanceValue, markFor, wornBy } from "./wardrobe.ts";
 import type { State } from "./world.ts";
 export const grades = [
   "凡器",
@@ -38,6 +39,8 @@ export type Gear = {
   gem: number;
   locked: boolean;
   mods: number[];
+  mark: number;
+  durability: number;
 };
 export const capacity = 72;
 export function inventory(seed: number) {
@@ -65,7 +68,9 @@ export function validBag(s: State) {
     if (
       !g ||
       typeof g !== "object" ||
-      Object.keys(g).length !== 7 ||
+      Object.keys(g).length !== 9 ||
+      !within(g.mark, 21) ||
+      !within(g.durability, 100) ||
       !within(g.id, s.serial) ||
       !g.id ||
       ids.has(g.id) ||
@@ -101,9 +106,7 @@ export function racks() {
   return { racks: Array<number>(4 * parts.length).fill(0) };
 }
 export function equipped(s: State, owner = 0) {
-  return owner
-    ? s.racks.slice((owner - 1) * parts.length, owner * parts.length)
-    : s.outfit;
+  return wornBy(s, owner);
 }
 export function wearer(s: State, id: number) {
   if (s.outfit.includes(id)) return 0;
@@ -142,6 +145,8 @@ export function drop(s: State, chief: boolean, foe: number) {
     gem: 0,
     locked: false,
     mods: [],
+    mark: 0,
+    durability: 100,
   };
   while (g.mods.length < Math.min(5, grade)) g.mods.push(affix(s, g));
   if (grade >= s.salvage) {
@@ -155,6 +160,8 @@ export function drop(s: State, chief: boolean, foe: number) {
       if (
         !old.locked &&
         !old.gem &&
+        !old.mark &&
+        !s.presets.includes(old.id) &&
         wearer(s, old.id) < 0 &&
         old.grade < (weakest?.grade ?? grade)
       )
@@ -208,7 +215,7 @@ export function manage(s: State, key: string, id: number, owner = 0) {
     g.locked = !g.locked;
     return true;
   }
-  if (key === "scrap" && !worn && !g.locked) {
+  if (key === "scrap" && !worn && !g.locked && !s.presets.includes(g.id)) {
     s.bag.splice(s.bag.indexOf(g), 1);
     s.dust += 1 + g.grade + g.gem * 2;
     return true;
@@ -253,10 +260,14 @@ export function loadout(s: State, owner = 0) {
   const values = [0, 0, 0, 0, 0, 0],
     sets = [0, 0, 0, 0, 0],
     special = [0, 0, 0, 0, 0];
+  let matching = 0;
+  const mark = markFor(s, owner);
   for (const id of equipped(s, owner)) {
     if (!id) continue;
     const g = s.bag.find((x) => x.id === id)!;
-    values[mainStat[g.slot]] += intrinsic(g);
+    if (s.mode && !g.durability) continue;
+    if (g.mark === mark) matching++;
+    values[mainStat[g.slot]] += intrinsic(g) + s.polish[owner * 10 + g.slot];
     for (const m of g.mods) values[Math.floor(m / 10)] += m % 10;
     sets[g.family]++;
     if (g.grade >= 3) special[g.family] += g.grade === 6 ? 2 : 1;
@@ -265,6 +276,8 @@ export function loadout(s: State, owner = 0) {
     if (n >= 2) values[0] += 3;
     if (n >= 3) special[i] += 2;
   });
+  const stat = resonanceStat(mark);
+  if (matching >= 6) values[stat] += resonanceValue(stat);
   const [atk, def, crit, drain, splash, pierce] = values;
-  return { atk, def, crit, drain, splash, pierce, special, sets };
+  return { atk, def, crit, drain, splash, pierce, special, sets, matching };
 }

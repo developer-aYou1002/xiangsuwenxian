@@ -1,3 +1,4 @@
+import { wearDown, wardrobeState } from "./wardrobe.ts";
 import { perform, creation } from "./creation.ts";
 import { legends } from "./legends.ts";
 import { hunt, missions } from "./missions.ts";
@@ -85,6 +86,7 @@ export function fresh() {
     ...missions(),
     ...legends(),
     ...creation(),
+    ...wardrobeState(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -216,6 +218,7 @@ export function equip(s: State, i: number, tier: number) {
 }
 export function travel(s: State, to: number, result = 3) {
   if (!Number.isInteger(to) || to < 0 || to > s.unlocked) return false;
+  wearDown(s);
   closeBattle(s, result);
   s.mode = 0;
   s.stage = to;

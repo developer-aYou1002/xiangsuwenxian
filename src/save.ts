@@ -1,3 +1,4 @@
+import { wardrobeState, validWardrobe } from "./wardrobe.ts";
 import { creation, validCreation } from "./creation.ts";
 import { expand, legends, validLegends } from "./legends.ts";
 import { missions, validMissions } from "./missions.ts";
@@ -68,6 +69,16 @@ export function restore(text: string): State {
     throw Error("存档格式无效");
   // 只补齐整组缺失的历史字段，部分丢失的存档交给校验拒绝。
   const { skin, matchGear, pierced, ...party } = journey();
+  if (!("presets" in s) && Array.isArray(s.bag))
+    for (const item of s.bag) {
+      if (
+        item &&
+        typeof item === "object" &&
+        !("mark" in item) &&
+        !("durability" in item)
+      )
+        Object.assign(item, { mark: 0, durability: 100 });
+    }
   for (const group of [
     { skin },
     party,
@@ -78,6 +89,7 @@ export function restore(text: string): State {
     missions(),
     legends(),
     creation(),
+    wardrobeState(),
     growth(),
     formation(),
     fightState(),
@@ -120,6 +132,7 @@ export function restore(text: string): State {
         "aptitude",
         "due",
         "scrolls",
+        "presets",
         "threat",
         "wounds",
         "cooldown",
@@ -161,6 +174,7 @@ export function restore(text: string): State {
     !validMissions(s) ||
     !validLegends(s) ||
     !validCreation(s) ||
+    !validWardrobe(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||
