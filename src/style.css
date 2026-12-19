@@ -956,3 +956,30 @@ dialog summary{color:#f4d592;cursor:pointer;margin:10px 0}
 .lane button:last-of-type{color:#ffca87}
 .estate{background:url("./art/atlas/scenery.png") 0 0/200% 500%;image-rendering:pixelated;aspect-ratio:3;border:1px solid #587769;border-radius:6px}
 #houseName{color:#ffe0a1;background:#142625;border:1px solid #517872;border-radius:5px;padding:9px;width:63%;font:inherit}
+.lord-icon {
+  float: left;
+  margin: -6px 10px 0 0;
+  width: 58px;
+  height: 58px;
+  background: url("./art/atlas/guardians.png") no-repeat;
+  background-size: 800% 500%;
+  image-rendering: pixelated;
+}
+.relic-row {
+  clear: both;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto auto;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  padding: 6px;
+  background: #11292d;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.relic-row small { display:block; color:#92b9b0 }
+.relic-row.following { box-shadow:inset 0 0 0 1px #d1ac62; color:#ffe1a0 }
+@media(max-width:480px) {
+  .relic-row button { font-size:12px; padding:6px 4px; min-width:0 }
+  .relic-row { font-size:12px; padding:4px; gap:3px }
+}
