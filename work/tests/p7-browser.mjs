@@ -87,6 +87,9 @@ try {
     await key(p, "catalog");
     await key(p, "track", 0);
     assert.equal((await read(p)).target, 0);
+    await key(p, "catalog");
+    assert.ok(await p.locator('[data-key="track"][data-i="38"]').isDisabled());
+    await click(p, ".close");
     await p.close();
   }
   assert.deepEqual(errors, []);

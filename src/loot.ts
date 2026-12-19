@@ -93,7 +93,7 @@ export function validBag(s: State) {
       !within(g.family, families.length - 1) ||
       (g.family >= 5 &&
         (!slots.includes(g.slot) ||
-          g.grade < 3 ||
+          g.grade < (g.family >= 15 ? 4 : 3) ||
           !s.collected[(g.family - 5) * 3 + slots.indexOf(g.slot)])) ||
       !within(g.gem, 3) ||
       typeof g.locked !== "boolean" ||
@@ -155,7 +155,7 @@ export function drop(s: State, chief: boolean, foe: number) {
   let grade = chief ? 1 + Math.floor(s.rank / 2) : 0;
   while (grade < 6 && roll(s, 100) < 13 + 2 * terrain(s)) grade++;
   const index = chief && s.region ? rewardIndex(s, roll(s, 100)) : -1;
-  if (index >= 0) grade = Math.max(grade, 3);
+  if (index >= 0) grade = Math.max(grade, index >= 30 ? 4 : 3);
   const family =
     index >= 0
       ? familyAt(index)

@@ -171,6 +171,8 @@ export function restore(text: string): State {
     s.racks.every((n: number) => !n)
   )
     s.outfit.push(...Array(parts.length - 3).fill(0));
+  if (Array.isArray(s.collected) && s.collected.length === 30)
+    s.collected.push(...Array(9).fill(0));
   const schema = fresh();
   if (s.bond?.length === 12) expand(schema);
   const fields = Object.entries(schema);
