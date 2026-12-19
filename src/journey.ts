@@ -13,7 +13,7 @@ export const skins = [
   "星罗符师",
 ];
 export const requirements = [
-  "武者",
+  "后天",
   "初始",
   "炼气",
   "寒玉杖",

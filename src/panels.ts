@@ -1,6 +1,7 @@
 import { fields, selectField } from "./domain.ts";
 import { crystals, prepareRite, support } from "./rites.ts";
-import { roadmap } from "./realms.ts";
+import { regalia } from "./ascensionArt.ts";
+import { roadmap, rank } from "./realms.ts";
 import { evolution } from "./skillArt.ts";
 import { names as arrayNames, demands, formed } from "./arrays.ts";
 import { pairs as duetsIDs, duets, notes } from "./combos.ts";
@@ -90,7 +91,9 @@ export function button(key: string, i: number, label: string, ok = true) {
 }
 function wardrobe(s: State) {
   return (
-    "<h2>衣阁</h2><p>外观随境界变化，也可指定造型。收集对应装备后永久解锁。</p>" +
+    "<h2>衣阁 · " +
+    regalia[rank(s)] +
+    "</h2><p>境界背饰随修行自动变化，幻化保留背饰。外观随境界变化，也可指定造型。收集对应装备后永久解锁。</p>" +
     button(
       "wear",
       0,
@@ -428,7 +431,7 @@ function library(s: State) {
   const a = traits(s);
   return `<h2>藏经阁</h2>${link("creation", "融合法诀 · 自创武学")}<p>铜钱 ${s.gold} · 玄铁 ${s.ore} · 闪避 ${a.dodge}%<br>每击积蓄 ${20 + a.speed} 内力，满百自动释放。每通一脉加 2 攻、1 身法、4 爆发伤害。</p>
 ${upgrade(s, "meridian", "通脉")}
-<p>武者可择灵根 · 每次 80 铜</p><div class="actions">${roots
+<p>后天可择灵根 · 每次 80 铜</p><div class="actions">${roots
     .slice(1)
     .map((name, i) =>
       option(s, "root", i + 1, (s.root === i + 1 ? "✓ " : "") + name),

@@ -1,3 +1,4 @@
+import { robe, ascendArt } from "./ascensionArt.ts";
 import { spiritArt } from "./domain.ts";
 import { stageTrial } from "./ordealArt.ts";
 import { drawTechnique } from "./skillArt.ts";
@@ -55,6 +56,7 @@ export class Battle extends Phaser.Scene {
   allies: Phaser.GameObjects.Sprite[] = [];
   spiritView!: ReturnType<typeof spiritArt>;
   trialView!: ReturnType<typeof stageTrial>;
+  regalia!: Phaser.GameObjects.Graphics;
   hero!: Phaser.GameObjects.Sprite;
   guards: Phaser.GameObjects.Sprite[] = [];
   twin!: Phaser.GameObjects.Sprite;
@@ -95,6 +97,7 @@ export class Battle extends Phaser.Scene {
     this.allies = [0, 1, 2, 3].map(() =>
       this.add.sprite(0, 0, "cast1", 0).setOrigin(0.5, 0.88),
     );
+    this.regalia = this.add.graphics();
     this.hero = this.add.sprite(heroX, ground, "idle", 0).setOrigin(0.5, 0.9);
     this.guards = [0, 1, 2, 3].map(() => this.add.sprite(0, 0, "mob"));
     this.rear = this.add.sprite(655, 204, "mob");
@@ -252,6 +255,7 @@ export class Battle extends Phaser.Scene {
     this.hero.y = spot.y;
     this.hero.x =
       spot.x + (attack ? Math.sin(((p - 7 + t / 100) * Math.PI) / 9) * 30 : 0);
+    robe(this.regalia, s, this.hero.x, this.hero.y, this.clock);
     this.hero.angle = s.hp ? 0 : -50;
     if (!waiting && p < 6)
       this.hero.x -=
@@ -649,6 +653,9 @@ export class Battle extends Phaser.Scene {
       duration: 720,
       onComplete: () => text.destroy(),
     });
+  }
+  ascend() {
+    ascendArt(this, this.hero, this.state);
   }
   reward() {
     if (!this.mob) return;

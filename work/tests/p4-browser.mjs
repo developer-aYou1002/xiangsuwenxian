@@ -65,6 +65,12 @@ try {
     assert.match(await p.innerText("dialog"), /炼气九层/);
     await view(p, "road" + width);
     await click(p, "dialog .close");
+    await click(p, "#auto");
+    await skip(p, 85);
+    await click(p, "#ascend");
+    assert.match(await p.innerText("#realm"), /后天|先天/);
+    await p.waitForTimeout(345);
+    await view(p, "rise" + width);
     await click(p, "#settings");
     p.once("dialog", (d) => d.accept());
     await p.setInputFiles("#restore", "work/tests/party-save.json");
@@ -92,6 +98,8 @@ try {
     await skip(p, 15);
     await click(p, "#pause");
     assert.equal((await read(p)).trial, 0);
+    assert.ok((await read(p)).victories > 0);
+    await view(p, "wings" + width);
     await p.close();
   }
   assert.deepEqual(errors, []);

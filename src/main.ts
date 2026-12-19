@@ -147,7 +147,7 @@ function run() {
         : "渡劫未成 · 丹阵保留，定力 +15%（最多 150%）";
     log(msg);
     notify(msg);
-    if (won < s.victories) scene.reward();
+    if (won < s.victories) scene.ascend();
   }
   if (away && res.seconds) {
     const msg =
@@ -579,7 +579,7 @@ function action(b: HTMLButtonElement) {
         }
         log("突破至" + title(s));
         notify("境界突破 · " + w.realms[s.level]);
-        scene.reward();
+        scene.ascend();
       }
       break;
     case "sound":
