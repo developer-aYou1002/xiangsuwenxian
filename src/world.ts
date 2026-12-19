@@ -1,3 +1,4 @@
+import { dual, twinLimit, twinBlow, deal, bonusTiers, twins } from "./twins.ts";
 import { attune, elements } from "./elements.ts";
 import {
   rollMods,
@@ -104,6 +105,7 @@ export function fresh() {
     ...difficulty(),
     ...affixes(),
     ...elements(),
+    ...twins(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -187,6 +189,8 @@ export function spawn(s: State) {
   s.blockHeal = 0;
   s.rivalTurn = 0;
   rollMods(s);
+  s.twin = twinLimit(s);
+  s.twinRound = 0;
   s.threat.fill(0);
   s.focused = 0;
   s.sealNext = false;
@@ -296,7 +300,16 @@ function reward(s: State): Event {
   }
   if (s.wins % 2 === 1) s.herbs += 1 + s.cave;
   if ((s.kills * 37) % 100 < luck) s.ore++;
-  s.kills += s.groupSize;
+  if (chief) {
+    const extra = bonusTiers(s);
+    s.dust += extra * 3 + (dual(s) ? 10 : 0);
+    s.gold += extra * 100;
+    if (dual(s)) {
+      s.twinWins++;
+      hunt(s, monster(s) === 3 ? 7 : 3);
+    }
+  }
+  s.kills += s.groupSize + Number(dual(s));
   s.wins++;
   hunt(s, monster(s));
   s.xp += value;
@@ -304,6 +317,19 @@ function reward(s: State): Event {
   s.gold += value * 2;
   const msg: Event = {
     type: "win",
+    ...(chief && (dual(s) || bonusTiers(s))
+      ? {
+          trial:
+            (dual(s) ? "双首领 +10 砂 " : "") +
+            (bonusTiers(s)
+              ? "越级 +" +
+                bonusTiers(s) * 100 +
+                " 铜 +" +
+                bonusTiers(s) * 3 +
+                " 砂"
+              : ""),
+        }
+      : {}),
     amount: value,
     gear: drop(s, chief, monster(s)),
     beast: capture(s, monster(s)),
@@ -428,17 +454,22 @@ function step(s: State): Event | undefined {
       s.flank[i] = Math.max(0, hp - (i === target ? amount : sweep));
     });
     provoke(s, 0, amount);
-    s.enemy = Math.max(0, s.enemy - amount);
+    deal(s, amount);
     s.totals[0] += before - enemyLife(s);
     s.totals[s.front.length] += teamLifeDelta(s) - life;
     afterStrike(s, danger(s).hp, before - enemyLife(s));
     if (chief) transition(s, deer, danger(s).hp);
-    if (!s.enemy && !s.flank.some(Boolean) && (s.phase < 12 || s.phase > 16))
+    if (
+      !s.twin &&
+      !s.enemy &&
+      !s.flank.some(Boolean) &&
+      (s.phase < 12 || s.phase > 16)
+    )
       s.phase = 12;
     return { type: "hit", amount, critical };
   }
   if (s.phase === 16) {
-    if (!s.enemy && !s.flank.some(Boolean)) return reward(s);
+    if (!s.twin && !s.enemy && !s.flank.some(Boolean)) return reward(s);
     const defender = focus(
       s,
       has(s, 8) ? 5 : raid(s) ? 2 : monster(s),
@@ -457,7 +488,9 @@ function step(s: State): Event | undefined {
         );
     const frost = loadout(s).special[1];
     const rawHit = boss(s)
-      ? retaliation(s, monster(s) === 3, danger(s).hp, incoming, frost)
+      ? (s.enemy
+          ? retaliation(s, monster(s) === 3, danger(s).hp, incoming, frost)
+          : 0) + twinBlow(s, danger(s).atk, defense, sealed(s, frost))
       : sealed(s, frost)
         ? 0
         : incoming;

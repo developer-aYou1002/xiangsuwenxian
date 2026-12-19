@@ -1,3 +1,4 @@
+import { deal } from "./twins.ts";
 import { attune } from "./elements.ts";
 import { afterStrike } from "./affixes.ts";
 import { ambush, screen } from "./rivals.ts";
@@ -67,7 +68,7 @@ export function act(
     s.phase >= 16 ||
     heroReady ||
     s.phase === 12 ||
-    (!s.enemy && !s.flank.some(Boolean))
+    (!s.twin && !s.enemy && !s.flank.some(Boolean))
   )
     return;
   const id = s.team.find((id) => alive(s, id) && !s.cooldown[id - 1]);
@@ -132,11 +133,12 @@ export function act(
           : blessing.area + Math.floor((amount * kit.splash) / 100)),
     ),
   );
-  s.enemy = Math.max(0, s.enemy - amount);
+  deal(s, amount);
   s.totals[id] += before - enemyLife(s);
   s.totals[s.front.length + id] += teamLifeDelta(s) - life;
   afterStrike(s, enemyMax(), before - enemyLife(s));
   if (boss) transition(s, deer, enemyMax());
-  if (!s.enemy && !s.flank.some(Boolean) && s.phase < 12) s.phase = 12;
+  if (!s.twin && !s.enemy && !s.flank.some(Boolean) && s.phase < 12)
+    s.phase = 12;
   return { type: "hit", amount, actor: id, critical };
 }

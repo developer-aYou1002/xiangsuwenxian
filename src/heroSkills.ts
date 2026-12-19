@@ -26,7 +26,7 @@ export const heroInterval = (s: State) =>
 export function readyHero(s: State) {
   for (let i = 0; i < 3; i++) if (s.heroCD[i]) s.heroCD[i]--;
   if (s.swing) s.swing--;
-  if (!s.hp || (!s.enemy && !s.flank.some(Boolean))) return false;
+  if (!s.hp || (!s.twin && !s.enemy && !s.flank.some(Boolean))) return false;
   if (
     !s.swing &&
     (s.phase === 12 ||

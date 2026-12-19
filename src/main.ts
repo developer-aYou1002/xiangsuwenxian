@@ -291,7 +291,8 @@ function hint() {
 function render() {
   const hero = w.stats(s),
     n = w.need(s);
-  el("field").classList.toggle("squad", s.team.some(Boolean));
+  el("field").classList.toggle("squad", s.team.some(Boolean) || !!s.twin);
+  el("field").classList.toggle("dual", !!s.twin);
   const skin = look(s) - 1;
   text("autoCast", s.autoCast ? "自动施法 ✓" : "手动施法");
   techniques.forEach((name, i) => {

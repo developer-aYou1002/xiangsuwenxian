@@ -1,3 +1,4 @@
+import { twinLimit } from "./twins.ts";
 import { elite } from "./rivals.ts";
 import { drawBeast } from "./beastArt.ts";
 import { floatTreasures } from "./treasureArt.ts";
@@ -49,6 +50,8 @@ export class Battle extends Phaser.Scene {
   allies: Phaser.GameObjects.Sprite[] = [];
   hero!: Phaser.GameObjects.Sprite;
   guards: Phaser.GameObjects.Sprite[] = [];
+  twin!: Phaser.GameObjects.Sprite;
+  twinLabel!: Phaser.GameObjects.Text;
   rear!: Phaser.GameObjects.Sprite;
   scroll = 0;
   mob!: Phaser.GameObjects.Sprite;
@@ -88,6 +91,15 @@ export class Battle extends Phaser.Scene {
     this.hero = this.add.sprite(heroX, ground, "idle", 0).setOrigin(0.5, 0.9);
     this.guards = [0, 1, 2, 3].map(() => this.add.sprite(0, 0, "mob"));
     this.rear = this.add.sprite(655, 204, "mob");
+    this.twin = this.add.sprite(806, 187, "mob").setDisplaySize(162, 162);
+    this.twinLabel = this.add
+      .text(806, 86, "", {
+        fontSize: "14px",
+        color: "#ffdda0",
+        stroke: "#141a20",
+        strokeThickness: 4,
+      })
+      .setOrigin(0.5);
     this.mob = this.add.sprite(600, ground, "mob", 0);
     this.magic = this.add.graphics();
     this.label = this.add
@@ -236,7 +248,7 @@ export class Battle extends Phaser.Scene {
     const airborne = f === 2 || f === 6;
     const hit = p === 12 || p === 13;
     const left = distances[f];
-    const x = heroX + left + Math.max(0, 6 - p - t / 100) * 27;
+    const x = heroX + left + Math.max(0, 6 - p - t / 100) * (s.twin ? 6 : 27);
     const base = ground - size * 0.5 + [16, 27, 8, 12, 12, 11, 6, 13][f];
     const lift = airborne ? 19 + Math.sin(this.clock / 280) * 6 : 0;
     const swinging =
@@ -498,6 +510,23 @@ export class Battle extends Phaser.Scene {
       if (a.visible)
         this.meter(a.x, a.y - 43, [s.flank[i] / guardHP(s), 0xffb44e, 46]);
     });
+    this.twin.setVisible(!!s.twin);
+    this.twinLabel.setVisible(!!s.twin);
+    if (s.twin) {
+      const attack = s.phase >= 14 && s.phase <= 16;
+      const id = f === 3 ? 7 : 3;
+      this.twin
+        .setTexture(attack ? "strike" : "mob", id)
+        .setX(attack ? 779 : 806);
+      this.twinLabel.setText(
+        (s.focusTwin || !s.enemy ? "◆ " : "") +
+          foes[id] +
+          " " +
+          s.twin +
+          (s.twinRound === 3 ? (id === 7 ? " 重斩" : " 治疗") : ""),
+      );
+      this.meter(806, 102, [s.twin / twinLimit(s), 0xffbd60, 122]);
+    }
     this.label.setVisible(!!s.enemy);
     if (this.rear.visible)
       this.meter(this.rear.x, this.rear.y - 48, [
@@ -548,7 +577,12 @@ export class Battle extends Phaser.Scene {
       this.spark(victim ?? this.hero.x + 20, 217, 0xffb759);
     if (e.type === "finish" || e.type === "win") this.reward();
     if (!this.state.numbers || !["hit", "hurt"].includes(e.type)) return;
-    const x = e.type === "hit" ? this.mob.x : (victim ?? this.hero.x);
+    const x =
+      e.type === "hit"
+        ? this.state.twin && (this.state.focusTwin || !this.state.enemy)
+          ? 806
+          : this.mob.x
+        : (victim ?? this.hero.x);
     const offset = e.actor ? this.state.team.indexOf(e.actor) * 56 - 76 : -24;
     const y = e.actor ? 134 - (e.actor % 2) * 26 : 175;
     const text = this.add.text(

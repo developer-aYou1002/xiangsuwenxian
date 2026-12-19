@@ -920,3 +920,10 @@ dialog .actions {
 @media(max-width:680px){#combat{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#combat button{padding:4px 1px;font-size:12px}#autoCast{grid-column:3;grid-row:1}#battleInfo{text-align:center;font-size:11px}}
 #enemyMods:not(:empty){position:absolute;right:2%;bottom:5%;background:#291726e8;color:#ffc497;font-size:clamp(10px,1.5vw,14px);padding:3px 7px;border-radius:4px;pointer-events:none}
 dialog summary{color:#f4d592;cursor:pointer;margin:10px 0}
+@media(max-width:700px){
+ #field.dual #game canvas{transform:none}
+ #field.dual #activity{right:30%;top:3px;font-size:10px;padding:2px}
+ #field #enemyMods:not(:empty){right:50%;transform:translateX(50%);white-space:nowrap}
+ #field:has(#enemyMods:not(:empty)) #toast{bottom:24%}
+ #combat #battleInfo{font-size:10px}
+}

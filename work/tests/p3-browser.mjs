@@ -96,6 +96,20 @@ try {
     await key("element", 1);
     await close();
     assert.equal((await read(p)).element, 1);
+    await key("war");
+    await key("twin");
+    await close();
+    assert.ok((await read(p)).focusTwin);
+    await key("town");
+    await key("challenge", 2);
+    assert.ok((await read(p)).twin > 0);
+    await p.waitForTimeout(200);
+    await p.waitForTimeout(2500);
+    await view(p, "twins" + width);
+    await click(p, "#pause");
+    await skip(p, 120);
+    await click(p, "#pause");
+    assert.ok((await read(p)).twinWins > 0);
     await p.close();
   }
   assert.deepEqual(errors, []);

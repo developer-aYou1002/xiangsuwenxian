@@ -1,3 +1,4 @@
+import { twins, validTwins } from "./twins.ts";
 import { elements, validElements } from "./elements.ts";
 import { affixes, validAffixes } from "./affixes.ts";
 import { difficulty, validDifficulty } from "./difficulty.ts";
@@ -64,7 +65,10 @@ function validNumbers(s: State) {
     s.enemy <= danger(s).hp &&
     s.flank.every((v, i) => v <= (i < guardCount(s) ? guardHP(s) : 0)) &&
     (s.hp > 0 || s.phase >= 16) &&
-    (s.enemy > 0 || s.flank.some(Boolean) || (s.phase >= 12 && s.phase < 16))
+    (s.twin > 0 ||
+      s.enemy > 0 ||
+      s.flank.some(Boolean) ||
+      (s.phase >= 12 && s.phase < 16))
   );
 }
 // 仅在存档入口校验，拒绝越界数值和不完整的旧格式。
@@ -100,6 +104,7 @@ export function restore(text: string): State {
     difficulty(),
     affixes(),
     elements(),
+    twins(),
     growth(),
     formation(),
     fightState(),
@@ -191,6 +196,7 @@ export function restore(text: string): State {
     !validDifficulty(s) ||
     !validAffixes(s) ||
     !validElements(s) ||
+    !validTwins(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

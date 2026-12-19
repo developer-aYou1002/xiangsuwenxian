@@ -19,7 +19,7 @@ export function validMetrics(s: State) {
   );
 }
 export const enemyLife = (s: State) =>
-  s.enemy + s.flank.reduce((a, b) => a + b, 0);
+  s.twin + s.enemy + s.flank.reduce((a, b) => a + b, 0);
 export const teamLifeDelta = (s: State) =>
   s.hp - s.wounds.reduce((a, b) => a + b, 0);
 export function closeBattle(s: State, result: number) {
