@@ -120,6 +120,11 @@ try {
     await skip(p, 12);
     await click(p, "#pause");
     assert.ok((await read(p)).comboCount > 0);
+    await key("team");
+    await key("array", 2);
+    await view(p, "array" + width);
+    await close();
+    assert.equal((await read(p)).array, 2);
     await p.close();
   }
   assert.deepEqual(errors, []);

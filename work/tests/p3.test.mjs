@@ -166,3 +166,19 @@ test("五种合击、独立冷却、护盾与阵亡限制", () => {
     if (k === 4) assert.equal(protect(s, 100), 65);
   });
 });
+import { amplify, deflect, formed } from "../../src/arrays.ts";
+test("阵法按存活站位激活，换排与阵亡实时失效", () => {
+  const s = w.fresh();
+  s.team = [1, 2];
+  s.array = 1;
+  assert.equal(amplify(s, 0, 100), 125);
+  s.array = 2;
+  s.front[1] = 1;
+  assert.equal(deflect(s, 1, 100), 80);
+  s.wounds[0] = 9999;
+  assert.ok(!formed(s));
+  s.wounds[0] = 0;
+  s.front[0] = 0;
+  s.array = 3;
+  assert.equal(amplify(s, 2, 100), 120);
+});

@@ -1,3 +1,4 @@
+import { arrays, validArrays } from "./arrays.ts";
 import { combos, validCombos } from "./combos.ts";
 import { twins, validTwins } from "./twins.ts";
 import { elements, validElements } from "./elements.ts";
@@ -107,6 +108,7 @@ export function restore(text: string): State {
     elements(),
     twins(),
     combos(),
+    arrays(),
     growth(),
     formation(),
     fightState(),
@@ -201,6 +203,7 @@ export function restore(text: string): State {
     !validElements(s) ||
     !validTwins(s) ||
     !validCombos(s) ||
+    !validArrays(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

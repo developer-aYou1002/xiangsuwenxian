@@ -1,3 +1,4 @@
+import { drawArray } from "./arrays.ts";
 import { drawDuet, joint } from "./comboArt.ts";
 import { twinLimit } from "./twins.ts";
 import { elite } from "./rivals.ts";
@@ -327,6 +328,7 @@ export class Battle extends Phaser.Scene {
   spells(f: number, t: number) {
     const g = this.magic.clear(),
       s = this.state;
+    drawArray(g, s);
     floatTreasures(g, s, this.clock);
     if (s.paused) return;
     drawDuet(g, s, t);

@@ -1,3 +1,4 @@
+import { names as arrayNames, demands, formed } from "./arrays.ts";
 import { pairs as duetsIDs, duets, notes } from "./combos.ts";
 import { bonusTiers } from "./twins.ts";
 import { elementNote, phases } from "./elements.ts";
@@ -323,6 +324,10 @@ export function panel(s: State, key: string, i: number) {
       ? home(s)
       : library(s);
   }
+  if (key === "array" && arrayNames[i]) {
+    s.array = i;
+    return team(s);
+  }
   if (key === "row") {
     moveRow(s, i);
     return team(s);
@@ -501,7 +506,7 @@ ${level === 45 ? "已飞升" : ready ? button("promote", i, "突破 · " + realm
 }
 function lineup(s: State) {
   const ids = membersOnField(s);
-  return `<p>道友 ${ids.length - 1}/${maxAllies(s)} · 筑基、金丹各增一位。点头像换排，满排自动交换。</p><div class="lineup">${[
+  return `<article><b>阵法 · ${arrayNames[s.array]} ${formed(s) ? "已激活" : s.array ? "未成阵" : ""}</b><p>${demands[s.array]}。阵亡或换位后按存活站位重新判定。</p><div class="actions">${arrayNames.map((v, j) => button("array", j, v, j !== s.array)).join("")}</div></article><p>道友 ${ids.length - 1}/${maxAllies(s)} · 筑基、金丹各增一位。点头像换排，满排自动交换。</p><div class="lineup">${[
     0, 1,
   ]
     .map(

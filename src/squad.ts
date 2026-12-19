@@ -1,3 +1,4 @@
+import { amplify } from "./arrays.ts";
 import { unite } from "./combos.ts";
 import { deal } from "./twins.ts";
 import { attune } from "./elements.ts";
@@ -103,7 +104,7 @@ export function act(
     assist(s, heroMax(), [id]) * (critical ? 2 : 1) +
     (critical ? storm * 9 : 0) +
     (count % 5 === 0 ? fire * 18 : 0);
-  const base = attune(s, unscaled);
+  const base = amplify(s, id, attune(s, unscaled));
   const boss = s.wave === 3;
   const amount = boss
     ? absorb(
