@@ -938,3 +938,10 @@ dialog summary{color:#f4d592;cursor:pointer;margin:10px 0}
 [data-key=atlas]{color:#ffda8c;margin-right:5px}
 @media(max-width:460px){[data-key=atlas],[data-key=road]{font-size:12px;padding:6px}}
 .branch{display:block;width:100%;margin-top:6px;text-align:left;white-space:normal}
+.gates{display:flex;gap:8px;margin:9px 0}
+.gates button{flex:1;color:#ffdc96;background:linear-gradient(110deg,#304c51,#173036);border-color:#63775e}
+#command,.adventuring #combat,.adventuring .trail,.adventuring .location,.adventuring #enemyMods,.adventuring #activity{display:none}
+.adventuring #command{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0;color:#ffde96}
+#situ{flex:1;font-size:14px}
+#command button{min-width:76px}
+@media(max-width:650px){#situ{flex-basis:100%;font-size:12px}#command button{flex:1;font-size:12px;padding:6px 2px}}

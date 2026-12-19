@@ -1,3 +1,4 @@
+import { siege, siegeTick } from "./surge.ts";
 import { lordHit } from "./landlords.ts";
 import { errands, track } from "./errands.ts";
 import { secrets, omen, weaken } from "./secrets.ts";
@@ -127,6 +128,7 @@ export function fresh() {
     ...tribute(),
     ...secrets(),
     ...errands(),
+    ...siege(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -253,7 +255,7 @@ export function rearLimit(s: State) {
 export { need, gate };
 export function breakthrough(s: State, replay = false) {
   const n = need(s);
-  if (s.trial) return false;
+  if (s.venture || s.trial) return false;
   if (s.level === 8) return replay && begin(s, stats(s));
   if (!n || s.xp < n || s.unlocked < gate(s) || s.jade < crystals(s))
     return false;
@@ -309,7 +311,13 @@ export function explore(s: State, i: number) {
 }
 export function travel(s: State, to: number, result = 3, region = 0) {
   if (region && (!openLand(s, region - 1) || s.mode)) return false;
-  if (s.trial || !Number.isInteger(to) || to < 0 || to > s.unlocked)
+  if (
+    s.venture ||
+    s.trial ||
+    !Number.isInteger(to) ||
+    to < 0 ||
+    to > s.unlocked
+  )
     return false;
   wearDown(s);
   closeBattle(s, result);
@@ -329,6 +337,7 @@ export function travel(s: State, to: number, result = 3, region = 0) {
 }
 export function challenge(s: State, mode: number) {
   if (
+    s.venture ||
     s.trial ||
     s.region ||
     !s.unlocked ||
@@ -478,6 +487,11 @@ function reward(s: State): Event {
 // 一个逻辑步长为 100 毫秒。接敌、命中、反击与下一次起手在相同时间线上，离线也走同样的规则。
 export function tick(s: State): Event | undefined {
   if (s.paused) return;
+  if (s.venture) {
+    s.elapsedTicks++;
+    siegeTick(s);
+    return;
+  }
   if (s.trial) {
     s.elapsedTicks++;
     if (resolveTrial(s)) promote(s);

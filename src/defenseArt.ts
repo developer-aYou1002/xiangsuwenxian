@@ -1,0 +1,76 @@
+import type Phaser from "phaser";
+import type { State } from "./world.ts";
+export function defenseArt(scene: Phaser.Scene) {
+  const stage = scene.add.container(0, 0);
+  const bg = scene.add.image(480, 160, "scenery", 2).setDisplaySize(960, 320);
+  const g = scene.add.graphics();
+  const hero = scene.add.sprite(163, 208, "idle");
+  const team = Array.from({ length: 4 }, (_, i) =>
+    scene.add.sprite(68 + (i % 2) * 40, 92 + i * 57, "cast1"),
+  );
+  const pack = Array.from({ length: 50 }, () => scene.add.sprite(0, 0, "mob"));
+  const fx = scene.add.graphics();
+  stage.add([bg, g, hero, ...team, ...pack, fx]);
+  return (s: State, actor: Phaser.GameObjects.Sprite) => {
+    stage.setVisible(!!s.venture);
+    if (!s.venture) return;
+    g.clear().fillStyle(0x0c203b, 0.35).fillRect(0, 0, 960, 320);
+    const t = s.clockwise;
+    hero
+      .setTexture(actor.texture.key, actor.frame.name)
+      .setDisplaySize(138, 138)
+      .setPosition(165 + (t % 6 < 2 ? 13 : 0), 178);
+    team.forEach((a, k) => {
+      const id = s.partyIds[k];
+      a.setVisible(!!id);
+      if (id)
+        a.setTexture(
+          "cast" + (1 + Math.floor((id - 1) / 4)),
+          ((id - 1) % 4) + ((t + k) % 6 < 2 ? 12 : 0),
+        ).setDisplaySize(80, 80);
+    });
+    g.fillStyle(0x70f9db, 0.68).fillRect(220, 47, 4, 245);
+    g.fillStyle(0x151832)
+      .fillRect(24, 298, 183, 9)
+      .fillStyle(0x70f9db)
+      .fillRect(24, 298, (183 * s.fort) / s.fortMax, 9);
+    fx.clear();
+    let closest = 999,
+      target = 160;
+    pack.forEach((a, i) => {
+      const hp = s.swarm[i];
+      a.setVisible(!!hp);
+      if (!hp) return;
+      const y = 66 + (i % 5) * 51,
+        x = 229 + s.march[i] + Math.floor(i / 5) * 2;
+      const contact = !s.march[i] && (t + i) % 10 < 4;
+      a.setTexture(contact ? "strike" : "mob", [1, 0, 2, 4, 6, 5][i % 6])
+        .setPosition(
+          x - (contact ? 13 : 0),
+          y + (s.freeze > 58 ? 0 : Math.sin(t * 0.68 + i) * 3),
+        )
+        .setDisplaySize(63, 63);
+      if (s.freeze > 58) a.setTint(0x72d9ff);
+      else a.clearTint();
+      if (x < closest) {
+        closest = x;
+        target = y;
+      }
+      fx.fillStyle(0x221822)
+        .fillRect(x - 15, y - 26, 30, 3)
+        .fillStyle(0xff8862)
+        .fillRect(x - 15, y - 26, (30 * hp) / s.mobMax, 3);
+    });
+    if (t % 6 <= 2 && t)
+      fx.lineStyle(4, 0xffe392).lineBetween(192, 166, closest, target);
+    if (s.blast >= 59)
+      for (let j = 0; j < 5; j++)
+        fx.lineStyle(6, 0xffd064, 0.85).lineBetween(
+          200,
+          180,
+          245 + (66 - s.blast) * 90,
+          55 + j * 52,
+        );
+    if (s.freeze >= 59) fx.fillStyle(0x7cdeff, 0.14).fillRect(220, 0, 740, 320);
+  };
+}

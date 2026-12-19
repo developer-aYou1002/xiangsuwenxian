@@ -1,3 +1,4 @@
+import { progress, summary, castOrder, finish } from "./surge.ts";
 import { lords, foretold } from "./landlords.ts";
 import { lands, route } from "./atlas.ts";
 import { parry, ready } from "./ordeal.ts";
@@ -143,7 +144,13 @@ function run() {
     line = route(s, w.stages);
   const won = s.victories,
     active = s.trial;
+  const activeQuest = s.venture;
   const res = advance(s, now, away ? undefined : receive);
+  if (activeQuest && !s.venture) {
+    log(summary(s));
+    notify(summary(s));
+    save();
+  }
   if (active && !s.trial) {
     const msg =
       won < s.victories
@@ -332,6 +339,17 @@ function hint() {
   return "每三波掉落装备，重复品自动换成铜钱。";
 }
 function render() {
+  document.body.classList.toggle("adventuring", !!s.venture);
+  if (s.venture) {
+    text("situ", (s.paused ? "已暂停 · " : "") + progress(s));
+    for (const [id, label, cd] of [
+      ["burst", "剑雨", s.blast],
+      ["frost", "寒潮", s.freeze],
+    ] as const) {
+      text(id, label + (cd ? " " + (cd / 10).toFixed(1) : ""));
+      (el(id) as HTMLButtonElement).disabled = !!cd || s.paused;
+    }
+  }
   document.body.classList.toggle("trial", !!s.trial);
   if (s.trial) {
     text(
@@ -388,6 +406,7 @@ function render() {
   text("progress", n ? num(s.xp) + " / " + num(n) : "已飞升");
   el("bar").style.width = (n ? Math.min(100, (100 * s.xp) / n) : 100) + "%";
   (el("ascend") as HTMLButtonElement).disabled =
+    !!s.venture ||
     !!s.trial ||
     !n ||
     s.xp < n ||
@@ -532,6 +551,16 @@ function chooseTab(i: number) {
 function action(b: HTMLButtonElement) {
   const i = Number(b.dataset.i);
   switch (b.dataset.do || b.id) {
+    case "burst":
+    case "frost":
+      castOrder(s, b.id === "frost");
+      break;
+    case "retreat":
+      if (s.venture) {
+        finish(s, 3);
+        log(summary(s));
+      }
+      break;
     case "extra":
       {
         const next = b.dataset.key === "outfit";
@@ -548,7 +577,10 @@ function action(b: HTMLButtonElement) {
           );
           if (next || b.dataset.section || b.dataset.key === "atlas")
             dialog.scrollTop = 0;
-        } else dialog.close();
+        } else {
+          dialog.close();
+          if (s.venture) el("field").scrollIntoView({ block: "center" });
+        }
       }
       break;
     case "cast":

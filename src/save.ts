@@ -1,3 +1,4 @@
+import { siege, validSiege } from "./surge.ts";
 import { errands, validErrands } from "./errands.ts";
 import { secrets, validSecrets } from "./secrets.ts";
 import { tribute, validTribute } from "./tribute.ts";
@@ -126,6 +127,7 @@ export function restore(text: string): State {
     tribute(),
     secrets(),
     errands(),
+    siege(),
     growth(),
     formation(),
     fightState(),
@@ -173,6 +175,8 @@ export function restore(text: string): State {
         "comboCD",
         "conquests",
         "goods",
+        "swarm",
+        "march",
         "threat",
         "wounds",
         "cooldown",
@@ -231,6 +235,7 @@ export function restore(text: string): State {
     !validTribute(s) ||
     !validSecrets(s) ||
     !validErrands(s) ||
+    !validSiege(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

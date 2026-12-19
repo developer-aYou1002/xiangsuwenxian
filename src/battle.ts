@@ -1,3 +1,4 @@
+import { defenseArt } from "./defenseArt.ts";
 import guardians from "./art/atlas/guardians.png";
 import { lords, localAttack } from "./landlords.ts";
 import scenery from "./art/atlas/scenery.png";
@@ -59,6 +60,7 @@ export class Battle extends Phaser.Scene {
   state!: State;
   allies: Phaser.GameObjects.Sprite[] = [];
   spiritView!: ReturnType<typeof spiritArt>;
+  adventureView!: ReturnType<typeof defenseArt>;
   trialView!: ReturnType<typeof stageTrial>;
   regalia!: Phaser.GameObjects.Graphics;
   hero!: Phaser.GameObjects.Sprite;
@@ -137,6 +139,7 @@ export class Battle extends Phaser.Scene {
       this.dust.push(this.add.rectangle(i * 59, 0, 6, 3, 0xffdc78, 0.86));
     this.spiritView = spiritArt(this);
     this.trialView = stageTrial(this);
+    this.adventureView = defenseArt(this);
   }
   update(_time: number, delta: number) {
     const s = this.state;
@@ -192,6 +195,9 @@ export class Battle extends Phaser.Scene {
       a.y = (i * 51 + this.clock / 50) % 273;
       a.rotation = this.clock / 600 + i;
     });
+    if (s.venture) this.pose(7 + (s.clockwise % 9), t);
+    this.adventureView(s, this.hero);
+    if (s.venture) return;
     if (s.trial) {
       this.pose(7 + (s.beat % 9), t);
       this.spiritView(s, this.hero, 0);
