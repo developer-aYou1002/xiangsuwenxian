@@ -1,3 +1,4 @@
+import { creation, validCreation } from "./creation.ts";
 import { expand, legends, validLegends } from "./legends.ts";
 import { missions, validMissions } from "./missions.ts";
 import { beasts, validBeasts } from "./beasts.ts";
@@ -76,6 +77,7 @@ export function restore(text: string): State {
     beasts(),
     missions(),
     legends(),
+    creation(),
     growth(),
     formation(),
     fightState(),
@@ -117,6 +119,7 @@ export function restore(text: string): State {
         "eggs",
         "aptitude",
         "due",
+        "scrolls",
         "threat",
         "wounds",
         "cooldown",
@@ -157,6 +160,7 @@ export function restore(text: string): State {
     !validBeasts(s) ||
     !validMissions(s) ||
     !validLegends(s) ||
+    !validCreation(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

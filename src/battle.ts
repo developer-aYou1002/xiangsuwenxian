@@ -339,6 +339,24 @@ export class Battle extends Phaser.Scene {
       g.lineStyle(4, 0x80ecff).strokeEllipse(this.mob.x, 178, 186, 184);
     if (f === 7 && s.round % 4 === 2 && !s.interrupted)
       g.lineStyle(4, 0xff713f).strokeEllipse(heroX, ground, 124, 22);
+    if (
+      s.usingArt &&
+      s.turn &&
+      s.turn === s.lastInvocation &&
+      t >= 12 &&
+      t < 15
+    ) {
+      const hue = [0xff914f, 0x78e6ff, 0x8bffaf][
+        Math.floor((s.scrolls[s.usingArt - 1] - 1) / 9)
+      ];
+      for (let n = 0; n < 3; n++)
+        g.lineStyle(3, hue, (15 - t) / 3).strokeEllipse(
+          this.mob.x,
+          210,
+          36 + (t - 12) * 32 + n * 25,
+          80 - n * 17,
+        );
+    }
     drawPath(g, s, this.hero.x, this.mob.x, t);
     const tier = s.skill[0];
     // 装备品阶随角色显示，功法层数改变杖气的重数。

@@ -110,3 +110,34 @@ test("八名道友专属技能逐一触发", () => {
   assert.equal(run(11).area, 10);
   assert.equal(run(12).damage, 40);
 });
+import { compose, perform, decode, encode } from "../../src/creation.ts";
+test("配方门槛、27种招式、组合与存档", () => {
+  const s = fresh();
+  s.ore = 15;
+  assert.ok(!compose(s, "combine", 1));
+  s.manual.fill(3);
+  for (const n of [1, 0, 2]) {
+    assert.ok(compose(s, "combine", n));
+    assert.ok(!compose(s, "combine", n));
+  }
+  assert.equal(s.ore, 0);
+  s.turn = 3;
+  for (let v = 1; v <= 27; v++) {
+    const parts = decode(v);
+    assert.equal(encode(parts), v);
+    parts.forEach((k, j) => compose(s, "part", j * 3 + k));
+    compose(s, "write", 0);
+    s.hp = 30;
+    s.sealNext = false;
+    const out = perform(s, true, 100);
+    assert.ok(out.hit > 0);
+    assert.equal(!!out.area, !!parts[2]);
+    assert.equal(s.sealNext, parts[0] === 1);
+    assert.equal(s.hp > 30, parts[0] === 2);
+    restore(backup(s));
+  }
+  s.inner = 20;
+  assert.equal(perform(s, true, 100).hit, 0);
+  s.scrolls[0] = 28;
+  assert.throws(() => restore(backup(s)));
+});

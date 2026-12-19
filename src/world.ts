@@ -1,3 +1,4 @@
+import { perform, creation } from "./creation.ts";
 import { legends } from "./legends.ts";
 import { hunt, missions } from "./missions.ts";
 import { capture, beasts } from "./beasts.ts";
@@ -83,6 +84,7 @@ export function fresh() {
     ...beasts(),
     ...missions(),
     ...legends(),
+    ...creation(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -354,11 +356,13 @@ export function tick(s: State): Event | undefined {
       extra +
       strike(s, hero.atk * (critical ? 2 : 1), hero.hp);
     const { amount: raw, area } = pathHit(s, base, critical, hero.hp, kit.sets);
+    const art = perform(s, critical, hero.hp);
     const chief = boss(s),
       deer = monster(s) === 3;
     const armor =
       chief && !deer ? Math.max(0, Math.ceil(raw * 0.1) - kit.pierce) : 0;
-    const amount = chief ? absorb(s, raw - armor, kit.pierce) : raw;
+    const damage = raw + art.hit;
+    const amount = chief ? absorb(s, damage - armor, kit.pierce) : damage;
     s.hp = Math.min(
       hero.hp,
       s.hp + heal * 2 + Math.floor((amount * Math.min(25, kit.drain)) / 100),
@@ -366,6 +370,7 @@ export function tick(s: State): Event | undefined {
     s.pierced = Math.min(rearLimit(s), s.pierced + Math.floor(amount / 2));
     const target = s.enemy ? -1 : s.flank.findIndex((v) => v > 0);
     const sweep =
+      art.area +
       blessing.area +
       area +
       Math.floor(

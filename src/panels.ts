@@ -1,3 +1,11 @@
+import {
+  compose,
+  components,
+  canFuse,
+  pairs,
+  artName,
+  encode,
+} from "./creation.ts";
 import { story, tales, visible } from "./legends.ts";
 import { mission, routes, prizes, minutes, goal } from "./missions.ts";
 import {
@@ -200,6 +208,15 @@ export function panel(s: State, key: string, i: number) {
      .join("") || "<p>暂无待命道友，可在道友面板安排离队。</p>"
  }`;
   }
+  if (["creation", "combine", "part", "write", "useArt"].includes(key)) {
+    compose(s, key, i);
+    return `<h2>自创武学</h2><p>已施展 ${s.invocations} 次 · 玄铁 ${s.ore}。两门功法各修至三层后，消耗 5 铁永久解锁一组组件。原有功法保留。</p>
+ ${pairs.map(([a, b], j) => `<article><b>${books[a]} ${s.manual[a]} ＋ ${books[b]} ${s.manual[b]}</b><p>${components.map((row) => row[j]).join(" · ")}</p>${button("combine", j, s.recipes[j] ? "已融会" : "融合 · 5 铁", canFuse(s, j))}</article>`).join("")}
+ <h2>推演招式</h2>
+ ${components.map((row, j) => `<p>${["元素 · 赤焰增伤六成，寒冰封招，青木回血", "触发 · 每三击、暴击或内力蓄满", "范围 · 集中主目标、偏重侧翼或均衡"][j]}</p><div class="actions">${row.map((v, k) => button("part", j * 3 + k, (s.recipes[k] && s.design[j] === k ? "✓ " : "") + v, !!s.recipes[k])).join("")}</div>`).join("")}
+ <p>写入自动装备，可重写卷轴，不消耗材料。</p>
+ ${s.scrolls.map((v, j) => `<article>卷${j + 1} · ${artName(v)}<div class="actions">${button("write", j, v ? "重写" : "写入", s.design.every((k) => s.recipes[k]) && v !== encode(s.design))}${button("useArt", j, s.usingArt === j + 1 ? "卸下" : "装备", !!v)}</div></article>`).join("")}`;
+  }
   if (key === "summary") {
     const label = (mode: number, stage: number) =>
       mode === 2
@@ -341,7 +358,7 @@ ${upgrade(s, "cave", "扩建 · 采药与悟性")}
 }
 function library(s: State) {
   const a = traits(s);
-  return `<h2>藏经阁</h2><p>铜钱 ${s.gold} · 玄铁 ${s.ore} · 闪避 ${a.dodge}%<br>每击积蓄 ${20 + a.speed} 内力，满百自动释放。每通一脉加 2 攻、1 身法、4 爆发伤害。</p>
+  return `<h2>藏经阁</h2>${link("creation", "融合法诀 · 自创武学")}<p>铜钱 ${s.gold} · 玄铁 ${s.ore} · 闪避 ${a.dodge}%<br>每击积蓄 ${20 + a.speed} 内力，满百自动释放。每通一脉加 2 攻、1 身法、4 爆发伤害。</p>
 ${upgrade(s, "meridian", "通脉")}
 <p>武者可择灵根 · 每次 80 铜</p><div class="actions">${roots
     .slice(1)

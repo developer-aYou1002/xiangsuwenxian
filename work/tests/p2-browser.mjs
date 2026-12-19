@@ -114,6 +114,16 @@ try {
     const roster = await read(p);
     assert.deepEqual(roster.team, [9, 10, 11, 12]);
     assert.ok(roster.attacks.slice(8).some(Boolean));
+    await key("arts");
+    await key("creation");
+    await key("combine", 0);
+    await key("write", 0);
+    await view(p, "creation" + width);
+    await close();
+    await click(p, "#pause");
+    await skip(p, 20);
+    await click(p, "#pause");
+    assert.ok((await read(p)).invocations > 0);
     await p.close();
   }
   assert.deepEqual(errors, []);
