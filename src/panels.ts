@@ -1,3 +1,4 @@
+import { pathsInfo, resonance, switchPath } from "./paths.ts";
 import {
   grades,
   bonuses,
@@ -45,6 +46,10 @@ function wardrobe(s: State) {
   );
 }
 export function panel(s: State, key: string, i: number) {
+  if (key === "paths" || key === "path") {
+    if (key === "path") switchPath(s, i);
+    return pathPanel(s);
+  }
   if (
     [
       "stash",
@@ -188,4 +193,15 @@ ${g.grade >= 3 || g.family >= 3 ? "<p>✦ " + gearEffects[g.family] + (g.grade =
 <div class="actions">${button("don", g.id, on ? "卸下" : "佩戴")}${button("lock", g.id, g.locked ? "解锁" : "锁定")}${button("scrap", g.id, "分解", !on && !g.locked)}${button("reroll", g.id, "洗练 3", !!g.mods.length && s.dust >= 3)}${button("recast", g.id, "重铸 8", g.grade < 6 && s.dust >= 8)}${button("gem", g.id, "镶嵌 " + g.gem + "/3 · 5", g.gem < 3 && s.dust >= 5)}</div></article>`;
   })
   .join("")}`;
+}
+function pathPanel(s: State) {
+  return (
+    "<h2>修行流派</h2><p>可随时免费更换，切换清空连招。每项契合增强流派效果，最多四项。</p>" +
+    pathsInfo
+      .map(
+        ([name, detail, link], i) =>
+          `<article><b>${name}　${i ? "契合 " + resonance(s, i) + "/4" : ""}</b><p>${detail}<br>${link}</p>${button("path", i, i === s.path ? "修习中" : "切换", i !== s.path)}</article>`,
+      )
+      .join("")
+  );
 }

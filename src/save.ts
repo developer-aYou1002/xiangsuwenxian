@@ -1,3 +1,4 @@
+import { paths } from "./paths.ts";
 import { inventory, validBag } from "./loot.ts";
 import { town, validTown } from "./town.ts";
 import { training, validTraining } from "./training.ts";
@@ -22,6 +23,9 @@ export const backup = (s: State) => JSON.stringify(s);
 function validNumbers(s: State) {
   const caps = {
     version: 1,
+    path: 8,
+    charges: 60,
+    rebound: 10000,
     stage: s.unlocked,
     unlocked: last,
     wave: 3,
@@ -58,6 +62,7 @@ export function restore(text: string): State {
     town(),
     { matchGear },
     inventory(s.time),
+    paths(),
   ]) {
     if (Object.keys(group).every((k) => !(k in s))) Object.assign(s, group);
   }

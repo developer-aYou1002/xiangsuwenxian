@@ -1,6 +1,7 @@
 import cast0 from "./art/cast0.webp";
 import cast1 from "./art/cast1.webp";
 import { look } from "./journey.ts";
+import { drawPath } from "./pathArt.ts";
 import Phaser from "phaser";
 import idle from "../A02竹隐散修/待机对比/pixel-sprite-frames/spritesheet.png";
 import actor from "../A02竹隐散修/方案C动作/A02.png";
@@ -271,6 +272,7 @@ export class Battle extends Phaser.Scene {
         );
       }
     });
+    drawPath(g, s, this.hero.x, this.mob.x, t);
     const tier = s.skill[0];
     // 装备品阶随角色显示，功法层数改变杖气的重数。
     const [weapon, armor, jewel] = s.worn;

@@ -1,4 +1,5 @@
 import "./style.css";
+import { pathsInfo } from "./paths.ts";
 import { challenges } from "./town.ts";
 import { look, skins } from "./journey.ts";
 import { portrait, panel } from "./panels.ts";
@@ -265,6 +266,7 @@ function render() {
     n = w.need(s);
   const skin = look(s) - 1;
   text("skin", skins[skin]);
+  text("pathChoice", s.path ? pathsInfo[s.path][0] : "流派");
   const pic = document.querySelector(".portrait")!;
   const cls = "portrait " + portrait(skin);
   if (pic.className !== cls) pic.className = cls;

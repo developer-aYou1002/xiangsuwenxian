@@ -46,3 +46,26 @@ test("首领随机掉落可重放，保护穿戴与锁定，满包不丢失已�
   assert.ok(manage(s, "scrap", g.id));
   assert.throws(() => restore(backup({ ...s, bag: [{ id: 1 }] })));
 });
+import { switchPath, resonance } from "../../src/paths.ts";
+test("八流派可切换，战斗状态可恢复，冰修冻结、体修反震与契合", () => {
+  for (let i = 1; i <= 8; i++) {
+    const s = w.fresh();
+    assert.ok(switchPath(s, i));
+    s.wave = 3;
+    w.spawn(s);
+    s.enemy = w.danger(s).hp;
+    for (let k = 0; k < 42; k++) w.tick(s);
+    assert.deepEqual(restore(backup(s)), s);
+    if (i === 7) assert.equal(s.hp, 66);
+    if (i === 2) assert.ok(s.rebound > 0);
+    assert.ok(switchPath(s, 0));
+    assert.equal(s.rebound, 0);
+    assert.equal(s.charges, 0);
+  }
+  const s = w.fresh();
+  s.team = [3, 0];
+  s.root = 3;
+  s.school = [6, 0];
+  s.manual[5] = 1;
+  assert.equal(resonance(s, 1), 3);
+});

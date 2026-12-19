@@ -2,6 +2,7 @@ import { journey, assist } from "./journey.ts";
 import { traits, training, strike } from "./training.ts";
 import { town } from "./town.ts";
 import { inventory, drop, loadout } from "./loot.ts";
+import { pathHit, mitigate, paths } from "./paths.ts";
 export const foes = [
   "竹叶精",
   "暮影狼",
@@ -50,6 +51,7 @@ export const last = stages.length - 1;
 export function fresh() {
   return {
     version: 1,
+    ...paths(),
     ...inventory(Date.now()),
     flank: [9, 9, 0, 0],
     groupSize: 3,
@@ -124,6 +126,8 @@ export function guardHP(s: State) {
   return Math.ceil(danger(s).hp * (0.3 + 0.03 * zone(s)));
 }
 export function spawn(s: State) {
+  s.charges = 0;
+  s.rebound = 0;
   s.groupSize = 1 + guardCount(s);
   const hp = guardHP(s);
   s.flank = [0, 1, 2, 3].map((i) => (i < guardCount(s) ? hp : 0));
@@ -282,19 +286,22 @@ export function tick(s: State): Event | undefined {
       (critical ? storm * 9 : 0) +
       (s.turn % 5 === 0 ? fire * 18 : 0) +
       (boss(s) ? general * 10 + kit.pierce : 0);
-    const amount =
+    const base =
       extra +
       strike(s, hero.atk * (critical ? 2 : 1), hero.hp) +
       assist(s, hero.hp);
+    const { amount, area } = pathHit(s, base, critical, hero.hp, kit.sets);
     s.hp = Math.min(
       hero.hp,
       s.hp + deer * 3 + Math.floor((amount * Math.min(25, kit.drain)) / 100),
     );
     s.pierced = Math.min(rearLimit(s), s.pierced + Math.floor(amount / 2));
     const target = s.enemy ? -1 : s.flank.findIndex((v) => v > 0);
-    const sweep = Math.floor(
-      amount * Math.min(1, kit.splash / 100 + 0.38 + s.skill[0] * 0.06),
-    );
+    const sweep =
+      area +
+      Math.floor(
+        amount * Math.min(1, kit.splash / 100 + 0.38 + s.skill[0] * 0.06),
+      );
     s.flank.forEach((hp, i) => {
       s.flank[i] = Math.max(0, hp - (i === target ? amount : sweep));
     });
@@ -316,7 +323,7 @@ export function tick(s: State): Event | undefined {
       (s.team.includes(4) && s.turn % 4 === 0) ||
       (s.turn * 53) % 100 < traits(s).dodge
         ? 0
-        : incoming;
+        : mitigate(s, incoming);
     s.hp = Math.max(0, s.hp - amount);
     return { type: "hurt", amount };
   }
