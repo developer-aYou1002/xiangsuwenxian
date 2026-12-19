@@ -17,7 +17,17 @@ import {
   realmPrice,
   professions,
 } from "./followers.ts";
-import { realms } from "./world.ts";
+import {
+  breeds,
+  guardian,
+  forms,
+  talent,
+  talents,
+  hatch,
+  evolve,
+  setTrap,
+} from "./beasts.ts";
+import { foes, stages, realms } from "./world.ts";
 import { membersOnField, moveRow, maxAllies } from "./formation.ts";
 import { pathsInfo, resonance, switchPath } from "./paths.ts";
 import {
@@ -76,7 +86,7 @@ function link(key: string, label: string) {
   return `<button data-do="extra" data-key="${key}" data-section="${key}">${label}</button>`;
 }
 function tacticsPanel(s: State) {
-  return `<h2>自动战斗 · ${styles[s.strategy] ?? "自定义"}</h2>
+  return `<h2>自动战斗</h2><p>当前方案 · ${styles[s.strategy] ?? "自定义"}</p>
  <div class="actions">${styles.map((v, i) => button("plan", i, v)).join("")}</div>
  <p>选择预设会重置全队规则。每次出手按顺序使用首个满足条件的功法，冷却中仍可普攻。离线同样生效。</p>
  <article>回春丹 × ${s.medicine} · 药草 ${s.herbs}<p>主角回复 35% 气血 · 冷却 ${s.drinkCD / 10} / 8 秒</p>
@@ -102,10 +112,44 @@ function tacticsPanel(s: State) {
      : "结识道友后可单独调整功法。"
  }`;
 }
+function beastPanel(s: State) {
+  return `<h2>灵兽苑</h2><p>药草 ${s.herbs} · 玄铁 ${s.ore} · 随行 ${breeds[s.spirit - 1] ?? (s.pet ? "灵狐" : "无")}</p>
+ <p>布网后下次击败目标必得灵卵。首领首次必掉幼兽，之后每次 25%。孵化消耗 3 草，资质 50～100，变异率 10%。同种合并保留最高资质与变异，每次增加一重血脉，最多六重。</p>
+ ${s.trap ? button("untrap", 0, "收回捕网 · " + breeds[s.trap - 1] + " · 返还 2 草") : ""}
+ ${breeds
+   .map((name, i) => {
+     const r = s.evolution[i],
+       active = s.spirit === i + 1,
+       owned = s.aptitude[i] > 0;
+     const locations = stages
+       .flatMap((row, k) => (row.includes(i) ? [k + 1] : []))
+       .join("、");
+     return `<article><b>${active ? "◆ " : ""}${name} · ${owned ? forms[r] : "未契约"}${s.mutation[i] ? " · 变异" : ""}</b>
+ <p>${foes[i]} · 第 ${locations} 关 · ${guardian(i) ? "幼兽" : "灵卵"} × ${s.eggs[i]}<br>${talents[i]}${owned ? " +" + talent(s, i) + " · 资质 " + s.aptitude[i] + " · 血脉 " + s.blood[i] : ""}</p>
+ <div class="actions">${guardian(i) ? "" : button("trap", i, s.trap === i + 1 ? "捕捉中" : "布网 · 2 草", !s.trap && s.herbs >= 2)}
+ ${button("hatch", i, (guardian(i) ? "育幼" : "孵化") + " · 3 草", s.eggs[i] > 0 && s.herbs >= 3)}
+ ${owned ? button("follow", i, active ? "召回" : "随行") + button("evolve", i, r === 2 ? "已化形" : "进化 · 血脉 " + (1 + r * 2) + " · " + 5 * (r + 1) + " 铁", r < 2 && s.blood[i] >= 1 + r * 2 && s.ore >= 5 * (r + 1)) : ""}</div></article>`;
+   })
+   .join(
+     "",
+   )}<p>每次一只随行，灵狐原有伤害与御兽加成始终保留。变异改变外观并强化能力。</p>`;
+}
 let owner = 0,
   category = 0;
 const members = ["主角", ...companions.map((c) => c[0])];
 export function panel(s: State, key: string, i: number) {
+  if (["beasts", "trap", "untrap", "hatch", "follow", "evolve"].includes(key)) {
+    if (key === "trap") setTrap(s, i);
+    if (key === "untrap" && s.trap) {
+      s.herbs += 2;
+      s.trap = 0;
+    }
+    if (key === "hatch") hatch(s, i);
+    if (key === "evolve") evolve(s, i);
+    if (key === "follow" && s.aptitude[i])
+      s.spirit = s.spirit === i + 1 ? 0 : i + 1;
+    return beastPanel(s);
+  }
   if (["treasures", "refine", "bind"].includes(key)) {
     if (key === "refine") refine(s, i);
     if (key === "bind") bind(s, Math.floor(i / 8), i % 8);
@@ -247,7 +291,7 @@ function upgrade(s: State, key: "cave" | "meridian", name: string) {
 }
 function home(s: State) {
   const a = traits(s);
-  return `<h2>洞府</h2>${link("treasures", "本命法宝")}<p>铜钱 ${s.gold} · 药草 ${s.herbs} · 玄铁 ${s.ore}<br>每两波采药 ${1 + s.cave} 株，首领掉落玄铁。悟性使每次击杀额外获得 ${a.insight} 修为。</p>
+  return `<h2>洞府</h2><div class="actions">${link("treasures", "本命法宝")}${link("beasts", "灵兽苑")}</div><p>铜钱 ${s.gold} · 药草 ${s.herbs} · 玄铁 ${s.ore}<br>每两波采药 ${1 + s.cave} 株，首领掉落玄铁。悟性使每次击杀额外获得 ${a.insight} 修为。</p>
 ${upgrade(s, "cave", "扩建 · 采药与悟性")}
 <article>丹房与灵兽<p>淬体丹永久增加 15 气血。灵狐每阶追加 4 伤害。</p><div class="actions">${option(s, "pills", 0, "炼丹 " + s.pills + "/6 · 4 草")}${option(s, "pet", 0, "灵狐 " + s.pet + "/6 · 6 草")}</div></article>
 <article>炼器 · 云纹套装 ${a.sets} 阶<p>锻成自动穿戴。三件齐升每阶再加 5 攻、1 防，福缘 ${a.luck}% 额外得铁。</p>${["发冠 · 防御 +2", "步履 · 闪避 +2% 身法 +3", "腰带 · 气血 +24"].map((n, i) => "<p>" + n + "　" + option(s, "craft", i, "+" + s.craft[i] + (s.craft[i] < 6 ? " ↑ " + (s.craft[i] + 1) + " 铁" : " 已满")) + "</p>").join("")}</article>`;

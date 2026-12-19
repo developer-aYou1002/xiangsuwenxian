@@ -1,3 +1,4 @@
+import { talent } from "./beasts.ts";
 import { alive } from "./followers.ts";
 import type { State } from "./world.ts";
 import { active } from "./training.ts";
@@ -74,6 +75,7 @@ export const stunned = (s: State) =>
   ((s.path === 4 && s.charges % 4 === 0) ||
     (s.path === 7 && s.charges % 3 === 0));
 export function mitigate(s: State, incoming: number) {
+  if (s.spirit === 5) incoming = Math.max(0, incoming - talent(s, 4));
   if (s.wave !== 3 && stunned(s)) return 0;
   if (s.path !== 2) return incoming;
   const blocked = Math.floor(incoming * (0.15 + resonance(s, 2) * 0.06));
@@ -88,7 +90,7 @@ export function pathHit(
   sets: number[],
 ) {
   let amount = base,
-    area = 0;
+    area = s.spirit === 7 ? talent(s, 6) : 0;
   if (!s.path) return { amount, area };
   const n = (s.charges = (s.charges % 60) + 1);
   const power = 0.4 + 0.28 * resonance(s, s.path, sets);
@@ -108,7 +110,7 @@ export function pathHit(
       s.hp = Math.min(max, s.hp + Math.ceil(amount * power * 0.04));
       break;
     case 4:
-      area = bonus(0.42);
+      area += bonus(0.42);
       amount += bonus(0.04 + 0.065 * s.flank.filter(Boolean).length);
       break;
     case 5:
@@ -120,7 +122,7 @@ export function pathHit(
       break;
     case 6:
       amount += bonus(0.05 * (n % 4 || 4));
-      if (n % 4 === 0) area = bonus(0.95);
+      if (n % 4 === 0) area += bonus(0.95);
       break;
     case 7:
       if (n > 1 && n % 3 === 1) amount += bonus(0.38);

@@ -1,3 +1,4 @@
+import { beasts, validBeasts } from "./beasts.ts";
 import { treasures, validTreasures } from "./treasures.ts";
 import { metrics, validMetrics } from "./metrics.ts";
 import { tactics, validTactics } from "./tactics.ts";
@@ -70,6 +71,7 @@ export function restore(text: string): State {
     tactics(),
     metrics(),
     treasures(),
+    beasts(),
     growth(),
     formation(),
     fightState(),
@@ -106,6 +108,8 @@ export function restore(text: string): State {
         "spellCD",
         "totals",
         "previous",
+        "eggs",
+        "aptitude",
         "threat",
         "wounds",
         "cooldown",
@@ -143,6 +147,7 @@ export function restore(text: string): State {
     !validTactics(s) ||
     !validMetrics(s) ||
     !validTreasures(s) ||
+    !validBeasts(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

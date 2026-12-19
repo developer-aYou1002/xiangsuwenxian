@@ -45,6 +45,11 @@ async function view(p, name) {
     () => document.documentElement.scrollWidth <= window.innerWidth,
   );
   assert.ok(ok, "横向溢出 " + name);
+  if (await p.locator("dialog").isVisible())
+    assert.ok(
+      await p.locator("dialog").evaluate((d) => d.scrollWidth <= d.clientWidth),
+      "面板溢出 " + name,
+    );
   await p.screenshot({ path: output + "/" + name + ".png", fullPage: true });
 }
 async function read(p) {
@@ -107,6 +112,35 @@ try {
     await skip(p, 4);
     await view(p, "float" + width);
     await click(p, "#pause");
+    await key("home");
+    await key("beasts");
+    await key("trap", 5);
+    await close();
+    await click(p, "#pause");
+    await skip(p, 35);
+    await click(p, "#pause");
+    const save = await read(p);
+    assert.ok(save.eggs[7]);
+    assert.equal(save.eggs[5], 1);
+    await key("home");
+    await key("beasts");
+    await key("hatch", 5);
+    await key("evolve", 5);
+    await key("follow", 5);
+    await key("hatch", 7);
+    await view(p, "beast" + width);
+    await close();
+    await click(p, "#pause");
+    await skip(p, 2);
+    await p.waitForTimeout(2800);
+    await view(p, "squadP1" + width);
+    await click(p, "#pause");
+    await p.reload();
+    await p.waitForSelector("canvas");
+    const result = await read(p);
+    assert.equal(result.spirit, 6);
+    assert.equal(result.evolution[5], 1);
+    assert.ok(result.aptitude[7] >= 50);
     await p.close();
   }
   assert.deepEqual(errors, []);

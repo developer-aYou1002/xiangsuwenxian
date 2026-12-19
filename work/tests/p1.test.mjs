@@ -135,3 +135,97 @@ test("法宝群攻与队友治疗进入战报", () => {
   tick(b);
   assert.deepEqual(b.flank, [2, 2, 0, 0]);
 });
+import {
+  capture,
+  setTrap,
+  hatch,
+  evolve,
+  talent,
+  guardian,
+} from "../../src/beasts.ts";
+test("定向捕捉、幼兽、血脉、变异、化形与重复孵化保护", () => {
+  const s = fresh();
+  s.seed = 555;
+  s.herbs = 2000;
+  s.ore = 150;
+  for (let i = 0; i < 8; i++) {
+    if (!guardian(i)) {
+      assert.ok(setTrap(s, i));
+      assert.ok(!setTrap(s, i));
+      assert.equal(capture(s, i === 0 ? 1 : 0), undefined);
+    }
+    assert.ok(capture(s, i));
+    assert.ok(hatch(s, i));
+    assert.ok(!hatch(s, i));
+    s.spirit = i + 1;
+    const p = talent(s, i);
+    assert.ok(evolve(s, i));
+    assert.ok(talent(s, i) > p);
+    assert.ok(!evolve(s, i));
+    for (let n = 0; n < 60 && s.blood[i] < 3; n++) {
+      if (!guardian(i)) setTrap(s, i);
+      capture(s, i);
+      const old = s.aptitude[i];
+      hatch(s, i);
+      assert.ok(s.aptitude[i] >= old);
+    }
+    assert.ok(evolve(s, i));
+    assert.ok(!evolve(s, i));
+    restore(backup(s));
+  }
+  assert.ok(s.mutation.some(Boolean));
+  assert.equal(s.seed, 555);
+  s.blood[1] = 1;
+  assert.throws(() => restore(backup(s)));
+});
+test("捕网离线同收益、旧灵狐加成叠加、灵兽效果和坏档拒绝", () => {
+  const s = fresh();
+  s.herbs = 8;
+  setTrap(s, 0);
+  const b = restore(backup(s));
+  advance(b, s.time + 10000);
+  for (let n = 0; n < 100; n++) tick(s);
+  s.time = b.time;
+  assert.deepEqual(s, b);
+  assert.equal(s.eggs[0], 1);
+  hatch(s, 0);
+  travel(s, 0);
+  s.pet = 2;
+  s.hp = 50;
+  s.spirit = 1;
+  s.phase = 11;
+  tick(s);
+  assert.equal(s.hp, 50 + talent(s, 0));
+  assert.equal(s.enemy, 12);
+  s.spirit = 8;
+  assert.throws(() => restore(backup(s)));
+});
+import { readFileSync } from "node:fs";
+test("八种随行灵兽轮换法宝和策略，每步读档及整队三分钟离线结果相同", () => {
+  const raw = readFileSync(
+    new URL("./party-save.json", import.meta.url),
+    "utf8",
+  );
+  for (let k = 0; k < 8; k++) {
+    const s = restore(raw);
+    s.paused = false;
+    configure(s, "plan", k % 4);
+    for (let i = 0; i < 5; i++) {
+      const j = (i + k) % 8;
+      refine(s, j);
+      bind(s, i, j);
+    }
+    if (!guardian(k)) setTrap(s, k);
+    capture(s, k);
+    hatch(s, k);
+    s.spirit = k + 1;
+    const b = restore(backup(s));
+    for (let i = 0; i < 1800; i++) {
+      tick(s);
+      restore(backup(s));
+    }
+    advance(b, s.time + 180000);
+    s.time = b.time;
+    assert.deepEqual(b, s);
+  }
+});

@@ -1,3 +1,4 @@
+import { capture, beasts } from "./beasts.ts";
 import { pulse, guard, treasures } from "./treasures.ts";
 import { teamLifeDelta, closeBattle, enemyLife, metrics } from "./metrics.ts";
 import { prepare } from "./tactics.ts";
@@ -77,6 +78,7 @@ export function fresh() {
     ...tactics(),
     ...metrics(),
     ...treasures(),
+    ...beasts(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -244,6 +246,7 @@ export type Event = {
   critical?: boolean;
   loot?: string;
   gear?: string;
+  beast?: string;
   trial?: string;
 };
 function reward(s: State): Event {
@@ -264,6 +267,7 @@ function reward(s: State): Event {
     type: "win",
     amount: value,
     gear: drop(s, chief, monster(s)),
+    beast: capture(s, monster(s)),
   };
   // 每三次击败敌人轮换掉落部位，重复装备自动折算铜钱，背包只保留各品阶一件。
   if (s.wins % 3 === 0) {

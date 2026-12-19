@@ -1,3 +1,4 @@
+import { companionStrike } from "./beasts.ts";
 import type { State } from "./world.ts";
 export function training() {
   return {
@@ -151,7 +152,7 @@ export function strike(s: State, base: number, max: number) {
   const a = traits(s);
   s.inner = Math.min(100, s.inner + 20 + a.speed);
   s.poison = Math.min(60, s.poison + 2 * active(s, 4));
-  let amount = base + s.poison + s.pet * 4;
+  let amount = base + companionStrike(s, max) + s.poison + s.pet * 4;
   if (s.inner === 100) {
     amount += 15 * active(s, 5) + s.meridian * 4;
     if (s.fusion && s.school.every(Boolean)) amount += Math.floor(base / 2);

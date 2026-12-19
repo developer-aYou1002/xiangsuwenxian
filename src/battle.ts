@@ -1,3 +1,4 @@
+import { drawBeast } from "./beastArt.ts";
 import { floatTreasures } from "./treasureArt.ts";
 import { alive, health, allyStats } from "./followers.ts";
 import { position, focus } from "./formation.ts";
@@ -338,7 +339,14 @@ export class Battle extends Phaser.Scene {
     // 装备品阶随角色显示，功法层数改变杖气的重数。
     const [weapon, armor, jewel] = s.worn;
     const colors = [0xb4ffed, 0x79ffa8, 0x89d5ff, 0xffd479];
-    if (s.pet) {
+    if (s.spirit)
+      drawBeast(
+        g,
+        s,
+        this.hero.x - 56 + Math.max(0, 1 - Math.abs(t - 11) / 2) * 150,
+        137 + Math.sin(this.clock / 300) * 7,
+      );
+    else if (s.pet) {
       const x = this.hero.x - 48 + Math.max(0, 1 - Math.abs(t - 11) / 2) * 150,
         y = 136 + Math.sin(this.clock / 300) * 8;
       g.fillStyle(0xcffffb)

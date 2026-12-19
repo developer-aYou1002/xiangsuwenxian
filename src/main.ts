@@ -99,6 +99,10 @@ function receive(e: w.Event) {
     log("拾得 " + e.loot);
     notify("拾得 " + e.loot + " · 可在装备中穿戴");
   }
+  if (e.beast) {
+    log("获得 · " + e.beast);
+    notify("灵兽苑 + " + e.beast);
+  }
   if (e.type === "finish" && s.clears === 1) celebrate();
 }
 function celebrate() {
