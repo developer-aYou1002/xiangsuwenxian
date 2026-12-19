@@ -1,3 +1,4 @@
+import { roleSummary } from "./rivals.ts";
 import { techniques, queue, heroInterval } from "./heroSkills.ts";
 import "./style.css";
 import { report, warning as bossWarning } from "./chiefs.ts";
@@ -332,7 +333,7 @@ function render() {
       ? "已暂停"
       : w.boss(s)
         ? bossWarning(s, w.monster(s) === 3)
-        : "自动战斗",
+        : roleSummary(s) || "自动战斗",
   );
   text("auto", s.auto ? "自动推进  ✓" : "本关循环  ↻");
   text(

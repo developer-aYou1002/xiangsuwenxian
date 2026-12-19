@@ -1,3 +1,4 @@
+import { ambush, screen } from "./rivals.ts";
 import { signature } from "./legends.ts";
 import { pulse } from "./treasures.ts";
 import { enemyLife, teamLifeDelta } from "./metrics.ts";
@@ -84,6 +85,7 @@ export function act(
   const before = enemyLife(s),
     life = teamLifeDelta(s);
   const blessing = pulse(s, id, heroMax());
+  ambush(s, id, stats.atk);
   const unique = signature(s, id, count, stats.atk, heroMax(), enemyMax());
   blessing.area += unique.area;
   const bonus =
@@ -106,7 +108,7 @@ export function act(
         kit.pierce,
         true,
       )
-    : base;
+    : screen(s, base);
   s.wounds[i] = Math.max(
     0,
     s.wounds[i] -

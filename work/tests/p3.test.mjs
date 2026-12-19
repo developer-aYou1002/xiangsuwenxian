@@ -27,3 +27,22 @@ test("独立攻速、手动排队与自动冷却，暂停不推进", () => {
   assert.deepEqual(b, s);
   assert.ok(s.casts > 1);
 });
+import { elite, screen, enemySupport, ambush } from "../../src/rivals.ts";
+test("精英药师、咒师、盾卫与突袭禁疗", () => {
+  const s = w.fresh();
+  s.stage = s.unlocked = 9;
+  s.wave = 2;
+  w.spawn(s);
+  s.enemy = 100;
+  assert.ok(elite(s));
+  assert.equal(screen(s, 100), 75);
+  enemySupport(s, 1000, true);
+  assert.equal(s.enemy, 145);
+  ambush(s, 10, 20);
+  enemySupport(s, 1000, true);
+  enemySupport(s, 1000, true);
+  assert.equal(s.enemy, 145);
+  assert.equal(s.swing, 4);
+  ambush(s, 8, 999);
+  assert.equal(s.flank[0], 0);
+});

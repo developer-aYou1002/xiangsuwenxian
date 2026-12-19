@@ -1,3 +1,4 @@
+import { elite, enemySupport, screen, raid, rivals } from "./rivals.ts";
 import { readyHero, heroInterval, activate, heroSkills } from "./heroSkills.ts";
 import { wearDown, wardrobeState } from "./wardrobe.ts";
 import { perform, creation } from "./creation.ts";
@@ -89,6 +90,7 @@ export function fresh() {
     ...creation(),
     ...wardrobeState(),
     ...heroSkills(),
+    ...rivals(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -167,6 +169,8 @@ export function guardHP(s: State) {
 export function spawn(s: State) {
   Object.assign(s, encounter());
   s.swing = 0;
+  s.blockHeal = 0;
+  s.rivalTurn = 0;
   s.threat.fill(0);
   s.focused = 0;
   s.sealNext = false;
@@ -373,7 +377,7 @@ export function tick(s: State): Event | undefined {
       deer = monster(s) === 3;
     const armor =
       chief && !deer ? Math.max(0, Math.ceil(raw * 0.1) - kit.pierce) : 0;
-    const damage = raw + art.hit;
+    const damage = screen(s, raw + art.hit);
     const amount = chief ? absorb(s, damage - armor, kit.pierce) : damage;
     s.hp = Math.min(
       hero.hp,
@@ -402,7 +406,7 @@ export function tick(s: State): Event | undefined {
   }
   if (s.phase === 16) {
     if (!s.enemy && !s.flank.some(Boolean)) return reward(s);
-    const defender = focus(s, monster(s), stats(s).hp);
+    const defender = focus(s, raid(s) ? 2 : monster(s), stats(s).hp);
     s.focused = defender;
     const defense = defender ? allyStats(s, defender - 1).def : stats(s).def;
     s.threat[defender] = Math.floor(s.threat[defender] / 2);
@@ -421,6 +425,7 @@ export function tick(s: State): Event | undefined {
         ? 0
         : incoming;
     const hit = guard(s, defender, rawHit);
+    if (elite(s)) enemySupport(s, danger(s).hp, !!rawHit);
     s.sealNext = false;
     if (defender) return injure(s, defender, hit, true);
     const amount = (s.turn * 53) % 100 < traits(s).dodge ? 0 : mitigate(s, hit);

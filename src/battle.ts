@@ -1,3 +1,4 @@
+import { elite } from "./rivals.ts";
 import { drawBeast } from "./beastArt.ts";
 import { floatTreasures } from "./treasureArt.ts";
 import { alive, health, allyStats } from "./followers.ts";
@@ -251,15 +252,17 @@ export class Battle extends Phaser.Scene {
       )
       .setDisplaySize(size, size);
     this.guards.forEach((sprite, i) => {
-      const id = boss(s)
-        ? f === 3
-          ? 0
-          : 6
-        : i >= 2
-          ? i === 2
-            ? 2
+      const id = elite(s)
+        ? [5, 2, 4, 6][i]
+        : boss(s)
+          ? f === 3
+            ? 0
             : 6
-          : stages[s.stage][(s.wave + 1 + i) % 3];
+          : i >= 2
+            ? i === 2
+              ? 2
+              : 6
+            : stages[s.stage][(s.wave + 1 + i) % 3];
       const shoot = p >= 14 && p <= 16 && volley(s, i);
       const side = i % 2;
       const x = [575, 650, 548, 634][i] + Math.max(0, 6 - p - t / 100) * 13;
@@ -485,6 +488,13 @@ export class Battle extends Phaser.Scene {
     this.guards.forEach((a, i) => {
       if (a.visible && a.y > 220)
         g.fillStyle(0x081e20, 0.35).fillEllipse(a.x, ground, 64, 10);
+      if (a.visible && elite(s))
+        g.fillStyle([0x68ff94, 0xd579ff, 0xf5bb58, 0xff5d74][i]).fillRect(
+          a.x - 4,
+          a.y - 57,
+          8,
+          8,
+        );
       if (a.visible)
         this.meter(a.x, a.y - 43, [s.flank[i] / guardHP(s), 0xffb44e, 46]);
     });
@@ -498,7 +508,7 @@ export class Battle extends Phaser.Scene {
     const y = this.mob.y - heights[f] * 0.48;
     this.label
       .setText(
-        (boss(s) ? "首领 · " : "") +
+        (boss(s) ? "首领 · " : elite(s) ? "精英 · " : "") +
           foes[f] +
           "  " +
           s.enemy +

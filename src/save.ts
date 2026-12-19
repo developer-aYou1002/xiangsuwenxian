@@ -1,3 +1,4 @@
+import { rivals, validRivals } from "./rivals.ts";
 import { heroSkills, validSkills } from "./heroSkills.ts";
 import { wardrobeState, validWardrobe } from "./wardrobe.ts";
 import { creation, validCreation } from "./creation.ts";
@@ -92,6 +93,7 @@ export function restore(text: string): State {
     creation(),
     wardrobeState(),
     heroSkills(),
+    rivals(),
     growth(),
     formation(),
     fightState(),
@@ -179,6 +181,7 @@ export function restore(text: string): State {
     !validCreation(s) ||
     !validWardrobe(s) ||
     !validSkills(s) ||
+    !validRivals(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

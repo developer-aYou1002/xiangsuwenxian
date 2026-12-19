@@ -101,7 +101,7 @@ export function retaliation(
     return 0;
   }
   const alive = s.flank.filter(Boolean).length;
-  if (deer && alive && s.path !== 5 && !s.poison)
+  if (deer && alive && !s.blockHeal && s.path !== 5 && !s.poison)
     s.enemy = Math.min(hp, s.enemy + Math.ceil(hp * 0.006 * alive));
   if (!deer && s.phaseBoss && alive === 0) s.furious = true;
   let factor = 1;
