@@ -1,0 +1,444 @@
+import "./style.css";
+import { launch } from "./battle.ts";
+import { advance, backup, restore, persist, openSave, key } from "./save.ts";
+import * as w from "./world.ts";
+
+const el = (id: string) => document.getElementById(id)!;
+const dialog = document.querySelector("dialog")!;
+const num = (n: number) => n.toLocaleString("zh-CN");
+const text = (id: string, t: string) => {
+  if (el(id).textContent !== t) el(id).textContent = t;
+};
+const logs: string[] = [];
+let tab = 0,
+  locked = false,
+  toastTimer = 0,
+  lastSave = 0,
+  stamp = "",
+  audio: AudioContext | undefined;
+function load() {
+  try {
+    return openSave(localStorage);
+  } catch {
+    locked = true;
+    return { state: w.fresh(), warning: "本地存储不可用，请导出备份" };
+  }
+}
+const { state: s, warning } = load();
+const scene = launch(s);
+function notify(message: string) {
+  text("toast", message);
+  clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => text("toast", ""), 2500);
+}
+function save() {
+  if (locked) return;
+  try {
+    persist(localStorage, s);
+    lastSave = Date.now();
+    text("save", "◆  已保存至本机");
+  } catch {
+    locked = true;
+    text("save", "存储不可用，请导出备份");
+  }
+}
+function tone(freq: number) {
+  if (!audio || !s.sound) return;
+  const osc = audio.createOscillator(),
+    gain = audio.createGain();
+  const t = audio.currentTime;
+  osc.type = "sine";
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.05, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+  osc.connect(gain).connect(audio.destination);
+  osc.start();
+  osc.stop(t + 0.2);
+}
+function log(msg: string) {
+  logs.unshift(msg);
+  logs.splice(20);
+}
+function popup(html: string) {
+  el("dialogContent").innerHTML = html;
+  if (!dialog.open) dialog.showModal();
+}
+function receive(e: w.Event) {
+  scene.effect(e);
+  if (e.type === "hit") {
+    tone(e.critical ? 740 : 395);
+    return;
+  }
+  if (e.type === "hurt") {
+    tone(138);
+    return;
+  }
+  if (e.type === "lose") {
+    log("力竭，已恢复气血并重试本关");
+    notify("力竭回营 · 可强化装备后再战");
+    return;
+  }
+  tone(640);
+  if (e.loot) {
+    log("拾得 " + e.loot);
+    notify("拾得 " + e.loot + " · 可在装备中穿戴");
+  }
+  if (e.type === "finish" && s.clears === 1) celebrate();
+}
+function celebrate() {
+  log("十二关尽破，斩落无首玄将");
+  popup(
+    '<h2>云关已破</h2><p>你踏过十二重山门，斩落无首玄将。江湖行迹已记入行记，末关将继续历练。你也可以返回前山，修至飞升。</p><button data-do="close">继续修行</button>',
+  );
+}
+function run() {
+  const now = Date.now();
+  const away = now - s.time >= 15000;
+  const clears = s.clears,
+    kills = s.kills,
+    gold = s.gold,
+    stage = s.stage;
+  const res = advance(s, now, away ? undefined : receive);
+  if (away && res.seconds) {
+    const msg =
+      "离开 " +
+      Math.floor(res.seconds) +
+      " 秒 · 击败 " +
+      res.kills +
+      " · 铜钱 +" +
+      res.gold +
+      " · 修为 +" +
+      res.xp;
+    log(msg);
+    notify(msg);
+    if (!clears && s.clears) celebrate();
+  } else if (kills < s.kills) {
+    log(
+      "击败" +
+        w.foes[w.stages[stage][(s.wave + 3) % 4]] +
+        " · 铜钱 +" +
+        (s.gold - gold) +
+        " · 修为 +" +
+        res.xp,
+    );
+  }
+  if (stage !== s.stage)
+    log("进入 " + w.areas[w.zone(s)] + " · 第 " + (s.stage + 1) + " 关");
+  if (away || now - lastSave > 3000 || s.kills !== kills) save();
+  render();
+}
+function afford(price: number) {
+  return price ? '<i class="coin"></i>' + num(price) : "已满级";
+}
+function gear(i: number) {
+  const t = s.worn[i],
+    v = s.forge[i] + 2 * t;
+  const desc = [
+    "攻击 +" + 3 * v,
+    "气血 +" + 18 * v + " · 防御 +" + v,
+    "暴击 +" + 3 * v + "%",
+  ][i];
+  return {
+    title: w.items[i][t],
+    info: v
+      ? desc
+      : ["强化增加攻击", "强化增加气血与防御", "强化提升暴击率"][i],
+    level: s.forge[i],
+    type: "forge",
+    tone: "q" + t,
+  };
+}
+function skill(i: number) {
+  const v = s.skill[i];
+  return {
+    title: w.arts[i],
+    level: v,
+    info:
+      v === 0
+        ? ["提升攻击与杖气", "提升气血与防御", "提升暴击率"][i]
+        : [
+            "攻击 +" + 4 * v,
+            "气血 +" + 20 * v + " · 防御 +" + Math.floor(v / 2),
+            "暴击 +" + 4 * v + "%",
+          ][i],
+    type: "skill",
+    tone: "q1",
+  };
+}
+function row(i: number) {
+  const item = tab ? skill(i) : gear(i);
+  const price = w.cost(s, tab ? "skill" : "forge", i);
+  let wear = "";
+  if (!tab)
+    wear =
+      '<button class="switch" data-do="bag" data-i="' +
+      i +
+      '">' +
+      (s.found[i] > s.worn[i] ? "穿戴 ↑" : "换装") +
+      "</button>";
+  return `<div class="row"><i class="icon item${tab * 3 + i} ${item.tone}"></i><div class="name"><b>${item.title}</b> <small>+${item.level}</small><p>${item.info}</p></div>${wear}<button data-do="${item.type}" data-i="${i}" class="upgrade" ${!price || s.gold < price ? "disabled" : ""}>${tab ? "修炼" : "强化"} <span>${afford(price)}</span></button></div>`;
+}
+function map() {
+  return w.areas
+    .map(
+      (title, z) =>
+        `<div class="route"><b>${title}</b>${[0, 1, 2, 3]
+          .map((j) => {
+            const n = z * 4 + j;
+            return `<button data-do="travel" data-i="${n}" class="${n === s.stage ? "chosen" : ""}" ${n > s.unlocked ? "disabled" : ""}>${n + 1}${n < s.unlocked || s.clears ? " ✓" : ""}</button>`;
+          })
+          .join("")}</div>`,
+    )
+    .join("");
+}
+function inventory() {
+  const html =
+    tab === 3
+      ? '<div class="log">' +
+        logs.map((v) => "<p>" + v + "</p>").join("") +
+        "</div>"
+      : tab === 2
+        ? map()
+        : [0, 1, 2].map(row).join("");
+  if (stamp !== html) {
+    const old = el("content").querySelector(".log")?.scrollTop;
+    el("content").innerHTML = stamp = html;
+    if (old && tab === 3) el("content").querySelector(".log")!.scrollTop = old;
+  }
+}
+const icons = {
+  pause: "M6 5h3v14H6z M15 5h3v14h-3z",
+  play: "M6 4l14 8-14 8z",
+  sound: "M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8 M19 5q7 7 0 14",
+  mute: "M3 9h4l5-5v16l-5-5H3z M16 9l6 6 M16 15l6-6",
+  settings:
+    "M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10 M7 4h4v4H7z M13 10h4v4h-4z M7 16h4v4H7z",
+};
+function tool(id: string, icon: keyof typeof icons, label: string) {
+  const b = el(id);
+  if (b.title === label) return;
+  b.title = label;
+  b.setAttribute("aria-label", label);
+  b.innerHTML =
+    '<svg viewBox="0 0 24 24"><path d="' + icons[icon] + '"/></svg>';
+}
+function hint() {
+  if (w.need(s) && s.xp >= w.need(s))
+    return "修为已满，突破可提升属性并恢复气血。";
+  if (s.found.some((n, i) => n > s.worn[i]))
+    return "拾得更好的装备，点「穿戴 ↑」查看。";
+  if (s.deaths && !s.clears) return "首领太强？强化兵器，或修炼长春功。";
+  if (s.clears) return "十二关已通，继续积攒修为，问道飞升。";
+  return "每三次击杀掉落装备，重复品自动换成铜钱。";
+}
+function render() {
+  const hero = w.stats(s),
+    n = w.need(s);
+  text("gold", num(s.gold));
+  text("xp", num(s.xp));
+  text("realm", w.realms[s.level]);
+  text("progress", n ? num(s.xp) + " / " + num(n) : "已飞升");
+  el("bar").style.width = (n ? Math.min(100, (100 * s.xp) / n) : 100) + "%";
+  (el("ascend") as HTMLButtonElement).disabled = !n || s.xp < n;
+  text("ascend", n ? "突破" : "已飞升");
+  text("area", "第 " + String(s.stage + 1).padStart(2, "0") + " 关");
+  text("place", w.areas[w.zone(s)]);
+  text("activity", s.paused ? "已暂停" : w.boss(s) ? "首领战" : "自动战斗");
+  text("auto", s.auto ? "自动推进  ✓" : "本关循环  ↻");
+  text(
+    "score",
+    "击败 " +
+      num(s.kills) +
+      "  ·  败退 " +
+      num(s.deaths) +
+      "  ·  通关 " +
+      num(s.clears),
+  );
+  text("tip", hint());
+  const step = s.wave;
+  const path = w.stages[s.stage]
+    .map(
+      (n, i) =>
+        `<span class="${i === step ? "now" : i < step ? "done" : ""}">${i < step ? "✓ " : i === 3 ? "✦ " : "◆ "}${w.foes[n]}</span>`,
+    )
+    .join("<em></em>");
+  if (el("path").innerHTML !== path) el("path").innerHTML = path;
+  const stat = ["气血", "攻击", "防御", "暴击"]
+    .map(
+      (k, i) =>
+        "<div>" +
+        k +
+        "<b>" +
+        [s.hp + " / " + hero.hp, hero.atk, hero.def, hero.crit + "%"][i] +
+        "</b></div>",
+    )
+    .join("");
+  if (el("stats").innerHTML !== stat) el("stats").innerHTML = stat;
+  tool(
+    "pause",
+    s.paused ? "play" : "pause",
+    s.paused ? "继续挂机" : "暂停挂机",
+  );
+  tool("sound", s.sound ? "sound" : "mute", s.sound ? "关闭音效" : "开启音效");
+  tool("settings", "settings", "设置与存档");
+  inventory();
+}
+function bag(i: number) {
+  const list = w.items[i]
+    .slice(0, s.found[i] + 1)
+    .map(
+      (item, t) =>
+        `<button class="choice" data-do="equip" data-i="${i}" data-tier="${t}" ${t === s.worn[i] ? "disabled" : ""}>${w.quality[t]} · ${item}　${["攻 +" + t * 6, "气血 +" + t * 36 + " 防 +" + t * 2, "暴击 +" + t * 6 + "%"][i]}<b>${t === s.worn[i] ? "已穿戴" : "穿戴"}</b></button>`,
+    )
+    .join("");
+  popup(
+    "<h2>" +
+      w.slots[i] +
+      " · 行囊</h2><p>更换装备保留强化等级。下方显示装备基础加成。</p>" +
+      list,
+  );
+}
+function settings() {
+  popup(
+    `<h2>设置与存档</h2><p>击败三名小怪后挑战首领。败退会回到本关起点，保留战利品。点击「自动推进」可改为本关循环。</p><p>挂机时自动存档，离线最多结算 8 小时。暂停后停止收益。切换浏览器或打开另一版本前，请先导出。</p><button class="choice" data-do="numbers">伤害数字<b>${s.numbers ? "开启" : "关闭"}</b></button><div class="actions"><button data-do="export">导出存档</button><button data-do="import">导入存档</button><button data-do="reset">重新开始</button></div>`,
+  );
+}
+function download() {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([backup(s)], { type: "application/json" }),
+  );
+  a.download = "像素问仙-" + Date.now() + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+function replace(data: w.State) {
+  Object.assign(s, data, { time: Date.now() });
+  logs.length = 0;
+  log("已载入 · " + w.realms[s.level]);
+  dialog.close();
+  save();
+  render();
+}
+const file = el("restore") as HTMLInputElement;
+file.onchange = async () => {
+  const f = file.files?.[0];
+  file.value = "";
+  if (!f) return;
+  try {
+    if (f.size > 50000) throw Error();
+    const data = restore(await f.text());
+    if (
+      confirm(
+        "载入" +
+          w.realms[data.level] +
+          " · 第" +
+          (data.stage + 1) +
+          "关的备份并替换当前进度？",
+      )
+    )
+      replace(data);
+  } catch {
+    alert("无法识别这个存档。当前进度已保留。");
+  }
+};
+function chooseTab(i: number) {
+  tab = i;
+  document
+    .querySelectorAll("nav button")
+    .forEach((e, j) => e.classList.toggle("chosen", i === j));
+  inventory();
+}
+function action(b: HTMLButtonElement) {
+  const i = Number(b.dataset.i);
+  switch (b.dataset.do || b.id) {
+    case "bag":
+      return bag(i);
+    case "equip":
+      w.equip(s, i, Number(b.dataset.tier));
+      dialog.close();
+      notify("已穿戴 " + w.items[i][s.worn[i]]);
+      break;
+    case "forge":
+    case "skill": {
+      const type = b.dataset.do === "skill" ? "skill" : "forge";
+      if (w.improve(s, type, i))
+        notify(
+          (type === "skill" ? w.arts[i] : w.slots[i]) +
+            " 提升至 +" +
+            s[type][i],
+        );
+      break;
+    }
+    case "pause":
+      s.paused = !s.paused;
+      s.time = Date.now();
+      break;
+    case "auto":
+      s.auto = !s.auto;
+      break;
+    case "travel":
+      w.travel(s, i);
+      notify("已前往第 " + (i + 1) + " 关");
+      break;
+    case "ascend":
+      if (w.breakthrough(s)) {
+        log("突破至" + w.realms[s.level]);
+        notify("境界突破 · " + w.realms[s.level]);
+        scene.reward();
+      }
+      break;
+    case "sound":
+      s.sound = !s.sound;
+      break;
+    case "settings":
+      return settings();
+    case "numbers":
+      s.numbers = !s.numbers;
+      settings();
+      break;
+    case "export":
+      return download();
+    case "import":
+      return file.click();
+    case "close":
+      return dialog.close();
+    case "reset":
+      if (confirm("清空本机当前角色并重新开始？建议先导出备份。"))
+        replace(w.fresh());
+      return;
+    default:
+      return;
+  }
+  tone(880);
+  save();
+  render();
+}
+document.addEventListener("click", (e) => {
+  const b = (e.target as HTMLElement).closest("button");
+  if (!b || b.disabled) return;
+  if (window.AudioContext && (s.sound || b.id === "sound")) {
+    audio ??= new AudioContext();
+    void audio.resume();
+  }
+  if (b.dataset.tab !== undefined) return chooseTab(Number(b.dataset.tab));
+  action(b);
+});
+log(warning || "进入云关 · 已开始自动历练");
+if (warning) notify(warning);
+if (locked) text("save", "存储不可用，请导出备份");
+chooseTab(0);
+run();
+setInterval(() => {
+  if (!document.hidden) run();
+}, 80);
+document.addEventListener("visibilitychange", () =>
+  document.hidden ? save() : run(),
+);
+window.addEventListener("pagehide", save);
+window.addEventListener("storage", (e) => {
+  if (e.key !== key || locked) return;
+  locked = true;
+  text("save", "其他窗口已存档，本页停止写入");
+  notify("多窗口运行，请保留一个窗口并刷新");
+});

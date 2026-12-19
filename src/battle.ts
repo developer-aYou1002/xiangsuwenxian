@@ -1,0 +1,265 @@
+import Phaser from "phaser";
+import idle from "../A02竹隐散修/待机对比/pixel-sprite-frames/spritesheet.png";
+import actor from "../A02竹隐散修/方案C动作/A02.png";
+import config from "../A02竹隐散修/方案C动作/A02.json";
+import sky from "./art/cloud.webp";
+import enemies from "./art/enemies.webp";
+import {
+  boss,
+  danger,
+  foes,
+  monster,
+  stats,
+  zone,
+  type Event,
+  type State,
+} from "./world.ts";
+
+const timings = config.attack.durationMs;
+function frameAt(t: number, times: number[]) {
+  for (let i = 0; i < times.length; i++) {
+    if (t < times[i]) return i;
+    t -= times[i];
+  }
+  return times.length - 1;
+}
+const ground = 267;
+const heroX = 365;
+const heights = [110, 132, 99, 192, 132, 129, 124, 201];
+const distances = [134, 144, 170, 188, 148, 152, 166, 196];
+
+export class Battle extends Phaser.Scene {
+  state!: State;
+  hero!: Phaser.GameObjects.Sprite;
+  mob!: Phaser.GameObjects.Sprite;
+  bars!: Phaser.GameObjects.Graphics;
+  label!: Phaser.GameObjects.Text;
+  back!: Phaser.GameObjects.Image;
+  dust: Phaser.GameObjects.Rectangle[] = [];
+  clock = 0;
+  magic!: Phaser.GameObjects.Graphics;
+  skyShade!: Phaser.GameObjects.Rectangle;
+  preload() {
+    this.load.image("sky", sky);
+    this.load.spritesheet("idle", idle, { frameWidth: 320, frameHeight: 320 });
+    this.load.spritesheet("hero", actor, { frameWidth: 320, frameHeight: 320 });
+    this.load.spritesheet("mob", enemies, {
+      frameWidth: 224,
+      frameHeight: 224,
+    });
+  }
+  create() {
+    this.back = this.add.image(480, 160, "sky").setDisplaySize(996, 332);
+    this.skyShade = this.add.rectangle(480, 160, 960, 320);
+    this.bars = this.add.graphics();
+    this.hero = this.add.sprite(heroX, ground, "idle", 0).setOrigin(0.5, 0.9);
+    this.mob = this.add.sprite(600, ground, "mob", 0);
+    this.magic = this.add.graphics();
+    this.label = this.add
+      .text(0, 0, "", {
+        fontFamily: "sans-serif",
+        fontSize: "14px",
+        color: "#fff7d2",
+        stroke: "#1a262d",
+        strokeThickness: 4,
+      })
+      .setOrigin(0.5);
+    for (let i = 0; i < 18; i++)
+      this.dust.push(this.add.rectangle(i * 59, 0, 6, 3, 0xffdc78, 0.86));
+  }
+  update(_time: number, delta: number) {
+    const s = this.state;
+    if (!s) return;
+    if (!s.paused) this.clock += delta;
+    const f = monster(s),
+      p = s.phase;
+    const t = s.paused ? 0 : Math.max(0, Math.min(99, Date.now() - s.time));
+    this.skyShade.setFillStyle(
+      [0, 0xc0522d, 0x181348][zone(s)],
+      [0, 0.23, 0.55][zone(s)],
+    );
+    this.back.x = 480 + Math.sin(this.clock / 8000) * 14;
+    this.dust.forEach((a, i) => {
+      a.x =
+        (1050 +
+          i * 133 -
+          ((this.clock / 44) % 1050) +
+          Math.sin(this.clock / 620 + i) * 12) %
+        1050;
+      a.y = (i * 51 + this.clock / 50) % 273;
+      a.rotation = this.clock / 600 + i;
+    });
+    this.pose(p, t);
+    this.enemyPose(f, p, t);
+    this.status(f);
+    this.spells(f, p + t / 100);
+  }
+  pose(p: number, t: number) {
+    const s = this.state;
+    const attack = p >= 7 && p < 16;
+    let frame = Math.floor((p * 100 + t) / 100) % 8;
+    if (attack) frame = 8 + frameAt((p - 7) * 100 + t, timings);
+    const waiting = s.paused || p === 6 || p >= 16 || !s.hp;
+    if (waiting)
+      frame = frameAt(this.clock % 1800, [400, 320, 300, 120, 320, 340]);
+    const size = attack && !waiting ? 127 : 116;
+    this.hero
+      .setTexture(waiting ? "idle" : "hero", frame)
+      .setDisplaySize(size, size);
+    this.hero.x =
+      heroX + (attack ? Math.sin(((p - 7 + t / 100) * Math.PI) / 9) * 30 : 0);
+    this.hero.angle = s.hp ? 0 : -50;
+    if (!waiting && p < 6) this.hero.x -= Math.max(0, 60 - p * 10 - t / 10);
+    if (p === 16 && s.hp && !s.paused) this.hero.setTint(0xff9285);
+    else this.hero.clearTint();
+  }
+  enemyPose(f: number, p: number, t: number) {
+    const s = this.state;
+    const size = heights[f];
+    const airborne = f === 2 || f === 6;
+    const hit = p === 12 || p === 13;
+    const left = distances[f];
+    const x = heroX + left + Math.max(0, 6 - p - t / 100) * 27;
+    const base = ground - size * 0.5 + [16, 27, 8, 12, 12, 11, 6, 13][f];
+    const lift = airborne ? 19 + Math.sin(this.clock / 280) * 6 : 0;
+    const lunge =
+      p >= 14 && p <= 16 && s.enemy
+        ? Math.sin(((p - 14 + t / 100) * Math.PI) / 3)
+        : 0;
+    this.mob
+      .setFrame(f)
+      .setDisplaySize(size, size + 2 * Math.sin(this.clock / 290));
+    this.mob.setPosition(
+      x + (hit ? 9 : 0) - lunge * (airborne ? 5 : 50),
+      base - lift - lunge * 9,
+    );
+    this.mob.angle = (f === 3 ? -9 : f === 6 ? -38 : -5) * lunge;
+    this.mob.setAlpha(s.enemy ? 1 : Math.max(0, 1 - (p - 12 + t / 100) / 4));
+    if (hit && p === 12) this.mob.setTintFill(0xffefb3);
+    else this.mob.clearTint();
+  }
+  // 按同一逻辑时钟推进弧光和反击预兆，暂停与后台恢复时不补放过期特效。
+  spells(f: number, t: number) {
+    const g = this.magic.clear(),
+      s = this.state;
+    if (s.paused) return;
+    const tier = s.skill[0];
+    if (t >= 11 && t < 13) {
+      const x = heroX + 62 + (this.mob.x - heroX - 76) * Math.min(1, t - 11);
+      for (let i = 0; i < 1 + Math.min(2, Math.floor(tier / 3)); i++) {
+        g.lineStyle(4, 0xb4ffed, Math.min(1, 13 - t)).beginPath();
+        g.arc(x - i * 15, 216, 32 + tier * 2, -1.2, 1.2).strokePath();
+      }
+    }
+    if (!s.enemy || t < 13 || t > 17) return;
+    const x = this.mob.x,
+      progress = Math.min(1, (t - 13) / 3);
+    if (f === 3 || f === 7) {
+      const c = f === 3 ? 0xffe177 : 0xff833e;
+      g.lineStyle(3, c).strokeEllipse(heroX, ground, 93 * progress, 18);
+      if (t >= 15.5) g.fillStyle(c, 0.6).fillRect(heroX - 14, 110, 28, 157);
+    } else if (f === 2 || f === 0 || f === 5) {
+      const px = x + (heroX - x) * progress;
+      g.fillStyle(f === 2 ? 0xff7939 : 0xffdb62).fillCircle(px, 209, 10);
+      g.fillStyle(0xfff2b1).fillCircle(px, 209, 5);
+    }
+  }
+  status(f: number) {
+    const s = this.state,
+      g = this.bars.clear();
+    const y = this.mob.y - heights[f] * 0.48;
+    this.label
+      .setText((boss(s) ? "首领 · " : "") + foes[f])
+      .setPosition(this.mob.x, y - 14);
+    for (const x of [this.hero.x, this.mob.x])
+      g.fillStyle(0x081e20, 0.38).fillEllipse(x, ground, 87, 12);
+    this.meter(this.hero.x, ground - 110, [s.hp / stats(s).hp, 0x64edb1, 84]);
+    this.meter(this.mob.x, y, [
+      s.enemy / danger(s).hp,
+      0xff795a,
+      boss(s) ? 120 : 80,
+    ]);
+  }
+  meter(x: number, y: number, [v, c, w]: number[]) {
+    this.bars.fillStyle(0x12252b).fillRect(x - w / 2 - 2, y - 2, w + 4, 9);
+    this.bars.fillStyle(c).fillRect(x - w / 2, y, w * v, 5);
+  }
+  effect(e: Event) {
+    if (!this.mob) return;
+    if (e.type === "hit") this.spark(this.mob.x - 32, 209, 0x9ffff2);
+    if (e.type === "hurt") this.spark(heroX + 20, 217, 0xffb759);
+    if (e.type === "finish" || e.type === "win") this.reward();
+    if (!this.state.numbers || !["hit", "hurt"].includes(e.type)) return;
+    const x = e.type === "hit" ? this.mob.x : heroX;
+    const text = this.add.text(
+      x - 24,
+      175,
+      (e.critical ? "暴击 " : "") + "−" + e.amount,
+      {
+        fontFamily: "sans-serif",
+        fontSize: e.critical ? "30px" : "22px",
+        color: e.type === "hurt" ? "#ff9577" : "#fff2a8",
+        stroke: "#351e24",
+        strokeThickness: 4,
+      },
+    );
+    this.tweens.add({
+      targets: text,
+      y: 108,
+      alpha: 0,
+      duration: 720,
+      onComplete: () => text.destroy(),
+    });
+  }
+  reward() {
+    if (!this.mob) return;
+    for (let i = 0; i < 5; i++) {
+      const orb = this.add.rectangle(
+        this.mob.x + Math.random() * 50,
+        225 + Math.random() * 20,
+        7,
+        7,
+        i % 2 ? 0xffd15a : 0x8cfff8,
+      );
+      this.tweens.add({
+        targets: orb,
+        x: heroX,
+        y: 200,
+        delay: 60 * i,
+        duration: 450,
+        ease: "Sine.in",
+        onComplete: () => orb.destroy(),
+      });
+    }
+  }
+  spark(x: number, y: number, c: number) {
+    for (let i = 0; i < 10; i++) {
+      const a = i * 0.628,
+        bit = this.add.rectangle(x, y, 12, 4, c).setRotation(a);
+      this.tweens.add({
+        targets: bit,
+        x: x + Math.cos(a) * 47,
+        y: y + Math.sin(a) * 43,
+        alpha: 0,
+        duration: 290,
+        onComplete: () => bit.destroy(),
+      });
+    }
+  }
+}
+export function launch(s: State) {
+  const scene = new Battle();
+  scene.state = s;
+  new Phaser.Game({
+    type: Phaser.CANVAS,
+    width: 960,
+    height: 320,
+    parent: "game",
+    scene: [scene],
+    audio: { noAudio: true },
+    banner: false,
+    backgroundColor: "#143941",
+    render: { roundPixels: true },
+  });
+  return scene;
+}
