@@ -79,6 +79,13 @@ try {
     assert.equal((await read(p)).trial, 1);
     await view(p, "heart" + width);
     await click(p, "#pause");
+    await p.waitForFunction(
+      () => document.querySelector("#omens").textContent.includes("天雷"),
+      null,
+      { timeout: 12000 },
+    );
+    await click(p, "#counter");
+    await view(p, "bolt" + width);
     await skip(p, 15);
     await click(p, "#pause");
     assert.equal((await read(p)).trial, 0);

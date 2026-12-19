@@ -1,4 +1,4 @@
-import { parry } from "./ordeal.ts";
+import { parry, ready } from "./ordeal.ts";
 import { crystals } from "./rites.ts";
 import { title } from "./realms.ts";
 import { duets } from "./combos.ts";
@@ -144,7 +144,7 @@ function run() {
     const msg =
       won < s.victories
         ? "渡劫成功 · " + title(s)
-        : "心魔未破 · 丹阵保留，定力 +15%（最多 150%）";
+        : "渡劫未成 · 丹阵保留，定力 +15%（最多 150%）";
     log(msg);
     notify(msg);
     if (won < s.victories) scene.reward();
@@ -324,16 +324,22 @@ function render() {
       (s.paused ? "暂停中 · " : "") +
         "气血 " +
         s.vital +
-        " · 心魔 " +
-        s.shadow +
-        " · " +
-        (s.beat % 30 >= 20
-          ? "重击将至"
-          : "第 " + (1 + Math.floor(s.beat / 10)) + "/10 回合"),
+        (s.trial === 2
+          ? " · 天雷 " +
+            (1 + Math.floor(s.beat / 20)) +
+            "/3 · " +
+            ((20 - (s.beat % 20)) / 10).toFixed(1) +
+            " 秒"
+          : " · 心魔 " +
+            s.shadow +
+            " · " +
+            (s.beat % 30 >= 20
+              ? "重击将至"
+              : "第 " + (1 + Math.floor(s.beat / 10)) + "/10 回合")),
     );
     const b = el("counter") as HTMLButtonElement;
-    b.disabled = s.paused || s.counter || s.beat % 30 < 20;
-    b.textContent = s.counter ? "已架招" : "反制重击";
+    b.disabled = s.paused || s.counter || !ready(s);
+    b.textContent = s.counter ? "已架招" : s.trial === 2 ? "御雷" : "反制重击";
   }
   const hero = w.stats(s),
     n = w.need(s);

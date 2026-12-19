@@ -10,10 +10,15 @@ export function support(s: State) {
   const i = s.protector - 1;
   const aid = s.bond[i] && !s.jobs[i] ? 5 + s.bond[i] + s.allyRealm[i] : 0;
   const artifact = s.refined[s.destiny[0] - 1] || 0;
+  const mastery = Math.min(25, s.clears * 2);
   return {
-    attack: (s.sigil === 1 ? 18 : 0) + artifact * 4 + aid,
+    attack: mastery + (s.sigil === 1 ? 18 : 0) + artifact * 4 + aid,
     life:
-      (s.pill ? 25 : 0) + (s.sigil === 2 ? 20 : 0) + (formed(s) ? 10 : 0) + aid,
+      mastery +
+      (s.pill ? 25 : 0) +
+      (s.sigil === 2 ? 20 : 0) +
+      (formed(s) ? 10 : 0) +
+      aid,
     aid,
   };
 }

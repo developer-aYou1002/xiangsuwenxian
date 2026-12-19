@@ -350,7 +350,7 @@ function reward(s: State): Event {
   s.kills += s.groupSize + Number(dual(s));
   s.wins++;
   hunt(s, monster(s));
-  s.xp += value;
+  s.xp += value * (s.clears && s.level === 7 ? 3 : 1);
   earn(s, value);
   s.gold += value * 2;
   const msg: Event = {

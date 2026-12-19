@@ -77,3 +77,38 @@ test("心魔重击可反制，失败保留全部修为与丹阵，定力助重�
   w.breakthrough(s);
   assert.ok(s.power > power);
 });
+import { advance } from "../../src/save.ts";
+test("天雷每步可恢复，手动御雷减伤，暂停冻结与离线同算", () => {
+  const s = w.fresh();
+  Object.assign(s, {
+    level: 5,
+    jade: 1,
+    xp: 1240,
+    unlocked: 6,
+    pill: true,
+    sigil: 1,
+  });
+  s.forge.fill(12);
+  w.breakthrough(s);
+  for (let j = 0; j < 100 && s.trial === 1; j++) w.tick(s);
+  assert.equal(s.trial, 2);
+  const auto = structuredClone(s);
+  assert.ok(!parry(s));
+  s.paused = true;
+  w.tick(s);
+  assert.equal(s.beat, 0);
+  s.paused = false;
+  for (let i = 0; i < 60; i++) {
+    if (i === 8) assert.ok(parry(s));
+    assert.deepEqual(restore(backup(s)), s);
+    w.tick(s);
+    if (i === 19) {
+      advance(auto, auto.time + 2000);
+      assert.ok(s.vital > auto.vital);
+    }
+  }
+  advance(auto, auto.time + 4000);
+  auto.time = s.time;
+  assert.deepEqual(auto, s);
+  assert.deepEqual([s.level, s.jade, s.pill, s.sigil], [6, 0, false, 0]);
+});

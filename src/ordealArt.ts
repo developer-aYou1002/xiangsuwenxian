@@ -17,6 +17,57 @@ export function stageTrial(scene: Phaser.Scene) {
       heavy = s.beat % 30 >= 20;
     curtain.clear().fillStyle(0x171229, 0.94).fillRect(0, 0, 960, 320);
     sparks.clear();
+    if (s.trial === 2) {
+      foe.setVisible(false);
+      self
+        .setTexture(hero.texture.key, hero.frame.name)
+        .setDisplaySize(182, 182)
+        .setPosition(480, 280);
+      const pulse = s.beat % 20,
+        charge = pulse / 20,
+        blue = 0x99daff;
+      curtain
+        .fillStyle(0x263455)
+        .fillRect(195, 292, 570, 12)
+        .fillStyle(0x7cfad8)
+        .fillRect(195, 292, (570 * s.vital) / s.capacity, 12);
+      for (let i = 0; i < 5; i++) {
+        const x = 480 + (i - 2) * 175;
+        curtain
+          .fillStyle(0x534b86, 0.48)
+          .fillEllipse(x, 8, 259, 60 + (i % 2) * 36);
+      }
+      const flash = pulse <= 3 && s.beat >= 20;
+      for (let j = -1; j <= 1; j++) {
+        const x = 480 + j * 205;
+        let px = x,
+          py = 20;
+        for (let i = 1; i <= 9; i++) {
+          const nx =
+              x + ((480 - x) * i) / 9 + Math.sin(i * 38 + s.beat + j) * 23,
+            ny = 20 + i * (flash ? 23 : 7 + 9 * charge);
+          sparks
+            .lineStyle(
+              flash ? 10 : 5,
+              flash ? 0xffffff : blue,
+              flash ? 1 : 0.3 + charge * 0.7,
+            )
+            .lineBetween(px, py, nx, ny);
+          px = nx;
+          py = ny;
+        }
+      }
+      sparks
+        .lineStyle(6, s.counter ? 0x64ffda : 0xfcb25d)
+        .strokeEllipse(480, 267, 375 - 190 * charge, 46);
+      if (s.counter)
+        sparks
+          .fillStyle(blue, 0.25)
+          .fillCircle(480, 191, 96)
+          .lineStyle(4, blue)
+          .strokeCircle(480, 191, 96);
+      return;
+    }
     [self, foe].forEach((obj, i) => {
       const x = i ? 666 : 294,
         color = i ? 0xff698b : 0x7cfad8;
