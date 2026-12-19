@@ -1,3 +1,4 @@
+import { combos, validCombos } from "./combos.ts";
 import { twins, validTwins } from "./twins.ts";
 import { elements, validElements } from "./elements.ts";
 import { affixes, validAffixes } from "./affixes.ts";
@@ -105,6 +106,7 @@ export function restore(text: string): State {
     affixes(),
     elements(),
     twins(),
+    combos(),
     growth(),
     formation(),
     fightState(),
@@ -149,6 +151,7 @@ export function restore(text: string): State {
         "scrolls",
         "presets",
         "heroCD",
+        "comboCD",
         "threat",
         "wounds",
         "cooldown",
@@ -197,6 +200,7 @@ export function restore(text: string): State {
     !validAffixes(s) ||
     !validElements(s) ||
     !validTwins(s) ||
+    !validCombos(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

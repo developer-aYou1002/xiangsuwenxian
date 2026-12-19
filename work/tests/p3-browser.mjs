@@ -110,6 +110,16 @@ try {
     await skip(p, 120);
     await click(p, "#pause");
     assert.ok((await read(p)).twinWins > 0);
+    await key("team");
+    await key("swap", 3);
+    await key("story", 6);
+    await key("story", 6);
+    await key("swap", 10);
+    await close();
+    await click(p, "#pause");
+    await skip(p, 12);
+    await click(p, "#pause");
+    assert.ok((await read(p)).comboCount > 0);
     await p.close();
   }
   assert.deepEqual(errors, []);

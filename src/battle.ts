@@ -1,3 +1,4 @@
+import { drawDuet, joint } from "./comboArt.ts";
 import { twinLimit } from "./twins.ts";
 import { elite } from "./rivals.ts";
 import { drawBeast } from "./beastArt.ts";
@@ -165,7 +166,7 @@ export class Battle extends Phaser.Scene {
         aStats = allyStats(s, i);
       const ready = alive(s, id),
         elapsed = aStats.interval - s.cooldown[i];
-      const attack = ready && elapsed < 4;
+      const attack = ready && (elapsed < 4 || joint(s, id));
       const frame = !ready
         ? 0
         : attack
@@ -328,6 +329,7 @@ export class Battle extends Phaser.Scene {
       s = this.state;
     floatTreasures(g, s, this.clock);
     if (s.paused) return;
+    drawDuet(g, s, t);
     const target = t >= 16 ? s.focused : focus(s, f, stats(s).hp);
     const spot = position(s, target);
     const heroX = spot.x;

@@ -1,3 +1,4 @@
+import { unite } from "./combos.ts";
 import { deal } from "./twins.ts";
 import { attune } from "./elements.ts";
 import { afterStrike } from "./affixes.ts";
@@ -87,11 +88,13 @@ export function act(
     s.sealNext = true;
   const before = enemyLife(s),
     life = teamLifeDelta(s);
+  const duet = unite(s, id, heroMax());
   const blessing = pulse(s, id, heroMax());
   ambush(s, id, stats.atk);
   const unique = signature(s, id, count, stats.atk, heroMax(), enemyMax());
-  blessing.area += unique.area;
+  blessing.area += unique.area + duet.area;
   const bonus =
+    duet.damage +
     unique.damage +
     blessing.damage +
     cast(s, i, heroMax(), enemyMax(), deer, stats.atk);

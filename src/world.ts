@@ -1,3 +1,4 @@
+import { coolPairs, protect, combos } from "./combos.ts";
 import { dual, twinLimit, twinBlow, deal, bonusTiers, twins } from "./twins.ts";
 import { attune, elements } from "./elements.ts";
 import {
@@ -106,6 +107,7 @@ export function fresh() {
     ...affixes(),
     ...elements(),
     ...twins(),
+    ...combos(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -256,6 +258,7 @@ export function travel(s: State, to: number, result = 3) {
   s.enemy = danger(s).hp;
   spawn(s);
   rest(s);
+  s.barrier = s.bastion = 0;
   s.hp = stats(s).hp;
   return true;
 }
@@ -395,6 +398,7 @@ export function tick(s: State): Event | undefined {
 function step(s: State): Event | undefined {
   s.elapsedTicks++;
   s.duration++;
+  coolPairs(s);
   s.phase++;
   prepare(s, () => stats(s).hp);
 
@@ -494,10 +498,9 @@ function step(s: State): Event | undefined {
       : sealed(s, frost)
         ? 0
         : incoming;
-    const hit = guard(
+    const hit = protect(
       s,
-      defender,
-      attune(s, affixHit(s, rawHit, danger(s).hp), true),
+      guard(s, defender, attune(s, affixHit(s, rawHit, danger(s).hp), true)),
     );
     if (!elite(s) && s.blockHeal) s.blockHeal--;
     if (elite(s)) enemySupport(s, danger(s).hp, !!rawHit);

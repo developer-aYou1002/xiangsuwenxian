@@ -1,3 +1,4 @@
+import { duets } from "./combos.ts";
 import { elementNote } from "./elements.ts";
 import { modText } from "./affixes.ts";
 import { tiers } from "./difficulty.ts";
@@ -79,6 +80,8 @@ function popup(html: string, section = "") {
 function receive(e: w.Event) {
   scene.effect(e);
   if (e.type === "hit") {
+    if (s.lastPair && s.comboAt === s.elapsedTicks)
+      notify("合击 · " + duets[s.lastPair - 1]);
     tone(e.critical ? 740 : 395);
     return;
   }

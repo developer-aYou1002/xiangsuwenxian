@@ -142,3 +142,27 @@ test("双首领独立血量、集火、封招及越级结算", () => {
   assert.equal(s.twinWins, 1);
   assert.ok(s.dust >= 19);
 });
+import { pairs, unite, protect } from "../../src/combos.ts";
+import { expand } from "../../src/legends.ts";
+test("五种合击、独立冷却、护盾与阵亡限制", () => {
+  pairs.forEach(([a, b], k) => {
+    const s = w.fresh();
+    expand(s);
+    s.team = [a, b];
+    s.hp = 40;
+    s.poison = 10;
+    s.wounds[b - 1] = 9999;
+    unite(s, a, 100);
+    assert.equal(s.comboCount, 0);
+    s.wounds[b - 1] = 0;
+    const e = unite(s, a, 100);
+    assert.equal(s.lastPair, k + 1);
+    unite(s, b, 100);
+    assert.equal(s.comboCount, 1);
+    if (k === 0) assert.ok(s.sealNext);
+    if (k === 1) assert.ok(s.hp > 40 && protect(s, 10) === 0);
+    if (k === 2) assert.ok(e.area && e.damage);
+    if (k === 3) assert.equal(s.flank[0], 0);
+    if (k === 4) assert.equal(protect(s, 100), 65);
+  });
+});

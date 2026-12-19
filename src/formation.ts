@@ -54,6 +54,7 @@ export function provoke(s: State, id: number, amount: number) {
   );
 }
 export function focus(s: State, foe: number, heroMax: number) {
+  if (s.bastion && alive(s, 9)) return 9;
   const ids = [0, ...s.team.filter((id) => alive(s, id))];
   const score = (id: number) => {
     if (foe === 5)
