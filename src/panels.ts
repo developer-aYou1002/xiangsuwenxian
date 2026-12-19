@@ -1,3 +1,4 @@
+import { fields, selectField } from "./domain.ts";
 import { crystals, prepareRite, support } from "./rites.ts";
 import { roadmap } from "./realms.ts";
 import { evolution } from "./skillArt.ts";
@@ -169,6 +170,8 @@ const members = ["主角", ...companions.map((c) => c[0])];
 function altar(s: State) {
   const { attack, life, aid } = support(s);
   return `<h2>渡劫台 · 灵玉 ${s.jade}</h2>
+<article>境界神通 · 已唤出 ${s.echoes} 道分身<p>元婴后主角每四击召唤分身，每道追加 65% 攻击，合体起双分身。化神后可选万剑域提升至 105%，或玄水域使全队受到的敌方基础反击降低 12%。</p>
+<div class="actions">${fields.map((f, i) => button("domain", i, (s.fieldArt === i ? "✓ " : "") + f, s.level >= 7 && s.fieldArt !== i)).join("")}</div></article>
 <p>十二关通关后，化神至渡劫修为获取 ×3。每次通关增加 2% 劫中攻血，当前 +${Math.min(25, s.clears * 2)}%，最高 25%。</p><p>心魔十回合，每三击蓄力，亮红圈时反制可免伤并双倍还击。破魔恢复 35% 气血，随后承受三道天雷，每道 2 秒。自动减伤 40%，落雷前 1.2 秒手动御雷减伤 85%。失败保留全部投入，定力每层加 15% 攻血。</p>
 <p>定力 ${s.resolve}/10 · 渡劫成功 ${s.victories} 次</p>
 ${s.level === 8 ? '<button data-do="ascend" ' + (s.trial ? "disabled" : "") + ">重温天劫 · 不耗材料</button>" : ""}
@@ -184,6 +187,10 @@ ${["诛魔阵 +18% 攻", "御雷阵 +20% 血"].map((n, j) => button("rite", j + 
 }`;
 }
 export function panel(s: State, key: string, i: number) {
+  if (key === "domain") {
+    selectField(s, i);
+    return altar(s) + roadmap(s);
+  }
   if (key === "road" || key === "rite") {
     if (key === "rite") prepareRite(s, i);
     return altar(s) + roadmap(s);

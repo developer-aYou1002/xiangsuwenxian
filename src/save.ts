@@ -1,3 +1,4 @@
+import { domain, validDomain } from "./domain.ts";
 import { ordeal, validOrdeal } from "./ordeal.ts";
 import { rites, validRites } from "./rites.ts";
 import { cultivation, validCultivation } from "./realms.ts";
@@ -116,6 +117,7 @@ export function restore(text: string): State {
     cultivation(),
     rites(),
     ordeal(),
+    domain(),
     growth(),
     formation(),
     fightState(),
@@ -214,6 +216,7 @@ export function restore(text: string): State {
     !validCultivation(s) ||
     !validRites(s) ||
     !validOrdeal(s) ||
+    !validDomain(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

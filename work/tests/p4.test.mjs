@@ -112,3 +112,26 @@ test("天雷每步可恢复，手动御雷减伤，暂停冻结与离线同算",
   assert.deepEqual(auto, s);
   assert.deepEqual([s.level, s.jade, s.pill, s.sigil], [6, 0, false, 0]);
 });
+import { selectField, shelter, incarnate } from "../../src/domain.ts";
+test("分身随境界增加、两域互斥，实战命中计入主角战报", () => {
+  const s = w.fresh();
+  s.turn = 4;
+  assert.equal(incarnate(s, 100), 0);
+  s.level = 6;
+  assert.equal(incarnate(s, 100), 65);
+  assert.ok(!selectField(s, 1));
+  s.level = 7;
+  s.late = 2;
+  assert.ok(selectField(s, 1));
+  assert.equal(incarnate(s, 100), 210);
+  assert.equal(shelter(s, 100), 100);
+  assert.ok(selectField(s, 2));
+  assert.equal(shelter(s, 100), 88);
+  assert.equal(incarnate(s, 100), 130);
+  s.turn = 3;
+  const before = s.echoes;
+  for (let j = 0; j < 12; j++) w.tick(s);
+  assert.equal(s.echoes, before + 2);
+  assert.ok(s.totals[0] > 0);
+  assert.deepEqual(restore(backup(s)), s);
+});

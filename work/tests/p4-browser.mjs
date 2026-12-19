@@ -72,6 +72,8 @@ try {
       () => document.querySelector("#realm").textContent === "飞升",
     );
     await click(p, '[data-key="road"]');
+    await click(p, '[data-key="domain"][data-i="1"]');
+    assert.equal((await read(p)).fieldArt, 1);
     await click(p, '[data-key="rite"][data-i="1"]');
     assert.equal((await read(p)).sigil, 1);
     await view(p, "altar" + width);
@@ -79,6 +81,7 @@ try {
     assert.equal((await read(p)).trial, 1);
     await view(p, "heart" + width);
     await click(p, "#pause");
+    await skip(p, 4);
     await p.waitForFunction(
       () => document.querySelector("#omens").textContent.includes("天雷"),
       null,

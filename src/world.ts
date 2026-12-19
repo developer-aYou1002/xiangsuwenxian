@@ -1,3 +1,4 @@
+import { domain, incarnate, shelter } from "./domain.ts";
 import { ordeal, begin, resolveTrial } from "./ordeal.ts";
 import { rites, crystals } from "./rites.ts";
 import { cultivation, need, gate, insight } from "./realms.ts";
@@ -116,6 +117,7 @@ export function fresh() {
     ...cultivation(),
     ...rites(),
     ...ordeal(),
+    ...domain(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -476,6 +478,7 @@ function step(s: State): Event | undefined {
       (boss(s) ? general * 6 + kit.pierce : 0);
     const blessing = pulse(s, 0, hero.hp);
     const base =
+      incarnate(s, hero.atk) +
       active +
       blessing.damage +
       extra +
@@ -553,7 +556,11 @@ function step(s: State): Event | undefined {
       deflect(
         s,
         defender,
-        guard(s, defender, attune(s, affixHit(s, rawHit, danger(s).hp), true)),
+        guard(
+          s,
+          defender,
+          attune(s, affixHit(s, shelter(s, rawHit), danger(s).hp), true),
+        ),
       ),
     );
     if (!elite(s) && s.blockHeal) s.blockHeal--;

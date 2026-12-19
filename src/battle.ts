@@ -1,3 +1,4 @@
+import { spiritArt } from "./domain.ts";
 import { stageTrial } from "./ordealArt.ts";
 import { drawTechnique } from "./skillArt.ts";
 import { drawArray } from "./arrays.ts";
@@ -52,6 +53,7 @@ const distances = [134, 144, 170, 188, 148, 152, 166, 196];
 export class Battle extends Phaser.Scene {
   state!: State;
   allies: Phaser.GameObjects.Sprite[] = [];
+  spiritView!: ReturnType<typeof spiritArt>;
   trialView!: ReturnType<typeof stageTrial>;
   hero!: Phaser.GameObjects.Sprite;
   guards: Phaser.GameObjects.Sprite[] = [];
@@ -118,6 +120,7 @@ export class Battle extends Phaser.Scene {
       .setOrigin(0.5);
     for (let i = 0; i < 18; i++)
       this.dust.push(this.add.rectangle(i * 59, 0, 6, 3, 0xffdc78, 0.86));
+    this.spiritView = spiritArt(this);
     this.trialView = stageTrial(this);
   }
   update(_time: number, delta: number) {
@@ -156,6 +159,7 @@ export class Battle extends Phaser.Scene {
     });
     if (s.trial) {
       this.pose(7 + (s.beat % 9), t);
+      this.spiritView(s, this.hero, 0);
       this.trialView(s, this.hero);
       return;
     }
@@ -165,6 +169,7 @@ export class Battle extends Phaser.Scene {
     this.status(f);
     this.spells(f, p + t / 100);
     this.party(p + t / 100);
+    this.spiritView(s, this.hero, s.focusTwin && s.twin ? 806 : this.mob.x);
 
     this.trialView(s, this.hero);
   }
