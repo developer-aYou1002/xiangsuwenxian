@@ -43,3 +43,16 @@ test("双道友治疗、羁绊、法器、换阵与离线一致", () => {
   assert.ok(j.party(s, "swap", 2));
   assert.throws(() => restore(backup({ ...s, team: [2, 2] })));
 });
+test("六层破竹诀后排承伤，切关清空，不贯穿首领", () => {
+  const s = w.fresh();
+  s.skill[0] = 6;
+  for (let i = 0; i < 12; i++) w.tick(s);
+  assert.ok(s.pierced > 0);
+  const loss = restore(backup(s)).pierced;
+  for (let i = 0; i < 4; i++) w.tick(s);
+  assert.equal(s.enemy, w.danger(s).hp - loss);
+  w.travel(s, 0);
+  assert.equal(s.pierced, 0);
+  s.wave = 2;
+  assert.equal(w.rearLimit(s), 0);
+});

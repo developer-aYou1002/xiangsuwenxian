@@ -1,5 +1,6 @@
 import { journey, validJourney } from "./journey.ts";
 import {
+  rearLimit,
   fresh,
   stats,
   danger,
@@ -27,6 +28,7 @@ function validNumbers(s: State) {
   }
   return (
     s.version === 1 &&
+    s.pierced <= rearLimit(s) &&
     s.hp <= stats(s).hp &&
     s.enemy <= danger(s).hp &&
     (s.hp > 0 || s.phase >= 16) &&
@@ -40,6 +42,7 @@ export function restore(text: string): State {
     throw Error("存档格式无效");
   if (!("skin" in s)) Object.assign(s, journey());
   if (!("bond" in s)) Object.assign(s, journey(), { skin: s.skin });
+  if (!("pierced" in s)) s.pierced = 0;
   const fields = Object.entries(fresh());
   if (Object.keys(s).length !== fields.length) throw Error("存档版本不匹配");
   for (const [k, sample] of fields) {

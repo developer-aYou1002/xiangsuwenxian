@@ -35,7 +35,13 @@ export function choose(s: State, i: number) {
   return true;
 }
 export function journey() {
-  return { skin: 0, bond: [0, 0, 0, 0], relic: [0, 0, 0, 0], team: [0, 0] };
+  return {
+    pierced: 0,
+    skin: 0,
+    bond: [0, 0, 0, 0],
+    relic: [0, 0, 0, 0],
+    team: [0, 0],
+  };
 }
 export function validJourney(s: State) {
   return (

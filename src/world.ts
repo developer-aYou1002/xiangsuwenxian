@@ -92,6 +92,11 @@ export function danger(s: State) {
     atk: Math.round((boss(s) ? 17 : 6 + s.wave) * (1 + s.stage * 0.38)),
   };
 }
+export function rearLimit(s: State) {
+  return s.skill[0] >= 6 && s.wave < 2
+    ? Math.floor(danger({ ...s, wave: s.wave + 1 }).hp * 0.75)
+    : 0;
+}
 export const need = (s: State) =>
   s.level === realms.length - 1 ? 0 : 40 + 30 * s.level ** 2;
 export function breakthrough(s: State) {
@@ -130,6 +135,7 @@ export function travel(s: State, to: number) {
   if (!Number.isInteger(to) || to < 0 || to > s.unlocked) return false;
   s.stage = to;
   s.wave = 0;
+  s.pierced = 0;
   s.phase = 0;
   s.enemy = danger(s).hp;
   s.hp = stats(s).hp;
@@ -166,7 +172,8 @@ function reward(s: State): Event {
     travel(s, s.auto ? Math.min(s.stage + 1, last) : s.stage);
   } else {
     s.wave++;
-    s.enemy = danger(s).hp;
+    s.enemy = danger(s).hp - s.pierced;
+    s.pierced = 0;
     s.hp = Math.min(stats(s).hp, s.hp + Math.ceil(stats(s).hp * 0.35));
   }
   return msg;
@@ -179,6 +186,7 @@ export function tick(s: State): Event | undefined {
     const hero = stats(s);
     const critical = (++s.turn * 37) % 100 < hero.crit;
     const amount = hero.atk * (critical ? 2 : 1) + assist(s, hero.hp);
+    s.pierced = Math.min(rearLimit(s), s.pierced + Math.floor(amount / 2));
     s.enemy = Math.max(0, s.enemy - amount);
     return { type: "hit", amount, critical };
   }
