@@ -1,4 +1,4 @@
-import { journey } from "./journey.ts";
+import { journey, assist } from "./journey.ts";
 export const foes = [
   "竹叶精",
   "暮影狼",
@@ -178,13 +178,16 @@ export function tick(s: State): Event | undefined {
   if (s.phase === 12) {
     const hero = stats(s);
     const critical = (++s.turn * 37) % 100 < hero.crit;
-    const amount = hero.atk * (critical ? 2 : 1);
+    const amount = hero.atk * (critical ? 2 : 1) + assist(s, hero.hp);
     s.enemy = Math.max(0, s.enemy - amount);
     return { type: "hit", amount, critical };
   }
   if (s.phase === 16) {
     if (!s.enemy) return reward(s);
-    const amount = Math.max(1, danger(s).atk - stats(s).def);
+    const amount =
+      s.team.includes(4) && s.turn % 4 === 0
+        ? 0
+        : Math.max(1, danger(s).atk - stats(s).def);
     s.hp = Math.max(0, s.hp - amount);
     return { type: "hurt", amount };
   }

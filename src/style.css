@@ -756,3 +756,34 @@ i.face {
 .col3 {
   background-position: 100% 0;
 }
+article {
+  border-top: 1px solid #ffffff24;
+  padding: 14px 0;
+  display: flow-root;
+}
+article p {
+  font-size: 13px;
+  margin: 6px 0;
+}
+article .face {
+  float: left;
+  margin: -10px 6px 0 0;
+}
+article .actions {
+  clear: both;
+  display: flex;
+}
+article button,
+.extra button {
+  font-size: 14px;
+  padding: 8px 10px;
+}
+dialog {
+  max-height: 88dvh;
+  overflow: auto;
+}
+dialog .close {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}

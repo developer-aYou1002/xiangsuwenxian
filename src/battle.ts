@@ -33,6 +33,7 @@ const distances = [134, 144, 170, 188, 148, 152, 166, 196];
 
 export class Battle extends Phaser.Scene {
   state!: State;
+  allies: Phaser.GameObjects.Sprite[] = [];
   hero!: Phaser.GameObjects.Sprite;
   mob!: Phaser.GameObjects.Sprite;
   bars!: Phaser.GameObjects.Graphics;
@@ -61,6 +62,9 @@ export class Battle extends Phaser.Scene {
     this.back = this.add.image(480, 160, "sky").setDisplaySize(996, 332);
     this.skyShade = this.add.rectangle(480, 160, 960, 320);
     this.bars = this.add.graphics();
+    this.allies = [0, 1].map(() =>
+      this.add.sprite(0, 0, "cast1", 0).setOrigin(0.5, 0.88),
+    );
     this.hero = this.add.sprite(heroX, ground, "idle", 0).setOrigin(0.5, 0.9);
     this.mob = this.add.sprite(600, ground, "mob", 0);
     this.magic = this.add.graphics();
@@ -102,6 +106,40 @@ export class Battle extends Phaser.Scene {
     this.enemyPose(f, p, t);
     this.status(f);
     this.spells(f, p + t / 100);
+    this.party(p + t / 100);
+  }
+  party(t: number) {
+    const s = this.state;
+    this.allies.forEach((a, k) => {
+      const id = s.team[k];
+      a.setVisible(!!id);
+      if (!id) return;
+      const attack = t >= 8 && t < 14 && !s.paused;
+      const frame = attack
+        ? t < 10
+          ? 2
+          : 3
+        : t < 6 && Math.floor(t) % 4 < 2
+          ? 1
+          : 0;
+      const x = 302 - k * 66 + (attack ? 9 : 0);
+      a.setFrame(id - 1 + frame * 4)
+        .setDisplaySize(102, 102)
+        .setPosition(x, 248 + 20 * k);
+      if (t < 10 || t > 12.5 || s.paused) return;
+      const u = Math.min(1, (t - 10) / 2),
+        end = id === 2 ? heroX : this.mob.x;
+      const color = [0xff754b, 0x66ffbd, 0xe4ff67, 0xdc98ff][id - 1];
+      this.magic
+        .lineStyle(4, color)
+        .lineBetween(
+          x + (end - x) * u - 15,
+          196 - 48 * Math.sin(u * Math.PI),
+          x + (end - x) * u,
+          196 - 48 * Math.sin(u * Math.PI),
+        );
+      if (u === 1) this.magic.strokeCircle(end, 212, 30);
+    });
   }
   pose(p: number, t: number) {
     const s = this.state;
@@ -235,7 +273,7 @@ export class Battle extends Phaser.Scene {
     const text = this.add.text(
       x - 24,
       175,
-      (e.critical ? "暴击 " : "") + "−" + e.amount,
+      e.amount ? (e.critical ? "暴击 " : "") + "−" + e.amount : "化解",
       {
         fontFamily: "sans-serif",
         fontSize: e.critical ? "30px" : "22px",

@@ -1,3 +1,4 @@
+import { companions, party, price } from "./journey.ts";
 import type { State } from "./world.ts";
 import { skins, requirements, choose, look, unlocked } from "./journey.ts";
 export function portrait(i: number) {
@@ -30,6 +31,25 @@ function wardrobe(s: State) {
   );
 }
 export function panel(s: State, key: string, i: number) {
+  if (["team", "invite", "swap", "gift"].includes(key)) {
+    party(s, key, i);
+    return team(s);
+  }
   if (key === "wear") choose(s, i);
   return wardrobe(s);
+}
+function team(s: State) {
+  return (
+    "<h2>结伴同行</h2><p>可携两人，双好感 ≥ 3 时合击伤害 +50%。法器每阶提升 3 点助攻基础。余额 " +
+    s.gold +
+    " 铜</p>" +
+    companions
+      .map(([name, skill, story], i) => {
+        const rank = s.bond[i],
+          gear = s.relic[i],
+          active = s.team.includes(i + 1);
+        return `<article><i class="${portrait(i + 4)}"></i><b>${name} · 好感 ${rank}</b><p>${skill}</p>${rank >= 3 ? "<p>「" + story + "」</p>" : ""}<div class="actions">${button("invite", i, s.unlocked < i ? "通关第 " + i + " 关" : rank === 5 ? "知己" : (rank ? "赠礼 " : "结识 ") + price(rank), s.unlocked >= i && rank < 5 && s.gold >= price(rank))}${rank ? button("swap", i, active ? "离队" : "上阵", active || s.team.includes(0)) + button("gift", i, "法器 +" + gear + (gear < 5 ? " ↑ " + price(gear) : ""), gear < 5 && s.gold >= price(gear)) : ""}</div></article>`;
+      })
+      .join("")
+  );
 }

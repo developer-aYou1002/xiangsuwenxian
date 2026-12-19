@@ -39,15 +39,23 @@ export function restore(text: string): State {
   if (!s || typeof s !== "object" || Array.isArray(s))
     throw Error("存档格式无效");
   if (!("skin" in s)) Object.assign(s, journey());
+  if (!("bond" in s)) Object.assign(s, journey(), { skin: s.skin });
   const fields = Object.entries(fresh());
   if (Object.keys(s).length !== fields.length) throw Error("存档版本不匹配");
   for (const [k, sample] of fields) {
     const v = s[k];
     if (Array.isArray(sample)) {
-      const cap = ["found", "worn"].includes(k) ? 3 : 12;
+      const cap =
+        k === "team"
+          ? 4
+          : k === "bond" || k === "relic"
+            ? 5
+            : ["found", "worn"].includes(k)
+              ? 3
+              : 12;
       if (
         !Array.isArray(v) ||
-        v.length !== 3 ||
+        v.length !== sample.length ||
         !v.every((n) => Number.isInteger(n) && n >= 0 && n <= cap)
       )
         throw Error("装备或功法数据异常");

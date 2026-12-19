@@ -35,8 +35,56 @@ export function choose(s: State, i: number) {
   return true;
 }
 export function journey() {
-  return { skin: 0 };
+  return { skin: 0, bond: [0, 0, 0, 0], relic: [0, 0, 0, 0], team: [0, 0] };
 }
 export function validJourney(s: State) {
-  return !s.skin || unlocked(s, s.skin - 1);
+  return (
+    (!s.skin || unlocked(s, s.skin - 1)) &&
+    s.team.every((id) => !id || s.bond[id - 1] > 0) &&
+    (!s.team[0] || s.team[0] !== s.team[1]) &&
+    s.relic.every((n, i) => !n || s.bond[i] > 0)
+  );
+}
+export const companions = [
+  ["苏红绫", "丹翎枪 · 双倍助攻", "那年寨门失火，我只来得及带走父亲的枪。"],
+  ["沈青璃", "花雨伞 · 每击回血", "云关石灯下，是我种下的第一株药草。"],
+  ["林知秋", "穿云箭 · 对首领三倍助攻", "我循着一支断箭，追了玄将三年。"],
+  ["云知月", "镇魂符 · 每四击封招", "剑冢的符是师父留下的。如今轮到我守山。"],
+];
+export const price = (rank: number) => 30 * (rank + 1) ** 2;
+export function party(s: State, key: string, i: number) {
+  if (!Number.isInteger(i) || !companions[i]) return false;
+  if (key === "swap") {
+    if (!s.bond[i]) return false;
+    const slot = s.team.indexOf(i + 1);
+    if (slot >= 0) s.team[slot] = 0;
+    else if (s.team.includes(0)) s.team[s.team.indexOf(0)] = i + 1;
+    else return false;
+    return true;
+  }
+  if (
+    !["invite", "gift"].includes(key) ||
+    s.unlocked < i ||
+    (key === "gift" && !s.bond[i])
+  )
+    return false;
+  const list = key === "gift" ? s.relic : s.bond;
+  const cost = price(list[i]);
+  if (list[i] >= 5 || s.gold < cost) return false;
+  s.gold -= cost;
+  list[i]++;
+  return true;
+}
+export function assist(s: State, max: number) {
+  let damage = 0,
+    bond = 0;
+  for (const id of s.team) {
+    if (!id) continue;
+    const rank = s.bond[id - 1],
+      power = rank * 2 + s.relic[id - 1] * 3 + s.level;
+    if (rank >= 3) bond++;
+    if (id === 2) s.hp = Math.min(max, s.hp + power);
+    damage += power * (id === 1 ? 2 : id === 3 && s.wave === 3 ? 3 : 1);
+  }
+  return bond === 2 ? Math.floor(damage * 1.5) : damage;
 }
