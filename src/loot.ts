@@ -7,6 +7,7 @@ import {
   slotAt,
   slots,
 } from "./relicBook.ts";
+import { price } from "./fragments.ts";
 import { terrain } from "./atlas.ts";
 import { resonanceStat, resonanceValue, markFor, wornBy } from "./wardrobe.ts";
 import type { State } from "./world.ts";
@@ -164,13 +165,46 @@ export function drop(s: State, chief: boolean, foe: number) {
           ? 3
           : 4
         : roll(s, 3);
+  const result = storeItem(s, { index, family, grade, exchange: false });
+  if (chief && s.target && (!result || s.target !== index + 1))
+    s.shards[s.target - 1]++;
+  return result;
+}
+export function exchange(s: State, i: number) {
+  if (
+    !Number.isInteger(i) ||
+    i < 0 ||
+    i >= s.shards.length ||
+    s.shards[i] < price(i) ||
+    s.bag.length >= capacity
+  )
+    return false;
+  const result = storeItem(s, {
+    index: i,
+    family: familyAt(i),
+    grade: i >= 30 ? 4 : 3,
+    exchange: true,
+  });
+  if (!result) return false;
+  s.shards[i] -= price(i);
+  return true;
+}
+function storeItem(
+  s: State,
+  {
+    index,
+    family,
+    grade,
+    exchange,
+  }: { index: number; family: number; grade: number; exchange: boolean },
+) {
   const g: Gear = {
     id: ++s.serial,
     slot: index >= 0 ? slotAt(index) : roll(s, parts.length),
     family,
     grade,
     gem: 0,
-    locked: index >= 0 && s.target === index + 1,
+    locked: exchange || (index >= 0 && s.target === index + 1),
     mods: [],
     mark: 0,
     durability: 100,

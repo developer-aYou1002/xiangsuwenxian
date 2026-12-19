@@ -1,4 +1,4 @@
-import { setText } from "./loot.ts";
+import { exchange, setText } from "./loot.ts";
 import { track, catalog } from "./catalog.ts";
 import { hallPanel } from "./guild.ts";
 import { adventures } from "./adventures.ts";
@@ -199,6 +199,10 @@ ${["诛魔阵 +18% 攻", "御雷阵 +20% 血"].map((n, j) => button("rite", j + 
 }`;
 }
 export function panel(s: State, key: string, i: number) {
+  if (key === "exchange") {
+    exchange(s, i);
+    return catalog(s);
+  }
   if (key === "track") return track(s, i) ? "" : catalog(s);
   if (key === "catalog") return catalog(s);
   if (key === "guild") return hallPanel(s);

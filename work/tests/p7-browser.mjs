@@ -93,6 +93,9 @@ try {
     await key(p, "catalog");
     assert.match(await p.locator("dialog").innerText(), /套装追加/);
     await click(p, ".close");
+    await key(p, "catalog");
+    assert.match(await p.locator("dialog").innerText(), /专属残片/);
+    await click(p, ".close");
     await p.close();
   }
   assert.deepEqual(errors, []);

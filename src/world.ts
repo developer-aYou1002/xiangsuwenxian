@@ -1,3 +1,4 @@
+import { fragments } from "./fragments.ts";
 import { tracking, relicBook } from "./relicBook.ts";
 import { settlement } from "./settlement.ts";
 import { mountain } from "./mountain.ts";
@@ -146,6 +147,7 @@ export function fresh() {
     ...settlement(),
     ...relicBook(),
     ...tracking(),
+    ...fragments(),
     ...growth(),
     ...formation(),
     ...fightState(),

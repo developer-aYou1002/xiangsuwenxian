@@ -1,3 +1,4 @@
+import { fragments, validFragments } from "./fragments.ts";
 import { tracking, relicBook, validBook } from "./relicBook.ts";
 import { settlement, validSettlement } from "./settlement.ts";
 import { mountain, validMountain } from "./mountain.ts";
@@ -145,6 +146,7 @@ export function restore(text: string): State {
     settlement(),
     relicBook(),
     tracking(),
+    fragments(),
     growth(),
     formation(),
     fightState(),
@@ -202,6 +204,7 @@ export function restore(text: string): State {
                 "march",
                 "assignUntil",
                 "ripe",
+                "shards",
                 "threat",
                 "wounds",
                 "cooldown",
@@ -269,6 +272,7 @@ export function restore(text: string): State {
     !validMountain(s) ||
     !validSettlement(s) ||
     !validBook(s) ||
+    !validFragments(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

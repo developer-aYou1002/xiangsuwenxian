@@ -87,3 +87,22 @@ test("十地套装区分持有者，失效部位不计套装", () => {
     10,
   );
 });
+import { exchange } from "../../src/loot.ts";
+test("追踪残片只累计未入囊次数，满包拒绝兑换且不扣材料", () => {
+  const s = fresh();
+  s.seed = 41;
+  track(s, 0);
+  for (let j = 0; j < 72; j++) drop(s, true, 3);
+  const got = s.bag.filter((g) => g.family === 5 && g.slot === 0);
+  assert.ok(got.length > 0 && got.every((g) => g.locked));
+  assert.equal(s.shards[0], 72 - got.length);
+  const copy = backup(s);
+  assert.ok(!exchange(s, 0));
+  assert.equal(backup(s), copy);
+  assert.ok(manage(s, "scrap", s.bag.find((g) => !g.locked).id));
+  const n = s.shards[0];
+  assert.ok(exchange(s, 0));
+  assert.equal(s.shards[0], n - 12);
+  const g = restore(backup(s)).bag.at(-1);
+  assert.ok(g.locked && g.family === 5 && g.slot === 0);
+});
