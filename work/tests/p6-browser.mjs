@@ -133,6 +133,25 @@ try {
     await hall("report");
     assert.equal((await read(p)).renown, 1);
     assert.equal((await read(p)).house, "听雪宗");
+    await hall("facility", 1);
+    await hall("plant", 0);
+    await hall("plant", 3);
+    await view(p, "farming" + width);
+    const grow = async (n) => {
+      await close();
+      await click(p, "#pause");
+      await skip(p, n);
+      await click(p, "#pause");
+      await key(p, "guild");
+    };
+    await grow(76);
+    await hall("pick", 0);
+    await hall("pick", 1);
+    await hall("mix", 1);
+    await grow(41);
+    const xp = (await read(p)).xp;
+    await hall("bottle");
+    assert.equal((await read(p)).xp, xp + 300);
     await p.close();
   }
   assert.deepEqual(errors, []);

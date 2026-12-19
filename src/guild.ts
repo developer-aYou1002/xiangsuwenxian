@@ -1,4 +1,6 @@
+import { tend, production } from "./garden.ts";
 import type { State } from "./world.ts";
+let page = 0;
 const six = (): number[] => Array(6).fill(0);
 export const guild = () => ({
   house: "",
@@ -49,11 +51,17 @@ export function manageGuild(s: State, action: string, i: number, name = "") {
     s.gold >= 300
   ) {
     s.gold -= 300;
+    page = 0;
     s.house = name;
     s.hall = 1;
     return true;
   }
   if (!s.hall) return false;
+  if (action === "facility" && [0, 1].includes(i)) {
+    page = i;
+    return true;
+  }
+  if (tend(s, action, i)) return true;
   if (
     action === "expand" &&
     s.hall < 5 &&
@@ -106,9 +114,13 @@ export function hallPanel(s: State) {
     return `<h2>开宗立派</h2><div class="estate"></div><p>通过第一关后，花 300 铜建立自己的宗门。已拜师的武馆与现有道友不受影响。当前 ${s.gold} 铜。</p>
  <label>宗门名 <input id="houseName" maxlength="8" value="青岚宗"></label>
  <p id="naming">输入 2～8 个汉字、英文字母或数字。</p>${guildButton("found", 0, "立宗", !!s.unlocked && s.gold >= 300)}`;
-  return `<h2>${s.house} · ${ranks[s.hall]}</h2><div class="estate"></div>
+  const header = `<h2>${s.house} · ${ranks[s.hall]}</h2><div class="estate"></div>
  <p>铜钱 ${s.gold} · 声望 ${s.renown} · 弟子 ${s.followers}/${capacity(s)}${s.paused ? " · 已暂停" : ""}</p>
- <div class="actions">${guildButton("expand", 0, s.hall === 5 ? "大殿已满级" : "扩建 · " + price(s) + " 铜，需声望 " + need(s), s.hall < 5 && s.renown >= need(s) && s.gold >= price(s))}${guildButton("recruit", 0, s.followers === capacity(s) ? "满员" : "招募 · " + cost(s) + " 铜", s.followers < capacity(s) && s.gold >= cost(s))}</div>
+ <div class="actions">${guildButton("facility", 0, "弟子", page !== 0)}${guildButton("facility", 1, "灵田炼丹", page !== 1)}</div>`;
+  if (page === 1) return header + production(s);
+  return (
+    header +
+    `<div class="actions">${guildButton("expand", 0, s.hall === 5 ? "大殿已满级" : "扩建 · " + price(s) + " 铜，需声望 " + need(s), s.hall < 5 && s.renown >= need(s) && s.gold >= price(s))}${guildButton("recruit", 0, s.followers === capacity(s) ? "满员" : "招募 · " + cost(s) + " 铜", s.followers < capacity(s) && s.gold >= cost(s))}</div>
  <p>每次交差增加 1～3 声望，熟练上限 9，擅长的路线产量翻倍。扩建大殿增加弟子名额。</p>
  ${names
    .slice(0, s.followers)
@@ -119,5 +131,6 @@ export function hallPanel(s: State) {
  ${j < 0 ? "" : `<p>${posts[j]} · ${yields[j]} +${income(s, i, j)} · ${t ? t + " 秒" : "已归来"}</p>`}
  <div class="actions">${j < 0 ? posts.map((post, k) => guildButton("send", 3 * i + k, post + " " + spans[k] + "秒 · " + income(s, i, k) + yields[k])).join("") : guildButton(t ? "recall" : "report", i, t ? "提前召回 · 无收益" : "领取")}</div></article>`;
    })
-   .join("")}`;
+   .join("")}`
+  );
 }

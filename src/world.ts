@@ -1,3 +1,4 @@
+import { garden } from "./garden.ts";
 import { guild } from "./guild.ts";
 import { layout } from "./layout.ts";
 import { labyrinth } from "./labyrinth.ts";
@@ -137,6 +138,7 @@ export function fresh() {
     ...labyrinth(),
     ...layout(),
     ...guild(),
+    ...garden(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -184,6 +186,7 @@ export function stats(s: State) {
       s.level * 6 +
       insight(s) +
       Math.min(20, s.inscriptions) +
+      s.elixirPower +
       weapon * 3 +
       s.skill[0] * 4,
     hp:

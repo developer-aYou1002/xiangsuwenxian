@@ -1,3 +1,4 @@
+import { garden, validGarden } from "./garden.ts";
 import { guild, validGuild } from "./guild.ts";
 import { layout, validLayout } from "./layout.ts";
 import { labyrinth, validLabyrinth } from "./labyrinth.ts";
@@ -136,6 +137,7 @@ export function restore(text: string): State {
     labyrinth(),
     layout(),
     guild(),
+    garden(),
     growth(),
     formation(),
     fightState(),
@@ -187,6 +189,7 @@ export function restore(text: string): State {
         "swarm",
         "march",
         "assignUntil",
+        "ripe",
         "threat",
         "wounds",
         "cooldown",
@@ -250,6 +253,7 @@ export function restore(text: string): State {
     !validLabyrinth(s) ||
     !validLayout(s) ||
     !validGuild(s) ||
+    !validGarden(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||
