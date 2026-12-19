@@ -1,0 +1,110 @@
+import {
+  fresh,
+  stats,
+  danger,
+  tick,
+  last,
+  realms,
+  type State,
+  type Event,
+} from "./world.ts";
+export const key = "wenxian.local.1";
+export const limit = 8 * 3600 * 1000;
+export const backup = (s: State) => JSON.stringify(s);
+
+function validNumbers(s: State) {
+  const caps = {
+    version: 1,
+    stage: s.unlocked,
+    unlocked: last,
+    wave: 3,
+    phase: 18,
+    level: realms.length - 1,
+  };
+  for (const [name, value] of Object.entries(caps)) {
+    if (s[name as keyof typeof caps] > value) return false;
+  }
+  return (
+    s.version === 1 &&
+    s.hp <= stats(s).hp &&
+    s.enemy <= danger(s).hp &&
+    (s.hp > 0 || s.phase >= 16) &&
+    (s.enemy > 0 || (s.phase >= 12 && s.phase < 16))
+  );
+}
+// 仅在存档入口校验，拒绝越界数值和不完整的旧格式。
+export function restore(text: string): State {
+  const s = JSON.parse(text);
+  if (!s || typeof s !== "object" || Array.isArray(s))
+    throw Error("存档格式无效");
+  const fields = Object.entries(fresh());
+  if (Object.keys(s).length !== fields.length) throw Error("存档版本不匹配");
+  for (const [k, sample] of fields) {
+    const v = s[k];
+    if (Array.isArray(sample)) {
+      const cap = ["found", "worn"].includes(k) ? 3 : 12;
+      if (
+        !Array.isArray(v) ||
+        v.length !== 3 ||
+        !v.every((n) => Number.isInteger(n) && n >= 0 && n <= cap)
+      )
+        throw Error("装备或功法数据异常");
+    } else if (
+      typeof v !== typeof sample ||
+      (typeof v === "number" && (!Number.isSafeInteger(v) || v < 0 || v > 1e14))
+    )
+      throw Error("存档数据异常");
+  }
+  if (!validNumbers(s) || s.worn.some((v: number, i: number) => v > s.found[i]))
+    throw Error("存档进度异常");
+  return s;
+}
+// 只结算完整逻辑步，保留不足百毫秒的余量。超时部分一次性舍弃，暂停时同步时钟。
+export function advance(s: State, now: number, emit?: (event: Event) => void) {
+  const before = { gold: s.gold, kills: s.kills, xp: s.xp };
+  const elapsed = Math.min(limit, Math.max(0, now - s.time));
+  const steps = s.paused ? 0 : Math.floor(elapsed / 100);
+  if (s.paused || now < s.time) s.time = now;
+  else s.time = now - (elapsed % 100);
+  for (let i = 0; i < steps; i++) {
+    const e = tick(s);
+    if (e) emit?.(e);
+  }
+  return {
+    seconds: steps / 10,
+    gold: s.gold - before.gold,
+    kills: s.kills - before.kills,
+    xp: s.xp - before.xp,
+  };
+}
+
+type Store = Pick<Storage, "getItem" | "setItem">;
+export function openSave(store: Store) {
+  const raw = store.getItem(key);
+  if (!raw) return { state: fresh(), warning: "" };
+  try {
+    return { state: restore(raw), warning: "" };
+  } catch {
+    // 先留存坏档，若存储已满则让调用方进入只读保护，避免把原存档冲掉。
+    store.setItem(key + ".broken." + Date.now(), raw);
+    const old = store.getItem(key + ".prev");
+    if (old) {
+      try {
+        return { state: restore(old), warning: "存档异常，已恢复上一份存档" };
+      } catch {}
+    }
+    return { state: fresh(), warning: "存档损坏，原数据已另存，可导入备份" };
+  }
+}
+export function persist(store: Store, s: State) {
+  const previous = store.getItem(key);
+  if (previous) {
+    let valid = false;
+    try {
+      restore(previous);
+      valid = true;
+    } catch {}
+    if (valid) store.setItem(key + ".prev", previous);
+  }
+  store.setItem(key, backup(s));
+}
