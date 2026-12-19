@@ -176,43 +176,46 @@ export function restore(text: string): State {
     const v = s[k];
     if (k === "bag") continue;
     if (Array.isArray(sample)) {
-      const cap = [
-        "spellCD",
-        "totals",
-        "previous",
-        "eggs",
-        "aptitude",
-        "due",
-        "scrolls",
-        "presets",
-        "heroCD",
-        "comboCD",
-        "conquests",
-        "goods",
-        "runs",
-        "swarm",
-        "march",
-        "assignUntil",
-        "ripe",
-        "threat",
-        "wounds",
-        "cooldown",
-        "attacks",
-        "racks",
-        "allyXP",
-        "allyLevel",
-        "outfit",
-      ].includes(k)
-        ? 1e14
-        : k === "flank"
-          ? 100000
-          : k === "team"
-            ? schema.bond.length
-            : k === "bond" || k === "relic"
-              ? 5
-              : ["found", "worn"].includes(k)
-                ? 3
-                : 12;
+      const cap =
+        k === "spoils"
+          ? 75
+          : [
+                "spellCD",
+                "totals",
+                "previous",
+                "eggs",
+                "aptitude",
+                "due",
+                "scrolls",
+                "presets",
+                "heroCD",
+                "comboCD",
+                "conquests",
+                "goods",
+                "runs",
+                "swarm",
+                "march",
+                "assignUntil",
+                "ripe",
+                "threat",
+                "wounds",
+                "cooldown",
+                "attacks",
+                "racks",
+                "allyXP",
+                "allyLevel",
+                "outfit",
+              ].includes(k)
+            ? 1e14
+            : k === "flank"
+              ? 100000
+              : k === "team"
+                ? schema.bond.length
+                : k === "bond" || k === "relic"
+                  ? 5
+                  : ["found", "worn"].includes(k)
+                    ? 3
+                    : 12;
       if (
         !Array.isArray(v) ||
         (k === "team"

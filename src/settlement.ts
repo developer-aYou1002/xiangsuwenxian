@@ -10,7 +10,8 @@ const fields = Object.keys(names) as (keyof typeof names)[];
 export type Rewards = Partial<Record<keyof typeof names | "gold", number>>;
 export const settlement = () => ({ spoils: fields.map(() => 0) });
 export const validSettlement = (s: State) =>
-  s.spoils.length === fields.length && s.spoils.every((n) => n <= 100);
+  s.spoils.length === fields.length &&
+  s.spoils.every((n, i) => n <= [75, 12, 5, 5, 3][i]);
 export function grant(s: State, rewards: Rewards) {
   const gold = rewards.gold ?? 0;
   // 无尽逐波入账，结算只合计已领的部分。

@@ -203,6 +203,8 @@ test("筑阵资源、留守加成、阵法切换、守山与兽潮联动", () =>
     if (i % 10 === 0) restore(backup(s));
   }
   assert.equal(s.defenses, 1);
+  assert.match(summary(restore(backup(s))), /灵砂 \+15 · 声望 \+5/);
+  assert.throws(() => restore(backup({ ...s, spoils: [76, 0, 0, 0, 0] })));
   assert.equal(s.renown, 5);
   assert.equal(s.guardWave + s.wardens, 0);
   assert.ok(manageGuild(s, "expand", 0));
