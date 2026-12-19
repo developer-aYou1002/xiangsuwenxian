@@ -1,3 +1,4 @@
+import { attune } from "./elements.ts";
 import { afterStrike } from "./affixes.ts";
 import { ambush, screen } from "./rivals.ts";
 import { signature } from "./legends.ts";
@@ -93,11 +94,12 @@ export function act(
     unique.damage +
     blessing.damage +
     cast(s, i, heroMax(), enemyMax(), deer, stats.atk);
-  const base =
+  const unscaled =
     bonus +
     assist(s, heroMax(), [id]) * (critical ? 2 : 1) +
     (critical ? storm * 9 : 0) +
     (count % 5 === 0 ? fire * 18 : 0);
+  const base = attune(s, unscaled);
   const boss = s.wave === 3;
   const amount = boss
     ? absorb(

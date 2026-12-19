@@ -98,3 +98,17 @@ test("词条随机可重放，复活与分裂仅一次，雷暴、狂怒、反�
   restrictHealing(s, 80, s.wounds, s.totals);
   assert.equal(s.hp, 90);
 });
+import { relation, attune } from "../../src/elements.ts";
+test("五行循环、无相及攻防方向", () => {
+  for (let i = 1; i <= 5; i++) {
+    assert.equal(relation(i, (i % 5) + 1), 1);
+    assert.equal(relation((i % 5) + 1, i), -1);
+    assert.equal(relation(0, i), 0);
+  }
+  const s = w.fresh();
+  s.element = 1;
+  assert.equal(attune(s, 100), 125);
+  assert.equal(attune(s, 100, true), 80);
+  s.element = 6;
+  assert.throws(() => restore(backup(s)));
+});

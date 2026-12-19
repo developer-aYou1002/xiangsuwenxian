@@ -1,3 +1,4 @@
+import { attune, elements } from "./elements.ts";
 import {
   rollMods,
   afterStrike,
@@ -102,6 +103,7 @@ export function fresh() {
     ...rivals(),
     ...difficulty(),
     ...affixes(),
+    ...elements(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -407,7 +409,7 @@ function step(s: State): Event | undefined {
       deer = monster(s) === 3;
     const armor =
       chief && !deer ? Math.max(0, Math.ceil(raw * 0.1) - kit.pierce) : 0;
-    const damage = screen(s, raw + art.hit);
+    const damage = attune(s, screen(s, raw + art.hit));
     const amount = chief ? absorb(s, damage - armor, kit.pierce) : damage;
     s.hp = Math.min(
       hero.hp,
@@ -459,7 +461,11 @@ function step(s: State): Event | undefined {
       : sealed(s, frost)
         ? 0
         : incoming;
-    const hit = guard(s, defender, affixHit(s, rawHit, danger(s).hp));
+    const hit = guard(
+      s,
+      defender,
+      attune(s, affixHit(s, rawHit, danger(s).hp), true),
+    );
     if (!elite(s) && s.blockHeal) s.blockHeal--;
     if (elite(s)) enemySupport(s, danger(s).hp, !!rawHit);
     s.sealNext = false;

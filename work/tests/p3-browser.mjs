@@ -92,6 +92,10 @@ try {
     await view(p, "tier" + width);
     assert.equal((await read(p)).mods.toString(2).split("1").length, 5);
     assert.ok(await p.locator("#enemyMods").innerText());
+    await key("war");
+    await key("element", 1);
+    await close();
+    assert.equal((await read(p)).element, 1);
     await p.close();
   }
   assert.deepEqual(errors, []);

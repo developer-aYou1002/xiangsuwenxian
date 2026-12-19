@@ -1,3 +1,4 @@
+import { elements, validElements } from "./elements.ts";
 import { affixes, validAffixes } from "./affixes.ts";
 import { difficulty, validDifficulty } from "./difficulty.ts";
 import { rivals, validRivals } from "./rivals.ts";
@@ -98,6 +99,7 @@ export function restore(text: string): State {
     rivals(),
     difficulty(),
     affixes(),
+    elements(),
     growth(),
     formation(),
     fightState(),
@@ -188,6 +190,7 @@ export function restore(text: string): State {
     !validRivals(s) ||
     !validDifficulty(s) ||
     !validAffixes(s) ||
+    !validElements(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

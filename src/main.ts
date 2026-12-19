@@ -1,3 +1,4 @@
+import { elementNote } from "./elements.ts";
 import { modText } from "./affixes.ts";
 import { tiers } from "./difficulty.ts";
 import { roleSummary } from "./rivals.ts";
@@ -306,10 +307,7 @@ function render() {
             : ""),
     );
   });
-  text(
-    "battleInfo",
-    tiers[s.rank] + " · " + "攻速 " + heroInterval(s) / 10 + " 秒",
-  );
+  text("battleInfo", tiers[s.rank] + " · " + elementNote(s));
   text("enemyMods", modText(s));
   text("skin", skins[skin]);
   text("pathChoice", s.path ? pathsInfo[s.path][0] : "流派");
