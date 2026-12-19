@@ -1,3 +1,11 @@
+import {
+  treasuresList,
+  description,
+  refine,
+  bind,
+  refineCost,
+  tints,
+} from "./treasures.ts";
 import { table } from "./metrics.ts";
 import { configure, styles, spells } from "./tactics.ts";
 import {
@@ -98,6 +106,23 @@ let owner = 0,
   category = 0;
 const members = ["主角", ...companions.map((c) => c[0])];
 export function panel(s: State, key: string, i: number) {
+  if (["treasures", "refine", "bind"].includes(key)) {
+    if (key === "refine") refine(s, i);
+    if (key === "bind") bind(s, Math.floor(i / 8), i % 8);
+    return (
+      `<h2>本命法宝</h2><p>${s.gold} 铜 · ${s.ore} 玄铁。每人可绑定一件，点其他成员转交，原法宝归库。功效随炼化提升。</p>` +
+      treasuresList
+        .map((name, n) => {
+          const r = s.refined[n],
+            cost = refineCost(r),
+            id = s.destiny.indexOf(n + 1);
+          return `<article><b style="color:#${tints[n].toString(16)}">${name} · ${r ? r + " 阶" : "未铸"}</b>　${members[id] || ""}<p>${description(n, r || 1)}</p>
+ <div class="actions">${button("refine", n, r === 5 ? "圆满" : (r ? "炼化" : "铸造") + " · " + cost.gold + " 铜 " + cost.ore + " 铁", r < 5 && s.gold >= cost.gold && s.ore >= cost.ore)}</div>
+ ${r ? '<div class="actions">' + members.map((v, j) => (!j || s.bond[j - 1] ? button("bind", 8 * j + n, (id === j ? "卸下 · " : "") + v) : "")).join("") + "</div>" : ""}</article>`;
+        })
+        .join("")
+    );
+  }
   if (key === "summary") {
     const label = (mode: number, stage: number) =>
       mode === 2
@@ -193,7 +218,7 @@ export function panel(s: State, key: string, i: number) {
 }
 function team(s: State) {
   return (
-    `<h2>结伴同行</h2><div class="actions">${link("tactics", "自动战斗")}${link("summary", "队伍战报")}</div>${lineup(s)}<p>主角倒下全队回营，道友阵亡后过关或回营复活。上阵历练自动升级，每五级可突破。双好感 ≥ 3 时合击 +50%。余额 ` +
+    `<h2>结伴同行</h2><div class="actions">${link("tactics", "自动战斗")}${link("summary", "队伍战报")}${link("treasures", "本命法宝")}</div>${lineup(s)}<p>主角倒下全队回营，道友阵亡后过关或回营复活。上阵历练自动升级，每五级可突破。双好感 ≥ 3 时合击 +50%。余额 ` +
     s.gold +
     " 铜</p>" +
     companions
@@ -222,7 +247,7 @@ function upgrade(s: State, key: "cave" | "meridian", name: string) {
 }
 function home(s: State) {
   const a = traits(s);
-  return `<h2>洞府</h2><p>铜钱 ${s.gold} · 药草 ${s.herbs} · 玄铁 ${s.ore}<br>每两波采药 ${1 + s.cave} 株，首领掉落玄铁。悟性使每次击杀额外获得 ${a.insight} 修为。</p>
+  return `<h2>洞府</h2>${link("treasures", "本命法宝")}<p>铜钱 ${s.gold} · 药草 ${s.herbs} · 玄铁 ${s.ore}<br>每两波采药 ${1 + s.cave} 株，首领掉落玄铁。悟性使每次击杀额外获得 ${a.insight} 修为。</p>
 ${upgrade(s, "cave", "扩建 · 采药与悟性")}
 <article>丹房与灵兽<p>淬体丹永久增加 15 气血。灵狐每阶追加 4 伤害。</p><div class="actions">${option(s, "pills", 0, "炼丹 " + s.pills + "/6 · 4 草")}${option(s, "pet", 0, "灵狐 " + s.pet + "/6 · 6 草")}</div></article>
 <article>炼器 · 云纹套装 ${a.sets} 阶<p>锻成自动穿戴。三件齐升每阶再加 5 攻、1 防，福缘 ${a.luck}% 额外得铁。</p>${["发冠 · 防御 +2", "步履 · 闪避 +2% 身法 +3", "腰带 · 气血 +24"].map((n, i) => "<p>" + n + "　" + option(s, "craft", i, "+" + s.craft[i] + (s.craft[i] < 6 ? " ↑ " + (s.craft[i] + 1) + " 铁" : " 已满")) + "</p>").join("")}</article>`;

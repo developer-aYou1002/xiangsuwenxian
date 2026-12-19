@@ -1,4 +1,5 @@
-import { closeBattle, enemyLife, metrics } from "./metrics.ts";
+import { pulse, guard, treasures } from "./treasures.ts";
+import { teamLifeDelta, closeBattle, enemyLife, metrics } from "./metrics.ts";
 import { prepare } from "./tactics.ts";
 import { tactics } from "./tactics.ts";
 import { formation, focus, provoke } from "./formation.ts";
@@ -75,6 +76,7 @@ export function fresh() {
     ...journey(),
     ...tactics(),
     ...metrics(),
+    ...treasures(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -327,7 +329,7 @@ export function tick(s: State): Event | undefined {
   }
   if (s.phase === 12) {
     const before = enemyLife(s),
-      life = s.hp;
+      life = teamLifeDelta(s);
     const hero = stats(s);
     const critical = (++s.turn * 37) % 100 < hero.crit;
     const kit = loadout(s);
@@ -336,7 +338,11 @@ export function tick(s: State): Event | undefined {
       (critical ? storm * 9 : 0) +
       (s.turn % 5 === 0 ? fire * 18 : 0) +
       (boss(s) ? general * 6 + kit.pierce : 0);
-    const base = extra + strike(s, hero.atk * (critical ? 2 : 1), hero.hp);
+    const blessing = pulse(s, 0, hero.hp);
+    const base =
+      blessing.damage +
+      extra +
+      strike(s, hero.atk * (critical ? 2 : 1), hero.hp);
     const { amount: raw, area } = pathHit(s, base, critical, hero.hp, kit.sets);
     const chief = boss(s),
       deer = monster(s) === 3;
@@ -350,6 +356,7 @@ export function tick(s: State): Event | undefined {
     s.pierced = Math.min(rearLimit(s), s.pierced + Math.floor(amount / 2));
     const target = s.enemy ? -1 : s.flank.findIndex((v) => v > 0);
     const sweep =
+      blessing.area +
       area +
       Math.floor(
         amount * Math.min(1, kit.splash / 100 + 0.38 + s.skill[0] * 0.06),
@@ -360,7 +367,7 @@ export function tick(s: State): Event | undefined {
     provoke(s, 0, amount);
     s.enemy = Math.max(0, s.enemy - amount);
     s.totals[0] += before - enemyLife(s);
-    s.totals[5] += s.hp - life;
+    s.totals[5] += teamLifeDelta(s) - life;
     if (chief) transition(s, deer, danger(s).hp);
     return { type: "hit", amount, critical };
   }
@@ -379,11 +386,12 @@ export function tick(s: State): Event | undefined {
           Math.ceil(danger(s).atk * 0.32) - Math.floor(defense * 0.3),
         );
     const frost = loadout(s).special[1];
-    const hit = boss(s)
+    const rawHit = boss(s)
       ? retaliation(s, monster(s) === 3, danger(s).hp, incoming, frost)
       : sealed(s, frost)
         ? 0
         : incoming;
+    const hit = guard(s, defender, rawHit);
     s.sealNext = false;
     if (defender) return injure(s, defender, hit, true);
     const amount = (s.turn * 53) % 100 < traits(s).dodge ? 0 : mitigate(s, hit);

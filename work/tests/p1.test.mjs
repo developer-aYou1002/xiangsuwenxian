@@ -80,3 +80,58 @@ test("医修有效群疗和主角致死承伤", () => {
   assert.equal(b.result, 2);
   assert.equal(b.previous[10], 1);
 });
+import { refine, pulse, guard, bind } from "../../src/treasures.ts";
+test("八件本命法宝作用独立、消耗、转交及冲突拒绝", () => {
+  const s = party();
+  assert.ok(!refine(s, 0));
+  s.gold = 1000;
+  s.ore = 16;
+  for (let i = 0; i < 8; i++) {
+    assert.ok(refine(s, i));
+    assert.ok(bind(s, 0, i));
+    s.hp = 50;
+    s.wave = 3;
+    s.ward = 10;
+    let dmg = 0,
+      splash = 0;
+    for (let k = 0; k < 6; k++) {
+      const a = pulse(s, 0, 100);
+      dmg += a.damage;
+      splash += a.area;
+    }
+    assert.equal(dmg, [28, 0, 0, 0, 0, 0, 30, 18][i]);
+    assert.equal(splash, i === 4 ? 24 : 0);
+    assert.equal(guard(s, 0, 100), i === 1 ? 96 : 100);
+    assert.equal(s.hp, i === 3 ? 68 : i === 5 ? 70 : 50);
+    if (i === 2) assert.equal(s.poison, 6);
+    if (i === 6) assert.equal(s.ward, 0);
+  }
+  assert.equal(s.ore, 0);
+  assert.equal(s.gold, 200);
+  assert.ok(s.sealNext);
+  bind(s, 1, 7);
+  assert.equal(s.destiny[0], 0);
+  assert.equal(s.destiny[1], 8);
+  s.wave = 0;
+  s.ward = 0;
+  restore(backup(s));
+  s.destiny[0] = 8;
+  assert.throws(() => restore(backup(s)));
+});
+test("法宝群攻与队友治疗进入战报", () => {
+  const s = party();
+  s.refined[5] = 1;
+  s.destiny[0] = 6;
+  s.pulseCount[5] = 2;
+  s.wounds[1] = 12;
+  s.phase = 11;
+  tick(s);
+  assert.equal(s.totals[5], 10);
+  assert.equal(s.wounds[1], 2);
+  const b = fresh();
+  b.refined[4] = 1;
+  b.destiny[0] = 5;
+  b.phase = 11;
+  tick(b);
+  assert.deepEqual(b.flank, [2, 2, 0, 0]);
+});

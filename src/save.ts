@@ -1,3 +1,4 @@
+import { treasures, validTreasures } from "./treasures.ts";
 import { metrics, validMetrics } from "./metrics.ts";
 import { tactics, validTactics } from "./tactics.ts";
 import { formation, validFormation } from "./formation.ts";
@@ -68,6 +69,7 @@ export function restore(text: string): State {
     party,
     tactics(),
     metrics(),
+    treasures(),
     growth(),
     formation(),
     fightState(),
@@ -140,6 +142,7 @@ export function restore(text: string): State {
   if (
     !validTactics(s) ||
     !validMetrics(s) ||
+    !validTreasures(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

@@ -91,6 +91,22 @@ try {
     assert.equal(await p.locator(".metrics tbody tr").count(), 10);
     await view(p, "report" + width);
     await close();
+    await key("home");
+    await key("treasures");
+    for (let i = 0; i < 5; i++) {
+      await key("refine", i);
+      await key("bind", 9 * i);
+    }
+    await key("bind", 8);
+    assert.deepEqual((await read(p)).destiny, [0, 1, 3, 4, 5]);
+    await key("bind", 0);
+    await key("bind", 9);
+    await view(p, "treasureP1" + width);
+    await close();
+    await click(p, "#pause");
+    await skip(p, 4);
+    await view(p, "float" + width);
+    await click(p, "#pause");
     await p.close();
   }
   assert.deepEqual(errors, []);

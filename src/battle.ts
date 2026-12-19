@@ -1,3 +1,4 @@
+import { floatTreasures } from "./treasureArt.ts";
 import { alive, health, allyStats } from "./followers.ts";
 import { position, focus } from "./formation.ts";
 import cast0 from "./art/cast0.webp";
@@ -303,6 +304,7 @@ export class Battle extends Phaser.Scene {
   spells(f: number, t: number) {
     const g = this.magic.clear(),
       s = this.state;
+    floatTreasures(g, s, this.clock);
     if (s.paused) return;
     const target = t >= 16 ? s.focused : focus(s, f, stats(s).hp);
     const spot = position(s, target);

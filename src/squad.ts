@@ -1,3 +1,4 @@
+import { pulse } from "./treasures.ts";
 import { enemyLife, teamLifeDelta } from "./metrics.ts";
 import { cast } from "./tactics.ts";
 import { provoke } from "./formation.ts";
@@ -75,7 +76,9 @@ export function act(
     s.sealNext = true;
   const before = enemyLife(s),
     life = teamLifeDelta(s);
-  const bonus = cast(s, i, heroMax(), enemyMax(), deer, stats.atk);
+  const blessing = pulse(s, id, heroMax());
+  const bonus =
+    blessing.damage + cast(s, i, heroMax(), enemyMax(), deer, stats.atk);
   const base =
     bonus +
     assist(s, heroMax(), [id]) * (critical ? 2 : 1) +
@@ -104,7 +107,10 @@ export function act(
   s.flank = s.flank.map((hp, n) =>
     Math.max(
       0,
-      hp - (n === target ? amount : Math.floor((amount * kit.splash) / 100)),
+      hp -
+        (n === target
+          ? amount
+          : blessing.area + Math.floor((amount * kit.splash) / 100)),
     ),
   );
   s.enemy = Math.max(0, s.enemy - amount);
