@@ -1,3 +1,4 @@
+import { modText } from "./affixes.ts";
 import { tiers } from "./difficulty.ts";
 import { roleSummary } from "./rivals.ts";
 import { techniques, queue, heroInterval } from "./heroSkills.ts";
@@ -309,6 +310,7 @@ function render() {
     "battleInfo",
     tiers[s.rank] + " · " + "攻速 " + heroInterval(s) / 10 + " 秒",
   );
+  text("enemyMods", modText(s));
   text("skin", skins[skin]);
   text("pathChoice", s.path ? pathsInfo[s.path][0] : "流派");
   const pic = document.querySelector(".portrait")!;

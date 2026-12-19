@@ -69,3 +69,32 @@ test("五档难度门槛、重开与分级结算", () => {
     restore(backup(s));
   }
 });
+import {
+  afterStrike,
+  affixHit,
+  rollMods,
+  restrictHealing,
+} from "../../src/affixes.ts";
+test("词条随机可重放，复活与分裂仅一次，雷暴、狂怒、反伤和禁疗", () => {
+  const s = w.fresh();
+  s.rank = 4;
+  s.level = 8;
+  rollMods(s);
+  assert.equal(s.mods.toString(2).split("1").length, 5);
+  s.mods = 511;
+  s.enemy = 0;
+  afterStrike(s, 100, 100);
+  assert.equal(s.enemy, 25);
+  assert.equal(affixHit(s, 10, 100), 19);
+  assert.equal(s.enemy, 31);
+  s.enemy = 0;
+  afterStrike(s, 100, 1);
+  assert.equal(s.flank[0], 22);
+  s.flank.fill(0);
+  afterStrike(s, 100, 0);
+  assert.ok(!s.flank.some(Boolean));
+  affixHit(s, 10, 100);
+  assert.ok(affixHit(s, 10, 100) > 14);
+  restrictHealing(s, 80, s.wounds, s.totals);
+  assert.equal(s.hp, 90);
+});

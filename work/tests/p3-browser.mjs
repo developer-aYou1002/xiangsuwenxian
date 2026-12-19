@@ -90,6 +90,8 @@ try {
     await skip(p, 15);
     await click(p, "#pause");
     await view(p, "tier" + width);
+    assert.equal((await read(p)).mods.toString(2).split("1").length, 5);
+    assert.ok(await p.locator("#enemyMods").innerText());
     await p.close();
   }
   assert.deepEqual(errors, []);

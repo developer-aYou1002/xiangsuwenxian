@@ -1,3 +1,4 @@
+import { afterStrike } from "./affixes.ts";
 import { ambush, screen } from "./rivals.ts";
 import { signature } from "./legends.ts";
 import { pulse } from "./treasures.ts";
@@ -103,7 +104,10 @@ export function act(
         s,
         Math.max(
           1,
-          base + general * 6 + kit.pierce - (deer ? 0 : Math.ceil(base * 0.1)),
+          screen(s, base) +
+            general * 6 +
+            kit.pierce -
+            (deer ? 0 : Math.ceil(base * 0.1)),
         ),
         kit.pierce,
         true,
@@ -129,6 +133,7 @@ export function act(
   s.enemy = Math.max(0, s.enemy - amount);
   s.totals[id] += before - enemyLife(s);
   s.totals[s.front.length + id] += teamLifeDelta(s) - life;
+  afterStrike(s, enemyMax(), before - enemyLife(s));
   if (boss) transition(s, deer, enemyMax());
   if (!s.enemy && !s.flank.some(Boolean) && s.phase < 12) s.phase = 12;
   return { type: "hit", amount, actor: id, critical };

@@ -1,3 +1,11 @@
+import {
+  rollMods,
+  afterStrike,
+  affixHit,
+  restrictHealing,
+  has,
+  affixes,
+} from "./affixes.ts";
 import { rates, hpScale, atkScale, difficulty } from "./difficulty.ts";
 import { elite, enemySupport, screen, raid, rivals } from "./rivals.ts";
 import { readyHero, heroInterval, activate, heroSkills } from "./heroSkills.ts";
@@ -93,6 +101,7 @@ export function fresh() {
     ...heroSkills(),
     ...rivals(),
     ...difficulty(),
+    ...affixes(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -175,6 +184,7 @@ export function spawn(s: State) {
   s.swing = 0;
   s.blockHeal = 0;
   s.rivalTurn = 0;
+  rollMods(s);
   s.threat.fill(0);
   s.focused = 0;
   s.sealNext = false;
@@ -345,6 +355,16 @@ function reward(s: State): Event {
 // 一个逻辑步长为 100 毫秒。接敌、命中、反击与下一次起手在相同时间线上，离线也走同样的规则。
 export function tick(s: State): Event | undefined {
   if (s.paused) return;
+  if (!has(s, 2)) return step(s);
+  const hp = s.hp,
+    wounds = s.wounds.slice(),
+    old = s.totals.slice();
+  const e = step(s);
+  if (!e || e.type === "hit" || e.type === "hurt")
+    restrictHealing(s, hp, wounds, old);
+  return e;
+}
+function step(s: State): Event | undefined {
   s.elapsedTicks++;
   s.duration++;
   s.phase++;
@@ -409,6 +429,7 @@ export function tick(s: State): Event | undefined {
     s.enemy = Math.max(0, s.enemy - amount);
     s.totals[0] += before - enemyLife(s);
     s.totals[s.front.length] += teamLifeDelta(s) - life;
+    afterStrike(s, danger(s).hp, before - enemyLife(s));
     if (chief) transition(s, deer, danger(s).hp);
     if (!s.enemy && !s.flank.some(Boolean) && (s.phase < 12 || s.phase > 16))
       s.phase = 12;
@@ -416,7 +437,11 @@ export function tick(s: State): Event | undefined {
   }
   if (s.phase === 16) {
     if (!s.enemy && !s.flank.some(Boolean)) return reward(s);
-    const defender = focus(s, raid(s) ? 2 : monster(s), stats(s).hp);
+    const defender = focus(
+      s,
+      has(s, 8) ? 5 : raid(s) ? 2 : monster(s),
+      stats(s).hp,
+    );
     s.focused = defender;
     const defense = defender ? allyStats(s, defender - 1).def : stats(s).def;
     s.threat[defender] = Math.floor(s.threat[defender] / 2);
@@ -434,7 +459,8 @@ export function tick(s: State): Event | undefined {
       : sealed(s, frost)
         ? 0
         : incoming;
-    const hit = guard(s, defender, rawHit);
+    const hit = guard(s, defender, affixHit(s, rawHit, danger(s).hp));
+    if (!elite(s) && s.blockHeal) s.blockHeal--;
     if (elite(s)) enemySupport(s, danger(s).hp, !!rawHit);
     s.sealNext = false;
     if (defender) return injure(s, defender, hit, true);

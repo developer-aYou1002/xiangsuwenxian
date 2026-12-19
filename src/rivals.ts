@@ -1,3 +1,4 @@
+import { has } from "./affixes.ts";
 import type { State } from "./world.ts";
 export const rivals = () => ({ blockHeal: 0, rivalTurn: 0 });
 export const validRivals = (s: State) => s.blockHeal <= 3;
@@ -7,7 +8,7 @@ export const roles = ["药师", "咒师", "盾卫", "游刺"];
 export const raid = (s: State) =>
   elite(s) && !!s.flank[3] && s.rivalTurn % 2 === 1;
 export const screen = (s: State, hit: number) =>
-  elite(s) && s.flank[2] ? Math.ceil(hit * 0.75) : hit;
+  Math.ceil(hit * (elite(s) && s.flank[2] ? 0.75 : 1) * (has(s, 7) ? 0.75 : 1));
 export function enemySupport(s: State, max: number, acting: boolean) {
   s.rivalTurn++;
   if (acting) {
