@@ -17,9 +17,10 @@ function wardrobe(s: State) {
       "wear",
       0,
       "随境界 · " + skins[s.level >= 3 ? 2 : s.level ? 0 : 1],
-      !!s.skin,
+      !!s.skin || s.matchGear,
     ) +
-    '<div class="looks">' +
+    button("match", 0, "随装备", !s.matchGear) +
+    '<p>装备优先顺序为太虚印、寒玉杖及以上、衣甲、佩饰、青藤杖。</p><div class="looks">' +
     skins
       .map((name, i) =>
         button(
@@ -64,6 +65,10 @@ export function panel(s: State, key: string, i: number) {
   if (["team", "invite", "swap", "gift"].includes(key)) {
     party(s, key, i);
     return team(s);
+  }
+  if (key === "match") {
+    s.skin = 0;
+    s.matchGear = true;
   }
   if (key === "wear") choose(s, i);
   return wardrobe(s);

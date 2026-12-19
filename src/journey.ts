@@ -27,15 +27,26 @@ export function unlocked(s: State, i: number) {
     ] === true
   );
 }
-export const look = (s: State) =>
-  s.skin || (s.level >= 3 ? 3 : s.level ? 1 : 2);
+export function look(s: State) {
+  const [a, b, c] = s.worn;
+  if (s.matchGear) {
+    if (c === 3) return 8;
+    if (a >= 2) return 4;
+    if (b) return 6;
+    if (c) return 7;
+    if (a) return 5;
+  }
+  return s.skin || (s.level >= 3 ? 3 : s.level ? 1 : 2);
+}
 export function choose(s: State, i: number) {
   if (!Number.isInteger(i) || (i !== 0 && !unlocked(s, i - 1))) return false;
+  s.matchGear = false;
   s.skin = i;
   return true;
 }
 export function journey() {
   return {
+    matchGear: false,
     pierced: 0,
     skin: 0,
     bond: [0, 0, 0, 0],

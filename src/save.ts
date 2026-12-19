@@ -42,11 +42,18 @@ export function restore(text: string): State {
   const s = JSON.parse(text);
   if (!s || typeof s !== "object" || Array.isArray(s))
     throw Error("存档格式无效");
-  if (!("skin" in s)) Object.assign(s, journey());
-  if (!("bond" in s)) Object.assign(s, journey(), { skin: s.skin });
-  if (!("pierced" in s)) s.pierced = 0;
-  if (!("ore" in s)) Object.assign(s, training());
-  if (!("mode" in s)) Object.assign(s, town());
+  // 只补齐整组缺失的历史字段，部分丢失的存档交给校验拒绝。
+  const { skin, matchGear, pierced, ...party } = journey();
+  for (const group of [
+    { skin },
+    party,
+    { pierced },
+    training(),
+    town(),
+    { matchGear },
+  ]) {
+    if (Object.keys(group).every((k) => !(k in s))) Object.assign(s, group);
+  }
   const fields = Object.entries(fresh());
   if (Object.keys(s).length !== fields.length) throw Error("存档版本不匹配");
   for (const [k, sample] of fields) {

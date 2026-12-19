@@ -122,6 +122,70 @@ async function play(p) {
   await click(p, '[data-tab="3"]');
   await view(p, "history");
 }
+async function extras(p) {
+  const key = (k, i) =>
+    click(
+      p,
+      '[data-key="' +
+        k +
+        '"]' +
+        (i === undefined ? "" : '[data-i="' + i + '"]'),
+    );
+  const close = () => click(p, "dialog .close");
+  await skip(p, 600);
+  await key("looks");
+  for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 3]) {
+    await key("wear", n);
+    assert.equal((await read(p)).skin, n);
+  }
+  await close();
+  await key("team");
+  for (const i of [0, 1]) {
+    for (let k = 0; k < 3; k++) await key("invite", i);
+    await key("gift", i);
+    await key("swap", i);
+  }
+  assert.deepEqual((await read(p)).team, [1, 2]);
+  await close();
+  await key("arts");
+  await key("root", 1);
+  await key("meridian", 0);
+  for (const i of [0, 5]) {
+    for (let k = 0; k < 3; k++) await key("book", i);
+    await key("mount", i);
+  }
+  await key("fuse", 0);
+  assert.equal((await read(p)).fusion, 1);
+  await close();
+  await key("home");
+  for (const k of ["cave", "pills", "pet"]) await key(k, 0);
+  for (let i = 0; i < 3; i++) await key("craft", i);
+  assert.deepEqual((await read(p)).craft, [1, 1, 1]);
+  await close();
+  await key("town");
+  await key("claim", 0);
+  await key("encounter", 0);
+  await key("market", 1);
+  await key("sect", 1);
+  await key("challenge", 1);
+  await skip(p, 60);
+  assert.equal((await read(p)).ruins, 1);
+  await key("town");
+  await key("challenge", 2);
+  await skip(p, 30);
+  assert.equal((await read(p)).tower, 1);
+  await click(p, "#settings");
+  await click(p, '[data-do="music"]');
+  assert.ok((await read(p)).music);
+  await close();
+  await click(p, "#compact");
+  assert.ok(await p.locator(".columns").isHidden());
+  await click(p, "#compact");
+  await click(p, '[data-tab="0"]');
+  await click(p, "#auto");
+  await p.waitForTimeout(3000);
+  await view(p, "party");
+}
 async function files(p) {
   await click(p, "#pause");
   const before = await read(p);
@@ -165,11 +229,21 @@ async function mobile(width) {
   assert.ok((await read(p)).skill[0] > 0);
   await p.locator("#settings").tap();
   await view(p, "settings-" + width);
+  await p.locator("dialog .close").tap();
+  for (const k of ["town", "looks", "arts", "home", "team"]) {
+    await p.locator('[data-key="' + k + '"]').tap();
+    await view(p, k + width);
+    assert.ok(
+      await p.locator("dialog").evaluate((d) => d.scrollWidth <= d.clientWidth),
+    );
+    await p.locator("dialog .close").tap();
+  }
   await p.close();
 }
 try {
   const page = await open(1280, 900, process.env.GAME_URL || local);
   await play(page);
+  await extras(page);
   await files(page);
   await page.close();
   for (const width of [320, 390, 768]) await mobile(width);

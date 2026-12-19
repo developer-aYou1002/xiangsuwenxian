@@ -5,7 +5,7 @@ import * as j from "../../src/journey.ts";
 import { backup, restore, advance } from "../../src/save.ts";
 test("旧档兼容，外观随境界与收集解锁", () => {
   const old = w.fresh();
-  for (const k in j.journey()) delete old[k];
+  for (const k in { ...j.journey(), ...training(), ...town() }) delete old[k];
   const s = restore(backup(old));
   assert.equal(j.look(s), 2);
   assert.ok(!j.choose(s, 4));
@@ -14,6 +14,11 @@ test("旧档兼容，外观随境界与收集解锁", () => {
   s.level = 3;
   assert.equal(j.look(s), 3);
   s.found = [3, 3, 3];
+  s.matchGear = true;
+  w.equip(s, 0, 1);
+  assert.equal(j.look(s), 5);
+  w.equip(s, 2, 3);
+  assert.equal(j.look(s), 8);
   for (let i = 1; i <= 8; i++) {
     assert.ok(j.choose(s, i));
     assert.equal(j.look(restore(backup(s))), i);
@@ -56,7 +61,7 @@ test("六层破竹诀后排承伤，切关清空，不贯穿首领", () => {
   s.wave = 2;
   assert.equal(w.rearLimit(s), 0);
 });
-import { train, traits, strike } from "../../src/training.ts";
+import { training, train, traits, strike } from "../../src/training.ts";
 test("炼器、丹药、灵兽、经脉与融合有成本和效果", () => {
   const s = w.fresh();
   for (const k of ["pills", "pet", "craft", "book", "root", "cave", "meridian"])
@@ -84,7 +89,7 @@ test("炼器、丹药、灵兽、经脉与融合有成本和效果", () => {
   assert.deepEqual(restore(backup(s)), s);
   assert.throws(() => restore(backup({ ...s, craft: [7, 1, 1] })));
 });
-import { visit } from "../../src/town.ts";
+import { town, visit } from "../../src/town.ts";
 test("城镇奖励不可重复，秘境与试炼塔独立于主线进度", () => {
   const s = w.fresh();
   assert.ok(!w.challenge(s, 1));
@@ -145,5 +150,12 @@ test("全新角色只靠实战收入飞升并登顶十层", () => {
     assert.ok(w.challenge(s, 2));
     for (let n = 0; n < 3000 && s.mode; n++) w.tick(s);
     assert.equal(s.tower, i);
+  }
+});
+test("扩展存档部分缺失时拒绝，避免覆盖玩家进度", () => {
+  for (const k of ["bond", "ore", "mode"]) {
+    const s = w.fresh();
+    delete s[k];
+    assert.throws(() => restore(backup(s)));
   }
 });

@@ -62,7 +62,9 @@ function log(msg: string) {
   logs.unshift(msg);
   logs.splice(20);
 }
-function popup(html: string) {
+let currentPanel = "";
+function popup(html: string, section = "") {
+  currentPanel = section;
   el("dialogContent").innerHTML = html;
   if (!dialog.open) dialog.showModal();
 }
@@ -131,6 +133,11 @@ function run() {
   }
   if (stage !== s.stage)
     log("进入 " + w.areas[w.zone(s)] + " · 第 " + (s.stage + 1) + " 关");
+  if (dialog.open && currentPanel && s.kills !== kills) {
+    const pos = dialog.scrollTop;
+    popup(panel(s, currentPanel, NaN), currentPanel);
+    dialog.scrollTop = pos;
+  }
   if (away || now - lastSave > 3000 || s.kills !== kills) save();
   render();
 }
@@ -238,6 +245,10 @@ function hint() {
     return "拾得更好的装备，点「穿戴 ↑」查看。";
   if (s.deaths && !s.clears && w.boss(s))
     return "首领太强？强化兵器，或修炼长春功。";
+  if (s.level === 8 && s.clears)
+    return s.tower === 10
+      ? "飞升登顶，山河无恙。"
+      : "已飞升，在洛水城挑战试炼塔。";
   if (s.clears) return "十二关已通，继续积攒修为，问道飞升。";
   return "每三次击杀掉落装备，重复品自动换成铜钱。";
 }
@@ -378,7 +389,8 @@ function action(b: HTMLButtonElement) {
     case "extra":
       {
         const html = panel(s, b.dataset.key!, i);
-        if (html) popup(html);
+        if (html)
+          popup(html, b.closest("dialog") ? currentPanel : b.dataset.key!);
         else dialog.close();
       }
       break;

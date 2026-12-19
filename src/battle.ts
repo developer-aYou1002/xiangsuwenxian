@@ -144,9 +144,9 @@ export class Battle extends Phaser.Scene {
         : t < 6 && Math.floor(t) % 4 < 2
           ? 1
           : 0;
-      const x = 302 - k * 66 + (attack ? 9 : 0);
+      const x = 283 - k * 62 + (attack ? 6 : 0);
       a.setFrame(id - 1 + frame * 4)
-        .setDisplaySize(102, 102)
+        .setDisplaySize(94, 94)
         .setPosition(x, 248 + 20 * k);
       if (t < 10 || t > 12.5 || s.paused) return;
       const u = Math.min(1, (t - 10) / 2),
@@ -185,7 +185,9 @@ export class Battle extends Phaser.Scene {
     this.hero.x =
       heroX + (attack ? Math.sin(((p - 7 + t / 100) * Math.PI) / 9) * 30 : 0);
     this.hero.angle = s.hp ? 0 : -50;
-    if (!waiting && p < 6) this.hero.x -= Math.max(0, 60 - p * 10 - t / 10);
+    if (!waiting && p < 6)
+      this.hero.x -=
+        Math.max(0, 60 - p * 10 - t / 10) * (s.team.some(Boolean) ? 0.2 : 1);
     if (p === 16 && s.hp && !s.paused) this.hero.setTint(0xff9285);
     else this.hero.clearTint();
   }
