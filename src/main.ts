@@ -615,6 +615,7 @@ function action(b: HTMLButtonElement) {
             b.dataset.section ||
             b.dataset.key === "guild" ||
             b.dataset.key === "atlas" ||
+            b.dataset.key === "catalog" ||
             s.fork ||
             b.dataset.key === "adventures"
           )

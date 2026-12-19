@@ -109,6 +109,10 @@ try {
     assert.equal((await read(p)).autoLock, 1);
     await key(p, "category", 12);
     await view(p, "locked" + width);
+    await p.locator("dialog").evaluate((d) => (d.scrollTop = d.scrollHeight));
+    await click(p, ".close");
+    await key(p, "catalog");
+    assert.equal(await p.locator("dialog").evaluate((d) => d.scrollTop), 0);
     await click(p, ".close");
     await key(p, "looks");
     const blade = (await read(p)).blades.indexOf(1) + 1;
