@@ -121,3 +121,63 @@ test("囤修为无法绕过历练，旧角色境界保持", () => {
   assert.ok(w.breakthrough(s));
   assert.equal(restore(backup(s)).level, 5);
 });
+test("首领战每步可恢复，流派、随机装备与离线一致", () => {
+  for (const stage of [0, 11]) {
+    const s = w.fresh();
+    s.unlocked = 11;
+    s.level = 8;
+    w.travel(s, stage);
+    s.wave = 3;
+    w.spawn(s);
+    s.enemy = w.danger(s).hp;
+    s.seed = 37;
+    for (let i = 0; i < 12; i++) drop(s, true, w.monster(s));
+    for (const g of s.bag) manage(s, "don", g.id);
+    switchPath(s, 7);
+    const a = restore(backup(s));
+    for (let i = 0; i < 450; i++) {
+      w.tick(s);
+      assert.deepEqual(restore(backup(s)), s);
+    }
+    advance(a, a.time + 45000);
+    s.time = a.time;
+    assert.deepEqual(s, a);
+  }
+});
+test("旧档有在途敌人时只结算原目标，并从下一波开始群战", () => {
+  const old = w.fresh();
+  for (const k of [
+    "groupSize",
+    "flank",
+    "wins",
+    "seed",
+    "serial",
+    "bag",
+    "outfit",
+    "salvage",
+    "dust",
+    "charges",
+    "path",
+    "rebound",
+    "round",
+    "casting",
+    "ward",
+    "phaseBoss",
+    "interrupted",
+    "furious",
+    "lostTo",
+    "leftPct",
+    "finalHit",
+    "lossRound",
+  ])
+    delete old[k];
+  old.phase = 12;
+  old.enemy = 0;
+  old.kills = 17;
+  const s = restore(backup(old));
+  for (let i = 0; i < 4; i++) w.tick(s);
+  assert.equal(s.kills, 18);
+  assert.equal(s.wins, 18);
+  assert.equal(s.groupSize, 3);
+  assert.deepEqual(restore(backup(s)), s);
+});

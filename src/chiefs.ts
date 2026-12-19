@@ -29,7 +29,7 @@ export function sealed(s: State, freeze: number) {
   return (
     stunned(s) ||
     (s.team.includes(4) && s.turn % 4 === 0) ||
-    (freeze > 0 && s.turn % 6 === 0)
+    (freeze > 0 && s.turn % Math.max(3, 7 - freeze) === 0)
   );
 }
 export function absorb(s: State, damage: number, pierce: number) {
@@ -90,7 +90,14 @@ export function retaliation(
   freeze: number,
 ) {
   s.interrupted = sealed(s, freeze);
-  if (s.interrupted) return 0;
+  if (s.interrupted) {
+    // 转阶段后普通招式受到控制仍有余波，蓄力和重斩始终可以完全打断。
+    if (s.phaseBoss && !s.casting && (deer || s.round % 4 < 2)) {
+      s.interrupted = false;
+      return Math.floor(base * 0.5);
+    }
+    return 0;
+  }
   const alive = s.flank.filter(Boolean).length;
   if (deer && alive && s.path !== 5 && !s.poison)
     s.enemy = Math.min(hp, s.enemy + Math.ceil(hp * 0.006 * alive));

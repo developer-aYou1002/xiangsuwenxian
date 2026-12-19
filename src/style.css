@@ -782,6 +782,12 @@ dialog {
   max-height: 88dvh;
   overflow: auto;
 }
+dialog form {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  float: right;
+}
 dialog .close {
   position: sticky;
   top: 0;
@@ -801,7 +807,15 @@ body.compact #compact {
 }
 @media (max-width: 600px) {
   .extra {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .extra button {
+    padding: 8px 1px;
+    font-size: 13px;
+  }
+  dialog .actions button[data-key="category"] {
+    padding: 5px 8px;
+    font-size: 13px;
   }
   body.compact .extra {
     display: flex;

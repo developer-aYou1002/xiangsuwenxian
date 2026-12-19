@@ -205,23 +205,36 @@ export class Battle extends Phaser.Scene {
     const x = heroX + left + Math.max(0, 6 - p - t / 100) * 27;
     const base = ground - size * 0.5 + [16, 27, 8, 12, 12, 11, 6, 13][f];
     const lift = airborne ? 19 + Math.sin(this.clock / 280) * 6 : 0;
+    const swinging =
+      !s.casting && !s.interrupted && !(f === 7 && s.round % 4 === 2);
     const lunge =
-      p >= 14 && p <= 16 && s.enemy
+      swinging && p >= 14 && p <= 16 && s.enemy
         ? Math.sin(((p - 14 + t / 100) * Math.PI) / 3)
         : 0;
     this.mob
-      .setTexture(s.enemy && p >= 14 && p <= 16 ? "strike" : "mob", f)
+      .setTexture(
+        swinging && s.enemy && p >= 14 && p <= 16 ? "strike" : "mob",
+        f,
+      )
       .setDisplaySize(size, size);
     this.guards.forEach((sprite, i) => {
       const id = boss(s)
         ? f === 3
           ? 0
           : 6
-        : stages[s.stage][(s.wave + 1 + (i % 2)) % 3];
+        : i >= 2
+          ? i === 2
+            ? 2
+            : 6
+          : stages[s.stage][(s.wave + 1 + i) % 3];
       const shoot = p >= 14 && p <= 16 && volley(s, i);
       const side = i % 2;
       const x = [575, 650, 548, 634][i] + Math.max(0, 6 - p - t / 100) * 13;
-      const y = [217, 229, 129, 133][i] - side * 2;
+      const airborne = id === 2 || id === 6;
+      const y =
+        (i >= 2 ? 117 : airborne ? 198 : 229) -
+        side * 2 +
+        (airborne ? 5 * Math.sin(this.clock / 420 + i) : 0);
       const width = heights[id] * 0.68;
       sprite
         .setVisible(s.flank[i] > 0)
@@ -237,11 +250,14 @@ export class Battle extends Phaser.Scene {
     this.rear.setVisible(!!rearLimit(s));
     if (this.rear.visible) {
       const next = stages[s.stage][s.wave + 1],
-        size = heights[next] * 0.88;
+        size = heights[next] * 0.71;
       this.rear
         .setFrame(next)
         .setDisplaySize(size, size)
-        .setPosition(732 + (p === 12 ? 8 : 0), 179);
+        .setPosition(
+          731 + (p === 12 ? 8 : 0),
+          next === 2 || next === 6 ? 177 : 226,
+        );
     }
     this.mob.setPosition(
       x + (hit ? 9 : 0) - lunge * (airborne ? 5 : 50),
@@ -401,12 +417,14 @@ export class Battle extends Phaser.Scene {
     const s = this.state,
       g = this.bars.clear();
     this.guards.forEach((a, i) => {
+      if (a.visible && a.y > 220)
+        g.fillStyle(0x081e20, 0.35).fillEllipse(a.x, ground, 64, 10);
       if (a.visible)
         this.meter(a.x, a.y - 43, [s.flank[i] / guardHP(s), 0xffb44e, 46]);
     });
     this.label.setVisible(!!s.enemy);
     if (this.rear.visible)
-      this.meter(this.rear.x, 117, [
+      this.meter(this.rear.x, this.rear.y - 48, [
         1 - s.pierced / danger({ ...s, wave: s.wave + 1 }).hp,
         0xff795a,
         60,
@@ -439,6 +457,12 @@ export class Battle extends Phaser.Scene {
   }
   effect(e: Event) {
     if (!this.mob) return;
+    if (
+      e.type === "hit" &&
+      this.state.path === 6 &&
+      this.state.charges % 4 === 0
+    )
+      this.spark(this.mob.x, 190, 0xff842c);
     if (e.type === "hit") this.spark(this.mob.x - 32, 209, 0x9ffff2);
     if (e.type === "hurt") this.spark(heroX + 20, 217, 0xffb759);
     if (e.type === "finish" || e.type === "win") this.reward();

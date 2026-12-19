@@ -98,7 +98,14 @@ async function play(p) {
     await skip(p, 35);
   }
   const end = await read(p);
-  console.log("通关进度", end);
+  console.log(
+    "通关进度",
+    end.stage,
+    end.level,
+    end.kills,
+    end.deaths,
+    end.clears,
+  );
   assert.ok(end.clears > 0 && end.unlocked === 11);
   assert.ok(
     end.level > 0 &&
@@ -133,6 +140,27 @@ async function extras(p) {
     );
   const close = () => click(p, "dialog .close");
   await skip(p, 600);
+  await key("paths");
+  for (const path of [1, 2, 3, 4, 5, 6, 7, 8, 4]) {
+    await key("path", path);
+    assert.equal((await read(p)).path, path);
+  }
+  await close();
+  await key("stash");
+  const item = (await read(p)).bag.find((g) => g.grade > 0 && g.grade < 6);
+  assert.ok(item);
+  await key("don", item.id);
+  await key("gem", item.id);
+  await key("reroll", item.id);
+  await key("recast", item.id);
+  const saved = await read(p);
+  assert.equal(saved.outfit[item.slot], item.id);
+  assert.ok(saved.bag.find((g) => g.id === item.id).locked);
+  assert.equal(saved.bag.find((g) => g.id === item.id).grade, item.grade + 1);
+  await key("category", 4);
+  assert.equal(await p.locator(".treasure").count(), 1);
+  await view(p, "treasure");
+  await close();
   await key("looks");
   for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 3]) {
     await key("wear", n);
@@ -184,6 +212,12 @@ async function extras(p) {
   await click(p, '[data-tab="0"]');
   await click(p, "#auto");
   await p.waitForTimeout(3000);
+  await p.waitForFunction(
+    () => document.querySelector("#path .now")?.textContent.includes("赤羽鹤"),
+    null,
+    { timeout: 18000 },
+  );
+  await p.waitForTimeout(740);
   await view(p, "party");
 }
 async function files(p) {
@@ -230,7 +264,7 @@ async function mobile(width) {
   await p.locator("#settings").tap();
   await view(p, "settings-" + width);
   await p.locator("dialog .close").tap();
-  for (const k of ["town", "looks", "arts", "home", "team"]) {
+  for (const k of ["town", "looks", "arts", "home", "team", "paths", "stash"]) {
     await p.locator('[data-key="' + k + '"]').tap();
     await view(p, k + width);
     assert.ok(

@@ -12,11 +12,11 @@ export const families = ["赤霄", "寒霜", "苍雷", "鹿鸣", "玄将"];
 export const parts = ["剑", "镜", "印"];
 export const bonuses = ["攻击", "防御", "暴击%", "吸血%", "群伤%", "破甲"];
 export const effects = [
-  "每五击陨火追击",
-  "每六击冰封敌人",
-  "暴击追加雷伤",
-  "每击恢复气血",
-  "对首领增伤",
+  "每五击陨火 +18",
+  "每六击冰封，叠加缩短间隔（最短 3 击）",
+  "暴击追加雷伤 +9",
+  "每击恢复气血 +2",
+  "对首领增伤 +6",
 ];
 export type Gear = {
   id: number;
@@ -85,12 +85,14 @@ function affix(s: State, g: Gear) {
   const pool = bonuses
     .map((_, i) => i)
     .filter((i) => !g.mods.some((m) => Math.floor(m / 10) === i));
-  return pool[roll(s, pool.length)] * 10 + 1 + roll(s, 3 + g.grade);
+  return (
+    pool[roll(s, pool.length)] * 10 + 1 + roll(s, 2 + Math.floor(g.grade / 2))
+  );
 }
 export function drop(s: State, chief: boolean, foe: number) {
   if (!chief && roll(s, 100) >= 26) return;
   let grade = chief ? 1 : 0;
-  while (grade < 6 && roll(s, 100) < 32 + 2 * s.stage) grade++;
+  while (grade < 6 && roll(s, 100) < 13 + 2 * s.stage) grade++;
   const family = chief && roll(s, 100) < 40 ? (foe === 3 ? 3 : 4) : roll(s, 3);
   const g: Gear = {
     id: ++s.serial,
@@ -167,6 +169,7 @@ export function manage(s: State, key: string, id: number) {
   }
   return false;
 }
+export const intrinsic = (g: Gear) => 1 + Math.floor(g.grade / 2) + g.gem;
 export function loadout(s: State) {
   const values = [0, 0, 0, 0, 0, 0],
     sets = [0, 0, 0, 0, 0],
@@ -174,14 +177,13 @@ export function loadout(s: State) {
   for (const id of s.outfit) {
     if (!id) continue;
     const g = s.bag.find((x) => x.id === id)!;
-    values[g.slot] += 1 + g.grade + g.gem * 2;
+    values[g.slot] += intrinsic(g);
     for (const m of g.mods) values[Math.floor(m / 10)] += m % 10;
     sets[g.family]++;
-    if (g.grade >= 3 || g.family >= 3)
-      special[g.family] += g.grade === 6 ? 2 : 1;
+    if (g.grade >= 3) special[g.family] += g.grade === 6 ? 2 : 1;
   }
   sets.forEach((n, i) => {
-    if (n >= 2) values[0] += 6;
+    if (n >= 2) values[0] += 3;
     if (n === 3) special[i] += 2;
   });
   const [atk, def, crit, drain, splash, pierce] = values;

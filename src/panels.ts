@@ -1,6 +1,8 @@
 import { pathsInfo, resonance, switchPath } from "./paths.ts";
 import {
+  intrinsic,
   grades,
+  families,
   bonuses,
   effects as gearEffects,
   parts,
@@ -45,7 +47,13 @@ function wardrobe(s: State) {
     "</div>"
   );
 }
+let category = 0;
 export function panel(s: State, key: string, i: number) {
+  if (key === "category") {
+    category = i;
+    return stash(s);
+  }
+  if (key === "stash" && i === 0) category = 0;
   if (key === "paths" || key === "path") {
     if (key === "path") switchPath(s, i);
     return pathPanel(s);
@@ -180,23 +188,30 @@ ${q < quests.length ? button("claim", q, "领 " + (q + 1) * 100 + " 铜与 " + (
 }
 function stash(s: State) {
   const kit = loadout(s);
-  return `<h2>行囊 · ${s.bag.length}/${capacity}</h2><p>灵砂 ${s.dust}　攻击 +${kit.atk} · 防御 +${kit.def} · 暴击 +${kit.crit}%<br>剑、镜、印可叠加在基础装备上。同系两件攻击 +6，三件再触发两重专效。满包时高阶替换未锁定、未镶嵌、未穿戴的最低阶，其余化砂。加工自动锁定。</p>
+  return `<h2>行囊 <small>${s.bag.length}/${capacity}</small></h2><p>灵砂 ${s.dust}　攻击 +${kit.atk} · 防御 +${kit.def} · 暴击 +${kit.crit}%<br>剑、镜、印可叠加在基础装备上。法器起激活专效。同系两件攻击 +3，三件再触发两重专效。满包时高阶替换未锁定、未镶嵌、未穿戴的最低阶，其余化砂。加工自动锁定。</p>
 ${button("filter", 0, s.salvage ? "自动分解 ≤ " + grades[s.salvage - 1] : "自动分解 · 关")}
-<p>洗练更换末条属性，重铸升一品，镶嵌每级 +2 基础属性。破甲按首领额外伤害计算。</p>
+<p>洗练更换末条属性，重铸升一品，镶嵌每级 +1 基础属性。破甲按首领额外伤害计算。</p>
 ${s.bag.length ? "" : "<p>击败普通敌群有机会掉落，首领必掉。</p>"}
-${[...s.bag]
+${kit.sets.map((count, i) => (count >= 2 ? "<p>✦ " + families[i] + " " + count + " 件 · 攻击 +3" + (count === 3 ? " · " + gearEffects[i] + " ×2" : "") + "</p>" : "")).join("")}
+<div class="actions">${["全部", ...parts, "已穿"].map((v, i) => button("category", i, v, category !== i)).join("")}</div>
+${s.bag
+  .filter(
+    (g) =>
+      !category ||
+      (category === 4 ? s.outfit.includes(g.id) : g.slot === category - 1),
+  )
   .sort((a, b) => b.grade - a.grade || b.id - a.id)
   .map((g) => {
     const on = s.outfit.includes(g.id);
-    return `<article class="treasure ${on ? "worn" : ""}"><b style="color:${["#ddd", "#9bfa93", "#85cdff", "#d7abff", "#ffc362", "#ff9595", "#ffdf87"][g.grade]}">${title(g)} ${g.locked ? "◆" : ""} #${g.id}</b><p>${parts[g.slot]} · ${bonuses[g.slot]} +${1 + g.grade + 2 * g.gem}　${g.mods.map((m) => bonuses[Math.floor(m / 10)] + " +" + (m % 10)).join(" · ")}</p>
-${g.grade >= 3 || g.family >= 3 ? "<p>✦ " + gearEffects[g.family] + (g.grade === 6 ? " ×2" : "") + "</p>" : ""}
+    return `<article class="treasure ${on ? "worn" : ""}"><b style="color:${["#ddd", "#9bfa93", "#85cdff", "#d7abff", "#ffc362", "#ff9595", "#ffdf87"][g.grade]}">${title(g)} ${g.locked ? "◆" : ""} #${g.id}</b><p>${parts[g.slot]} · ${bonuses[g.slot]} +${intrinsic(g)}　${g.mods.map((m) => bonuses[Math.floor(m / 10)] + " +" + (m % 10)).join(" · ")}</p>
+${g.grade >= 3 ? "<p>✦ " + gearEffects[g.family] + (g.grade === 6 ? " ×2" : "") + "</p>" : ""}
 <div class="actions">${button("don", g.id, on ? "卸下" : "佩戴")}${button("lock", g.id, g.locked ? "解锁" : "锁定")}${button("scrap", g.id, "分解", !on && !g.locked)}${button("reroll", g.id, "洗练 3", !!g.mods.length && s.dust >= 3)}${button("recast", g.id, "重铸 8", g.grade < 6 && s.dust >= 8)}${button("gem", g.id, "镶嵌 " + g.gem + "/3 · 5", g.gem < 3 && s.dust >= 5)}</div></article>`;
   })
   .join("")}`;
 }
 function pathPanel(s: State) {
   return (
-    "<h2>修行流派</h2><p>可随时免费更换，切换清空连招。每项契合增强流派效果，最多四项。</p>" +
+    "<h2>修行流派</h2><p>可随时免费更换，切换清空连招。每项契合增强流派效果，最多四项。首领变招后受控普攻仍有半伤，重斩可完全打断。</p>" +
     pathsInfo
       .map(
         ([name, detail, link], i) =>

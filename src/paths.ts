@@ -73,10 +73,10 @@ export const stunned = (s: State) =>
   ((s.path === 4 && s.charges % 4 === 0) ||
     (s.path === 7 && s.charges % 3 === 0));
 export function mitigate(s: State, incoming: number) {
-  if (stunned(s)) return 0;
+  if (s.wave !== 3 && stunned(s)) return 0;
   if (s.path !== 2) return incoming;
-  const blocked = Math.floor(incoming * (0.23 + resonance(s, 2) * 0.04));
-  s.rebound = blocked * 2;
+  const blocked = Math.floor(incoming * (0.15 + resonance(s, 2) * 0.06));
+  s.rebound = blocked;
   return incoming - blocked;
 }
 export function pathHit(
@@ -90,11 +90,11 @@ export function pathHit(
     area = 0;
   if (!s.path) return { amount, area };
   const n = (s.charges = (s.charges % 60) + 1);
-  const power = 1 + 0.18 * resonance(s, s.path, sets);
+  const power = 0.4 + 0.28 * resonance(s, s.path, sets);
   const bonus = (ratio: number) => Math.ceil(power * base * ratio);
   switch (s.path) {
     case 1:
-      if (crit || n % 3 === 0) amount += bonus(0.58);
+      if (crit || n % 3 === 0) amount += bonus(0.35);
       break;
     case 2:
       amount += s.rebound;
@@ -103,7 +103,7 @@ export function pathHit(
     case 3:
       s.hp -= Math.floor(s.hp * 0.04);
       amount += bonus(0.1 + 0.5 * (1 - s.hp / max));
-      s.hp = Math.min(max, s.hp + Math.ceil(amount * 0.055));
+      s.hp = Math.min(max, s.hp + Math.ceil(amount * power * 0.04));
       break;
     case 4:
       area = bonus(0.42);

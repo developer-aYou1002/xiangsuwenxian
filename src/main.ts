@@ -135,6 +135,7 @@ function run() {
     log(
       "击败" +
         w.foes[w.stages[stage][(s.wave + 3) % 4]] +
+        (s.kills - kills > 1 ? "等 " + (s.kills - kills) + " 敌" : "") +
         " · 铜钱 +" +
         (s.gold - gold) +
         " · 修为 +" +

@@ -124,7 +124,7 @@ export function danger(s: State) {
     s.mode === 2 ? 2 + s.tower * 1.6 : s.stage + (s.mode === 1 ? 2 : 0);
   const scale =
     (1 + rank * 0.65 + rank ** 2 * 0.055) *
-    (s.mode === 2 ? 1 : 1 + rank * 0.012);
+    (s.mode === 2 ? 1 : 1 + rank * 0.016);
   return {
     hp: Math.round((boss(s) ? 120 : 30 + s.wave * 6) * scale),
     atk: Math.round((boss(s) ? 17 : 6 + s.wave) * (1 + rank * 0.38)),
@@ -300,7 +300,7 @@ export function tick(s: State): Event | undefined {
     const extra =
       (critical ? storm * 9 : 0) +
       (s.turn % 5 === 0 ? fire * 18 : 0) +
-      (boss(s) ? general * 10 + kit.pierce : 0);
+      (boss(s) ? general * 6 + kit.pierce : 0);
     const base =
       extra +
       strike(s, hero.atk * (critical ? 2 : 1), hero.hp) +
@@ -313,7 +313,7 @@ export function tick(s: State): Event | undefined {
     const amount = chief ? absorb(s, raw - armor, kit.pierce) : raw;
     s.hp = Math.min(
       hero.hp,
-      s.hp + heal * 3 + Math.floor((amount * Math.min(25, kit.drain)) / 100),
+      s.hp + heal * 2 + Math.floor((amount * Math.min(25, kit.drain)) / 100),
     );
     s.pierced = Math.min(rearLimit(s), s.pierced + Math.floor(amount / 2));
     const target = s.enemy ? -1 : s.flank.findIndex((v) => v > 0);
