@@ -1,3 +1,12 @@
+import {
+  affinity,
+  patterns,
+  affinities,
+  rewardIndex,
+  familyAt,
+  slotAt,
+  slots,
+} from "./relicBook.ts";
 import { terrain } from "./atlas.ts";
 import { resonanceStat, resonanceValue, markFor, wornBy } from "./wardrobe.ts";
 import type { State } from "./world.ts";
@@ -10,7 +19,7 @@ export const grades = [
   "神器",
   "太古神器",
 ];
-export const families = ["赤霄", "寒霜", "苍雷", "鹿鸣", "玄将"];
+export const families = ["赤霄", "寒霜", "苍雷", "鹿鸣", "玄将", ...patterns];
 export const parts = [
   "剑",
   "镜",
@@ -25,12 +34,16 @@ export const parts = [
 ];
 export const mainStat = [0, 1, 2, 1, 1, 5, 3, 4, 4, 2];
 export const bonuses = ["攻击", "防御", "暴击%", "吸血%", "群伤%", "破甲"];
-export const effects = [
+const baseEffects = [
   "每五击陨火 +18",
   "每六击冰封，叠加缩短间隔（最短 3 击）",
   "暴击追加雷伤 +9",
   "每击恢复气血 +2",
   "对首领增伤 +6",
+];
+export const effects = [
+  ...baseEffects,
+  ...affinities.map((i) => baseEffects[i]),
 ];
 export type Gear = {
   id: number;
@@ -77,7 +90,11 @@ export function validBag(s: State) {
       ids.has(g.id) ||
       !within(g.slot, parts.length - 1) ||
       !within(g.grade, 6) ||
-      !within(g.family, 4) ||
+      !within(g.family, families.length - 1) ||
+      (g.family >= 5 &&
+        (!slots.includes(g.slot) ||
+          g.grade < 3 ||
+          !s.collected[(g.family - 5) * 3 + slots.indexOf(g.slot)])) ||
       !within(g.gem, 3) ||
       typeof g.locked !== "boolean" ||
       !Array.isArray(g.mods) ||
@@ -137,10 +154,19 @@ export function drop(s: State, chief: boolean, foe: number) {
   if (!chief && roll(s, 100) >= 26) return;
   let grade = chief ? 1 + Math.floor(s.rank / 2) : 0;
   while (grade < 6 && roll(s, 100) < 13 + 2 * terrain(s)) grade++;
-  const family = chief && roll(s, 100) < 40 ? (foe === 3 ? 3 : 4) : roll(s, 3);
+  const index = chief && s.region ? rewardIndex(s, roll(s, 100)) : -1;
+  if (index >= 0) grade = Math.max(grade, 3);
+  const family =
+    index >= 0
+      ? familyAt(index)
+      : chief && roll(s, 100) < 40
+        ? foe === 3
+          ? 3
+          : 4
+        : roll(s, 3);
   const g: Gear = {
     id: ++s.serial,
-    slot: roll(s, parts.length),
+    slot: index >= 0 ? slotAt(index) : roll(s, parts.length),
     family,
     grade,
     gem: 0,
@@ -153,6 +179,7 @@ export function drop(s: State, chief: boolean, foe: number) {
   if (grade >= s.salvage) {
     if (s.bag.length < capacity) {
       s.bag.push(g);
+      if (index >= 0) s.collected[index] = 1;
       return title(g);
     }
     // 满包仅替换未锁、未穿戴且未加工的低阶掉落。
@@ -170,6 +197,7 @@ export function drop(s: State, chief: boolean, foe: number) {
     if (weakest) {
       s.dust += weakest.grade + 1;
       s.bag[s.bag.indexOf(weakest)] = g;
+      if (index >= 0) s.collected[index] = 1;
       return title(g);
     }
   }
@@ -259,7 +287,7 @@ export function score(g: Gear, owner: number) {
 }
 export function loadout(s: State, owner = 0) {
   const values = [0, 0, 0, 0, 0, 0],
-    sets = [0, 0, 0, 0, 0],
+    sets = families.map(() => 0),
     special = [0, 0, 0, 0, 0];
   let matching = 0;
   const mark = markFor(s, owner);
@@ -271,11 +299,11 @@ export function loadout(s: State, owner = 0) {
     values[mainStat[g.slot]] += intrinsic(g) + s.polish[owner * 10 + g.slot];
     for (const m of g.mods) values[Math.floor(m / 10)] += m % 10;
     sets[g.family]++;
-    if (g.grade >= 3) special[g.family] += g.grade === 6 ? 2 : 1;
+    if (g.grade >= 3) special[affinity(g.family)] += g.grade === 6 ? 2 : 1;
   }
   sets.forEach((n, i) => {
     if (n >= 2) values[0] += 3;
-    if (n >= 3) special[i] += 2;
+    if (n >= 3) special[affinity(i)] += 2;
   });
   const stat = resonanceStat(mark);
   if (matching >= 6) values[stat] += resonanceValue(stat);

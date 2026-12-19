@@ -1,3 +1,4 @@
+import { relicBook } from "./relicBook.ts";
 import { settlement } from "./settlement.ts";
 import { mountain } from "./mountain.ts";
 import { garden } from "./garden.ts";
@@ -143,6 +144,7 @@ export function fresh() {
     ...garden(),
     ...mountain(),
     ...settlement(),
+    ...relicBook(),
     ...growth(),
     ...formation(),
     ...fightState(),
