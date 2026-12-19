@@ -106,20 +106,21 @@ export function act(
     (count % 5 === 0 ? fire * 18 : 0);
   const base = amplify(s, id, attune(s, unscaled));
   const boss = s.wave === 3;
-  const amount = boss
-    ? absorb(
-        s,
-        Math.max(
-          1,
-          screen(s, base) +
-            general * 6 +
-            kit.pierce -
-            (deer ? 0 : Math.ceil(base * 0.1)),
-        ),
-        kit.pierce,
-        true,
-      )
-    : screen(s, base);
+  const amount =
+    boss && !(s.twin && (s.focusTwin || !s.enemy))
+      ? absorb(
+          s,
+          Math.max(
+            1,
+            screen(s, base) +
+              general * 6 +
+              kit.pierce -
+              (deer ? 0 : Math.ceil(base * 0.1)),
+          ),
+          kit.pierce,
+          true,
+        )
+      : screen(s, base);
   s.wounds[i] = Math.max(
     0,
     s.wounds[i] -

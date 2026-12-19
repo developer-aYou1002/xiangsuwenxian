@@ -35,7 +35,7 @@ export function amplify(s: State, id: number, n: number) {
   );
 }
 export const deflect = (s: State, id: number, n: number) =>
-  s.array === 2 && formed(s) ? Math.floor(n * 0.8) : n;
+  s.array === 2 && formed(s) && (!id || alive(s, id)) ? Math.floor(n * 0.8) : n;
 export function drawArray(g: Phaser.GameObjects.Graphics, s: State) {
   if (!formed(s)) return;
   const c = [0, 0xffb950, 0x54eac6, 0xc5aeff][s.array],

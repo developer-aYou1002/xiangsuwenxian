@@ -1,8 +1,8 @@
 import type { State } from "./world.ts";
 export const tiers = ["普通", "困难", "噩梦", "地狱", "天劫"];
 export const rates = [1, 1.6, 2.5, 4, 6];
-export const hpScale = [1, 1.65, 2.5, 3.5, 5];
-export const atkScale = [1, 1.25, 1.55, 1.85, 2.2];
+export const hpScale = [1, 1.55, 2.2, 2.65, 3.95];
+export const atkScale = [1, 1.22, 1.51, 1.68, 2.05];
 export const difficulty = () => ({ rank: 0, best: [0, 0, 0, 0, 0] });
 export const validDifficulty = (s: State) =>
   s.rank <= 4 &&

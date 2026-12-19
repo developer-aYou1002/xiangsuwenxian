@@ -6,6 +6,7 @@ export const heroSkills = () => ({
   queued: 0,
   autoCast: false,
   swing: 0,
+  delayed: false,
   lastSwing: 0,
   casts: 0,
   lastCast: 0,
@@ -27,18 +28,14 @@ export function readyHero(s: State) {
   for (let i = 0; i < 3; i++) if (s.heroCD[i]) s.heroCD[i]--;
   if (s.swing) s.swing--;
   if (!s.hp || (!s.twin && !s.enemy && !s.flank.some(Boolean))) return false;
-  if (
-    !s.swing &&
-    (s.phase === 12 ||
-      (s.phase > 6 &&
-        s.phase < 19 &&
-        s.phase !== 16 &&
-        s.lastSwing &&
-        s.elapsedTicks - s.lastSwing < 18 &&
-        heroInterval(s) < 13))
-  )
-    return true;
-  return false;
+  if (!s.lastSwing) return s.phase === 12;
+  if (s.swing) return false;
+  // 反击和收尾帧让位给敌人。下轮归还推迟的一步，避免攻速档位合并。
+  if (s.phase === 16 || s.phase === 19) {
+    s.delayed = true;
+    return false;
+  }
+  return s.phase >= 6;
 }
 export function queue(s: State, i: number) {
   if (!Number.isInteger(i) || s.heroCD[i] !== 0) return false;

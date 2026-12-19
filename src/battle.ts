@@ -249,7 +249,7 @@ export class Battle extends Phaser.Scene {
     const s = this.state;
     const size = heights[f];
     const airborne = f === 2 || f === 6;
-    const hit = p === 12 || p === 13;
+    const hit = !!s.lastSwing && s.elapsedTicks - s.lastSwing < 2;
     const left = distances[f];
     const x = heroX + left + Math.max(0, 6 - p - t / 100) * (s.twin ? 6 : 27);
     const base = ground - size * 0.5 + [16, 27, 8, 12, 12, 11, 6, 13][f];

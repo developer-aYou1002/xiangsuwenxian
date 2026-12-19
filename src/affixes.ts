@@ -1,5 +1,5 @@
 import type { State } from "./world.ts";
-import { alive } from "./followers.ts";
+import { health, alive } from "./followers.ts";
 export const affixes = () => ({
   modSeed: 0,
   mods: 0,
@@ -24,6 +24,8 @@ export const modText = (s: State) =>
   modNames.filter((_, i) => has(s, i)).join(" · ");
 export const validAffixes = (s: State) =>
   s.mods < 512 &&
+  modNames.filter((_, i) => has(s, i)).length === s.rank &&
+  !(s.wave === 3 && has(s, 1)) &&
   s.modSeed <= 0xffffffff &&
   s.storms < 3 &&
   (!s.revived || has(s, 5)) &&
@@ -46,7 +48,8 @@ export function afterStrike(s: State, max: number, loss: number) {
     s.enemy = Math.ceil(max * 0.25);
   } else if (has(s, 1) && !s.divided) {
     s.divided = true;
-    s.flank[0] = s.flank[1] = Math.ceil(max * 0.22);
+    for (let i = 0; i < 2; i++)
+      s.flank[i] = Math.max(s.flank[i], Math.ceil(max * 0.22));
   }
 }
 export function affixHit(s: State, hit: number, max: number) {
@@ -91,4 +94,3 @@ export function restrictHealing(
     denied -= n;
   }
 }
-import { health } from "./followers.ts";

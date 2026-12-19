@@ -73,8 +73,15 @@ function log(msg: string) {
 let currentPanel = "",
   teamRefresh = 0;
 function popup(html: string, section = "") {
+  const content = el("dialogContent");
+  const open =
+    section === "war" && section === currentPanel && dialog.open
+      ? Array.from(content.querySelectorAll("details"), (d) => d.open)
+      : [];
   currentPanel = section;
-  el("dialogContent").innerHTML = html;
+  content.innerHTML = html;
+  if (open.length)
+    content.querySelectorAll("details").forEach((d, i) => (d.open = open[i]));
   if (!dialog.open) dialog.showModal();
 }
 function receive(e: w.Event) {
@@ -165,7 +172,7 @@ function run() {
     dialog.open &&
     currentPanel &&
     (s.kills !== kills ||
-      (["team", "tactics", "summary"].includes(currentPanel) &&
+      (["team", "tactics", "summary", "war"].includes(currentPanel) &&
         s.phase === 16 &&
         s.time !== teamRefresh))
   ) {

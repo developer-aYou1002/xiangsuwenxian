@@ -110,7 +110,7 @@ export function cast(
       s.hp = Math.min(max, s.hp + heal);
       for (const j of allies) s.wounds[j] = Math.max(0, s.wounds[j] - heal);
     } else if (spell === 1) {
-      const round = s.round + Number(s.phase < 12);
+      const round = s.round + Number(s.phase < 7);
       if (
         s.wave !== 3 ||
         s.sealNext ||

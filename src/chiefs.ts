@@ -79,7 +79,7 @@ export function warning(s: State, deer: boolean) {
     if (s.flank.some(Boolean)) return "召灵回血";
     return s.phaseBoss === 2 ? "落星光柱" : "鹿角冲撞";
   }
-  const n = s.round + (s.phase < 12 ? 1 : 0);
+  const n = s.round + (s.phase < 7 ? 1 : 0);
   if (n % 4 === 2) return rage + "蓄力中";
   if (n % 4 === 3) return rage + "重斩";
   return rage + (s.phaseBoss ? "破军横扫" : "玄甲");

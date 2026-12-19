@@ -27,4 +27,9 @@ export function ambush(s: State, id: number, atk: number) {
   }
 }
 export const roleSummary = (s: State) =>
-  elite(s) ? "精英 · " + roles.filter((_, i) => s.flank[i]).join(" ") : "";
+  elite(s)
+    ? "精英" +
+      (s.flank.some(Boolean)
+        ? " · " + roles.filter((_, i) => s.flank[i]).join(" ")
+        : "")
+    : "";

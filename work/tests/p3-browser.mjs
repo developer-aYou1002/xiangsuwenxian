@@ -93,7 +93,15 @@ try {
     assert.equal((await read(p)).mods.toString(2).split("1").length, 5);
     assert.ok(await p.locator("#enemyMods").innerText());
     await key("war");
+    await click(p, "dialog summary");
     await key("element", 1);
+    assert.equal(
+      await p
+        .locator("dialog details")
+        .first()
+        .evaluate((d) => d.open),
+      true,
+    );
     await close();
     assert.equal((await read(p)).element, 1);
     await key("war");

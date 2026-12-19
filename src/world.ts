@@ -173,7 +173,12 @@ export function danger(s: State) {
     (1 + rank * 0.65 + rank ** 2 * 0.055) *
     (s.mode === 2 ? 1 : 1 + rank * 0.016);
   return {
-    hp: Math.round((boss(s) ? 120 : 30 + s.wave * 6) * scale * hpScale[s.rank]),
+    hp: Math.round(
+      (boss(s) ? 120 : 30 + s.wave * 6) *
+        scale *
+        hpScale[s.rank] *
+        (1 + Math.max(0, s.stage - 3) * 0.008),
+    ),
     atk: Math.round(
       (boss(s) ? 17 : 6 + s.wave) * (1 + rank * 0.38) * atkScale[s.rank],
     ),
@@ -190,6 +195,8 @@ export function guardHP(s: State) {
 export function spawn(s: State) {
   Object.assign(s, encounter());
   s.swing = 0;
+  s.lastSwing = 0;
+  s.delayed = false;
   s.blockHeal = 0;
   s.rivalTurn = 0;
   rollMods(s);
@@ -225,7 +232,10 @@ export function breakthrough(s: State) {
 }
 export type Upgrade = "forge" | "skill";
 export const cost = (s: State, type: Upgrade, i: number) =>
-  s[type][i] === 12 ? 0 : (type === "forge" ? 18 : 25) * (1 + s[type][i]) ** 2;
+  s[type][i] === 12
+    ? 0
+    : (type === "forge" ? 18 : 25) * (1 + s[type][i]) ** 2 +
+      Math.max(0, s[type][i] - 6) ** 2 * 12;
 export function improve(s: State, type: Upgrade, i: number) {
   const price = cost(s, type, i);
   if (!price || s.gold < price) return false;
@@ -404,6 +414,12 @@ function step(s: State): Event | undefined {
   s.phase++;
   prepare(s, () => stats(s).hp);
 
+  // 首领出手节奏独立于主角攻速，蓄力与重斩不会被快速攻击跳过。
+  if (boss(s) && s.phase === 7) {
+    s.round++;
+    s.casting = false;
+    s.interrupted = false;
+  }
   const ready = readyHero(s);
   if (s.hp && s.team.some(Boolean)) {
     const ally = act(
@@ -416,7 +432,8 @@ function step(s: State): Event | undefined {
     if (ally) return ally;
   }
   if (ready) {
-    s.swing = heroInterval(s);
+    s.swing = heroInterval(s) - Number(s.delayed);
+    s.delayed = false;
     s.lastSwing = s.elapsedTicks;
     const before = enemyLife(s),
       life = teamLifeDelta(s);
@@ -442,7 +459,10 @@ function step(s: State): Event | undefined {
     const armor =
       chief && !deer ? Math.max(0, Math.ceil(raw * 0.1) - kit.pierce) : 0;
     const damage = amplify(s, 0, attune(s, screen(s, raw + art.hit)));
-    const amount = chief ? absorb(s, damage - armor, kit.pierce) : damage;
+    const amount =
+      chief && !(s.twin && (s.focusTwin || !s.enemy))
+        ? absorb(s, damage - armor, kit.pierce, true)
+        : damage;
     s.hp = Math.min(
       hero.hp,
       s.hp + heal * 2 + Math.floor((amount * Math.min(25, kit.drain)) / 100),

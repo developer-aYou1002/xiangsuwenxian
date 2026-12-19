@@ -90,6 +90,7 @@ export function restore(text: string): State {
       )
         Object.assign(item, { mark: 0, durability: 100 });
     }
+  if ("heroCD" in s && !("delayed" in s)) s.delayed = false;
   for (const group of [
     { skin },
     party,

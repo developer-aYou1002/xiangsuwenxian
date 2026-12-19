@@ -212,3 +212,51 @@ test("三招随功法每三层演化，五档绘制量递增且冷却后消散",
   drawTechnique(g, s, 300, 550, 0);
   assert.equal(calls, 0);
 });
+import { readFileSync } from "node:fs";
+const previous = readFileSync(
+  new URL("party-save.json", import.meta.url),
+  "utf8",
+);
+test("五档整队在线与离线、旧存档恢复、每步保存", () => {
+  for (let rank = 0; rank < 5; rank++) {
+    const s = restore(previous);
+    Object.assign(s, {
+      paused: false,
+      autoCast: true,
+      rank,
+      element: 2,
+      array: 2,
+      focusTwin: true,
+      modSeed: 8192 + rank,
+    });
+    w.travel(s, 11);
+    const b = restore(backup(s));
+    for (let n = 0; n < 500; n++) {
+      w.tick(s);
+      restore(backup(s));
+    }
+    advance(b, s.time + 50000);
+    s.time = b.time;
+    assert.deepEqual(s, b);
+  }
+});
+test("六档攻速均独立于敌人反击，快速攻击不跳过重斩", () => {
+  let last = 0;
+  for (let k = 0; k < 6; k++) {
+    const s = w.fresh();
+    s.stage = s.unlocked = 11;
+    s.wave = 3;
+    s.skill[2] = Math.min(12, k * 4);
+    s.craft[1] = Math.min(6, Math.max(0, k * 4 - 12));
+    s.meridian = Math.max(0, k * 4 - 18);
+    w.spawn(s);
+    s.enemy = w.danger(s).hp;
+    for (let n = 0; n < 260; n++) {
+      s.hp = 100;
+      w.tick(s);
+    }
+    assert.equal(s.round, 20);
+    assert.ok(s.turn > last);
+    last = s.turn;
+  }
+});
