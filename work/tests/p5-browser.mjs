@@ -76,6 +76,23 @@ try {
     await key(p, "atlas");
     await key(p, "homeward");
     assert.equal((await read(p)).region, 0);
+    await click(p, "#settings");
+    p.once("dialog", (d) => d.accept());
+    await p.setInputFiles("#restore", "work/tests/party-save.json");
+    await p.waitForFunction(
+      () => document.querySelector("#realm").textContent === "飞升",
+    );
+    if ((await read(p)).auto) await click(p, "#auto");
+    await key(p, "atlas");
+    await key(p, "sail");
+    await click(p, "#pause");
+    await skip(p, 120);
+    await click(p, "#pause");
+    await key(p, "atlas");
+    const n = (await read(p)).goods[0];
+    assert.ok(n >= 4);
+    await key(p, "engrave", 0);
+    assert.equal((await read(p)).goods[0], n - 4);
     await p.close();
   }
   assert.deepEqual(errors, []);

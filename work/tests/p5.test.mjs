@@ -36,3 +36,24 @@ test("十地独立逐地解锁、重游与返程，旧档离线不改主线", ()
   s.conquests[2] = 0;
   assert.throws(() => restore(backup(s)));
 });
+import { engrave } from "../../src/tribute.ts";
+test("十地特产互不串流，地印扣料、封顶并持久加成", () => {
+  const s = old();
+  w.explore(s, 0);
+  s.auto = true;
+  for (let i = 0; i < 36000 && !s.conquests[9]; i++) w.tick(s);
+  assert.deepEqual(s.goods, Array(10).fill(4));
+  const before = w.stats(s);
+  for (let i = 0; i < 10; i++) {
+    assert.ok(engrave(s, i));
+    assert.ok(!engrave(s, i));
+  }
+  for (const k of ["hp", "atk", "def", "crit"])
+    assert.ok(w.stats(s)[k] > before[k]);
+  assert.deepEqual(restore(backup(s)), s);
+  s.auto = false;
+  advance(s, s.time + 300000);
+  assert.ok(engrave(s, 9));
+  assert.ok(engrave(s, 9));
+  assert.ok(!engrave(s, 9));
+});

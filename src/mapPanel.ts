@@ -1,3 +1,4 @@
+import { engrave, tributePanel } from "./tribute.ts";
 import { lands, openLand } from "./atlas.ts";
 import { explore, travel, type State } from "./world.ts";
 let selected = 0;
@@ -6,6 +7,7 @@ export function mapPanel(s: State, key: string, i: number) {
     selected = s.region
       ? s.region - 1
       : s.conquests.filter(Boolean).length % 10;
+  if (key === "engrave" && i === selected) engrave(s, i);
   if (key === "pin" && lands[i]) selected = i;
   if (key === "sail" && explore(s, selected)) return "";
   if (key === "homeward" && s.region && travel(s, s.stage)) return "";
@@ -17,5 +19,6 @@ export function mapPanel(s: State, key: string, i: number) {
  ${lands.map((name, k) => `<button data-do="extra" data-key="pin" data-i="${k}" class="${j === k ? "chosen" : ""} ${openLand(s, k) ? "" : "locked"}" style="grid-row:${1 + Math.floor(k / 2)};grid-column:${[1, 2, 2, 1][k % 4]}">${s.region === k + 1 ? "◆" : s.conquests[k] ? "✓" : k + 1} ${name}</button>`).join("")}</section>
  <article><b>${lands[j]}</b> · 讨伐 ${s.conquests[j]} 次
  <div class="actions"><button data-do="extra" data-key="sail" ${can && !s.mode && !s.trial && s.region !== j + 1 ? "" : "disabled"}>${s.mode || s.trial ? "挑战结束后前往" : !can ? "先平定" + lands[j - 1] : s.region === j + 1 ? "探索中" : "前往" + lands[j]}</button>${s.region ? '<button data-do="extra" data-key="homeward" ' + (s.trial ? "disabled" : "") + ">返回主线</button>" : ""}</div></article>
+ ${tributePanel(s, j)}
  <p>每地三波小怪、一位首领。击败首领解锁下一地。关闭自动推进可驻留。切换地点从首波开始，主线进度保留。</p>`;
 }

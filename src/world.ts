@@ -1,3 +1,4 @@
+import { tribute, sealBonus, collectLocal } from "./tribute.ts";
 import { atlas, terrain, lands, route, openLand } from "./atlas.ts";
 import { domain, incarnate, shelter } from "./domain.ts";
 import { ordeal, begin, resolveTrial } from "./ordeal.ts";
@@ -120,6 +121,7 @@ export function fresh() {
     ...ordeal(),
     ...domain(),
     ...atlas(),
+    ...tribute(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -154,27 +156,36 @@ export const zone = (s: State) => Math.floor(terrain(s) / 4);
 export const boss = (s: State) => s.wave === 3;
 export const monster = (s: State) => route(s, stages)[s.wave];
 export function stats(s: State) {
-  const kit = loadout(s);
+  const kit = loadout(s),
+    seals = sealBonus(s);
   const [weapon, armor, jewel] = s.worn.map((tier, i) => tier * 2 + s.forge[i]);
   return {
     atk:
       10 +
       kit.atk +
+      seals[0] +
       (s.sect === 1 ? 12 : 0) +
       traits(s).power +
       s.level * 6 +
       insight(s) +
       weapon * 3 +
       s.skill[0] * 4,
-    hp: 100 + traits(s).life + s.level * 30 + armor * 18 + s.skill[1] * 20,
+    hp:
+      100 +
+      seals[1] +
+      traits(s).life +
+      s.level * 30 +
+      armor * 18 +
+      s.skill[1] * 20,
     def:
       kit.def +
+      seals[2] +
       (s.sect === 2 ? 6 : 0) +
       traits(s).guard +
       armor +
       s.level * 2 +
       Math.floor(s.skill[1] / 2),
-    crit: Math.min(80, 5 + kit.crit + jewel * 3 + s.skill[2] * 4),
+    crit: Math.min(80, 5 + seals[3] + kit.crit + jewel * 3 + s.skill[2] * 4),
   };
 }
 export function danger(s: State) {
@@ -390,6 +401,8 @@ function reward(s: State): Event {
     gear: drop(s, chief, monster(s)),
     beast: capture(s, monster(s)),
   };
+  const local = collectLocal(s);
+  if (local) msg.trial = [msg.trial, local].filter(Boolean).join(" · ");
   // 每三次击败敌人轮换掉落部位，重复装备自动折算铜钱，背包只保留各品阶一件。
   if (s.wins % 3 === 0) {
     const i = (s.wins / 3 - 1) % 3;
@@ -402,7 +415,7 @@ function reward(s: State): Event {
     if (s.region) {
       const i = s.region - 1;
       s.conquests[i]++;
-      msg.trial = lands[i] + " · 讨伐成功 ×" + s.conquests[i];
+      msg.trial = lands[i] + " ×" + s.conquests[i] + " · " + msg.trial;
       travel(
         s,
         s.stage,
