@@ -3,6 +3,14 @@ import { traits, training, strike } from "./training.ts";
 import { town } from "./town.ts";
 import { inventory, drop, loadout } from "./loot.ts";
 import { pathHit, mitigate, paths } from "./paths.ts";
+import {
+  encounter,
+  records,
+  absorb,
+  transition,
+  retaliation,
+  sealed,
+} from "./chiefs.ts";
 export const foes = [
   "竹叶精",
   "暮影狼",
@@ -51,6 +59,7 @@ export const last = stages.length - 1;
 export function fresh() {
   return {
     version: 1,
+    ...records(),
     ...paths(),
     ...inventory(Date.now()),
     flank: [9, 9, 0, 0],
@@ -113,19 +122,24 @@ export function stats(s: State) {
 export function danger(s: State) {
   const rank =
     s.mode === 2 ? 2 + s.tower * 1.6 : s.stage + (s.mode === 1 ? 2 : 0);
-  const scale = 1 + rank * 0.65 + rank ** 2 * 0.055;
+  const scale =
+    (1 + rank * 0.65 + rank ** 2 * 0.055) *
+    (s.mode === 2 ? 1 : 1 + rank * 0.012);
   return {
     hp: Math.round((boss(s) ? 120 : 30 + s.wave * 6) * scale),
     atk: Math.round((boss(s) ? 17 : 6 + s.wave) * (1 + rank * 0.38)),
   };
 }
 export function guardCount(s: State) {
-  return boss(s) ? 0 : 2 + zone(s);
+  return boss(s) ? (s.phaseBoss ? (monster(s) === 3 ? 3 : 2) : 0) : 2 + zone(s);
 }
 export function guardHP(s: State) {
+  if (boss(s))
+    return Math.ceil(danger(s).hp * (monster(s) === 3 ? 0.035 : 0.055));
   return Math.ceil(danger(s).hp * (0.3 + 0.03 * zone(s)));
 }
 export function spawn(s: State) {
+  Object.assign(s, encounter());
   s.charges = 0;
   s.rebound = 0;
   s.groupSize = 1 + guardCount(s);
@@ -140,11 +154,12 @@ export function rearLimit(s: State) {
     ? Math.floor(danger({ ...s, wave: s.wave + 1 }).hp * 0.75)
     : 0;
 }
+export const gate = (s: State) => [0, 0, 1, 2, 4, 6, 8, 10, 0][s.level];
 export const need = (s: State) =>
-  s.level === realms.length - 1 ? 0 : 40 + 30 * s.level ** 2;
+  s.level === realms.length - 1 ? 0 : 40 + 48 * s.level ** 2;
 export function breakthrough(s: State) {
   const n = need(s);
-  if (!n || s.xp < n) return false;
+  if (!n || s.xp < n || s.unlocked < gate(s)) return false;
   s.xp -= n;
   s.level++;
   s.hp = stats(s).hp;
@@ -281,7 +296,7 @@ export function tick(s: State): Event | undefined {
     const hero = stats(s);
     const critical = (++s.turn * 37) % 100 < hero.crit;
     const kit = loadout(s);
-    const [fire, , storm, deer, general] = kit.special;
+    const [fire, , storm, heal, general] = kit.special;
     const extra =
       (critical ? storm * 9 : 0) +
       (s.turn % 5 === 0 ? fire * 18 : 0) +
@@ -290,10 +305,15 @@ export function tick(s: State): Event | undefined {
       extra +
       strike(s, hero.atk * (critical ? 2 : 1), hero.hp) +
       assist(s, hero.hp);
-    const { amount, area } = pathHit(s, base, critical, hero.hp, kit.sets);
+    const { amount: raw, area } = pathHit(s, base, critical, hero.hp, kit.sets);
+    const chief = boss(s),
+      deer = monster(s) === 3;
+    const armor =
+      chief && !deer ? Math.max(0, Math.ceil(raw * 0.1) - kit.pierce) : 0;
+    const amount = chief ? absorb(s, raw - armor, kit.pierce) : raw;
     s.hp = Math.min(
       hero.hp,
-      s.hp + deer * 3 + Math.floor((amount * Math.min(25, kit.drain)) / 100),
+      s.hp + heal * 3 + Math.floor((amount * Math.min(25, kit.drain)) / 100),
     );
     s.pierced = Math.min(rearLimit(s), s.pierced + Math.floor(amount / 2));
     const target = s.enemy ? -1 : s.flank.findIndex((v) => v > 0);
@@ -306,6 +326,7 @@ export function tick(s: State): Event | undefined {
       s.flank[i] = Math.max(0, hp - (i === target ? amount : sweep));
     });
     s.enemy = Math.max(0, s.enemy - amount);
+    if (chief) transition(s, deer, danger(s).hp);
     return { type: "hit", amount, critical };
   }
   if (s.phase === 16) {
@@ -318,12 +339,19 @@ export function tick(s: State): Event | undefined {
           1,
           Math.ceil(danger(s).atk * 0.32) - Math.floor(stats(s).def * 0.3),
         );
-    const amount =
-      (loadout(s).special[1] > 0 && s.turn % 6 === 0) ||
-      (s.team.includes(4) && s.turn % 4 === 0) ||
-      (s.turn * 53) % 100 < traits(s).dodge
+    const frost = loadout(s).special[1];
+    const hit = boss(s)
+      ? retaliation(s, monster(s) === 3, danger(s).hp, incoming, frost)
+      : sealed(s, frost)
         ? 0
-        : mitigate(s, incoming);
+        : incoming;
+    const amount = (s.turn * 53) % 100 < traits(s).dodge ? 0 : mitigate(s, hit);
+    if (amount >= s.hp) {
+      s.lostTo = monster(s) + 1;
+      s.finalHit = amount;
+      s.lossRound = s.round;
+      s.leftPct = Math.ceil((100 * s.enemy) / danger(s).hp);
+    }
     s.hp = Math.max(0, s.hp - amount);
     return { type: "hurt", amount };
   }

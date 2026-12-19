@@ -1,4 +1,5 @@
 import "./style.css";
+import { report, warning as bossWarning } from "./chiefs.ts";
 import { pathsInfo } from "./paths.ts";
 import { challenges } from "./town.ts";
 import { look, skins } from "./journey.ts";
@@ -220,6 +221,7 @@ function inventory() {
   const html =
     tab === 3
       ? '<div class="log">' +
+        (s.lostTo ? "<p>" + report(s, w.foes) + "</p>" : "") +
         logs.map((v) => "<p>" + v + "</p>").join("") +
         "</div>"
       : tab === 2
@@ -248,6 +250,8 @@ function tool(id: string, icon: keyof typeof icons, label: string) {
     '<svg viewBox="0 0 24 24"><path d="' + icons[icon] + '"/></svg>';
 }
 function hint() {
+  if (w.gate(s) > s.unlocked)
+    return "突破需要通过第 " + w.gate(s) + " 关。修为可继续积累。";
   if (w.need(s) && s.xp >= w.need(s))
     return "修为已满，突破可提升属性并恢复气血。";
   if (s.found.some((n, i) => n > s.worn[i]))
@@ -275,7 +279,8 @@ function render() {
   text("realm", w.realms[s.level]);
   text("progress", n ? num(s.xp) + " / " + num(n) : "已飞升");
   el("bar").style.width = (n ? Math.min(100, (100 * s.xp) / n) : 100) + "%";
-  (el("ascend") as HTMLButtonElement).disabled = !n || s.xp < n;
+  (el("ascend") as HTMLButtonElement).disabled =
+    !n || s.xp < n || s.unlocked < w.gate(s);
   text("ascend", n ? "突破" : "已飞升");
   text("area", "第 " + String(s.stage + 1).padStart(2, "0") + " 关");
   text(
@@ -286,7 +291,14 @@ function render() {
   );
   document.body.classList.toggle("compact", s.compact);
   text("compact", s.compact ? "展开" : "精简");
-  text("activity", s.paused ? "已暂停" : w.boss(s) ? "首领战" : "自动战斗");
+  text(
+    "activity",
+    s.paused
+      ? "已暂停"
+      : w.boss(s)
+        ? bossWarning(s, w.monster(s) === 3)
+        : "自动战斗",
+  );
   text("auto", s.auto ? "自动推进  ✓" : "本关循环  ↻");
   text(
     "score",
@@ -343,7 +355,7 @@ function bag(i: number) {
 }
 function settings() {
   popup(
-    `<h2>设置与存档</h2><p>击败三名小怪后挑战首领。败退会回到本关起点，保留战利品。点击「自动推进」可改为本关循环。</p><p>挂机时自动存档，离线最多结算 8 小时。暂停后停止收益。切换浏览器或打开另一版本前，请先导出。</p><button class="choice" data-do="numbers">伤害数字<b>${s.numbers ? "开启" : "关闭"}</b></button><button class="choice" data-do="music">五音乐曲 · 随音效开关<b>${s.music ? "开启" : "关闭"}</b></button><div class="actions"><button data-do="export">导出存档</button><button data-do="import">导入存档</button><button data-do="reset">重新开始</button></div>`,
+    `<h2>设置与存档</h2><p>击败三波敌群后挑战首领。败退会回到本关起点，保留战利品。点击「自动推进」可改为本关循环。</p><p>挂机时自动存档，离线最多结算 8 小时。暂停后停止收益。切换浏览器或打开另一版本前，请先导出。</p><button class="choice" data-do="numbers">伤害数字<b>${s.numbers ? "开启" : "关闭"}</b></button><button class="choice" data-do="music">五音乐曲 · 随音效开关<b>${s.music ? "开启" : "关闭"}</b></button><div class="actions"><button data-do="export">导出存档</button><button data-do="import">导入存档</button><button data-do="reset">重新开始</button></div>`,
   );
 }
 function download() {

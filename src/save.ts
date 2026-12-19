@@ -1,3 +1,4 @@
+import { records, validEncounter } from "./chiefs.ts";
 import { paths } from "./paths.ts";
 import { inventory, validBag } from "./loot.ts";
 import { town, validTown } from "./town.ts";
@@ -37,8 +38,11 @@ function validNumbers(s: State) {
   }
   return (
     s.version === 1 &&
-    (s.groupSize === guardCount(s) + 1 ||
-      (s.groupSize === 1 && !s.flank.some(Boolean))) &&
+    validEncounter(s, danger(s).hp) &&
+    (s.wave === 3
+      ? s.groupSize === 1
+      : s.groupSize === guardCount(s) + 1 ||
+        (s.groupSize === 1 && !s.flank.some(Boolean))) &&
     s.pierced <= rearLimit(s) &&
     s.hp <= stats(s).hp &&
     s.enemy <= danger(s).hp &&
@@ -63,6 +67,7 @@ export function restore(text: string): State {
     { matchGear },
     inventory(s.time),
     paths(),
+    records(),
   ]) {
     if (Object.keys(group).every((k) => !(k in s))) Object.assign(s, group);
   }

@@ -213,7 +213,11 @@ export class Battle extends Phaser.Scene {
       .setTexture(s.enemy && p >= 14 && p <= 16 ? "strike" : "mob", f)
       .setDisplaySize(size, size);
     this.guards.forEach((sprite, i) => {
-      const id = stages[s.stage][(s.wave + 1 + (i % 2)) % 3];
+      const id = boss(s)
+        ? f === 3
+          ? 0
+          : 6
+        : stages[s.stage][(s.wave + 1 + (i % 2)) % 3];
       const shoot = p >= 14 && p <= 16 && volley(s, i);
       const side = i % 2;
       const x = [575, 650, 548, 634][i] + Math.max(0, 6 - p - t / 100) * 13;
@@ -223,7 +227,12 @@ export class Battle extends Phaser.Scene {
         .setVisible(s.flank[i] > 0)
         .setTexture(shoot ? "strike" : "mob", id)
         .setDisplaySize(width, width)
-        .setPosition(x + (hit ? 5 : 0) - (shoot ? 8 : 0), y);
+        .setPosition(
+          (boss(s) ? [653, 695, 673, 710][i] : x) +
+            (hit ? 5 : 0) -
+            (shoot ? 8 : 0),
+          y,
+        );
     });
     this.rear.setVisible(!!rearLimit(s));
     if (this.rear.visible) {
@@ -272,6 +281,10 @@ export class Battle extends Phaser.Scene {
         );
       }
     });
+    if (s.ward)
+      g.lineStyle(4, 0x80ecff).strokeEllipse(this.mob.x, 178, 186, 184);
+    if (f === 7 && s.round % 4 === 2 && !s.interrupted)
+      g.lineStyle(4, 0xff713f).strokeEllipse(heroX, ground, 124, 22);
     drawPath(g, s, this.hero.x, this.mob.x, t);
     const tier = s.skill[0];
     // 装备品阶随角色显示，功法层数改变杖气的重数。
@@ -327,7 +340,15 @@ export class Battle extends Phaser.Scene {
         g.arc(x - i * 15, 216, 32 + tier * 2, -1.2, 1.2).strokePath();
       }
     }
-    if (!s.enemy || t < 13 || t > 17) return;
+    if (
+      !s.enemy ||
+      t < 13 ||
+      t > 17 ||
+      s.casting ||
+      s.interrupted ||
+      (f === 7 && s.round % 4 === 2)
+    )
+      return;
     const x = this.mob.x,
       progress = Math.min(1, (t - 13) / 3);
     if (f === 3 || f === 7) {
