@@ -1,0 +1,197 @@
+export const foes = [
+  "竹叶精",
+  "暮影狼",
+  "引魂灯",
+  "镇关灵鹿",
+  "苔岩傀",
+  "赤羽鹤",
+  "断剑灵",
+  "无首玄将",
+];
+export const areas = ["云关古道", "栖霞峰", "夜渡剑冢"];
+export const realms = [
+  "凡人",
+  "武者",
+  "宗师",
+  "炼气",
+  "筑基",
+  "金丹",
+  "元婴",
+  "化神",
+  "飞升",
+];
+export const arts = ["破竹诀", "长春功", "凌云步"];
+export const slots = ["兵器", "衣甲", "佩饰"];
+export const items = [
+  ["竹节杖", "青藤杖", "寒玉杖", "伏龙杖"],
+  ["粗布衫", "流云衣", "玄鳞甲", "天蚕袍"],
+  ["平安结", "绿松石", "白鹿佩", "太虚印"],
+];
+export const quality = ["凡品", "良品", "上品", "仙品"];
+export const stages = [
+  [0, 1, 2, 3],
+  [1, 2, 4, 3],
+  [2, 4, 5, 3],
+  [4, 5, 6, 7],
+  [1, 5, 4, 3],
+  [2, 0, 6, 7],
+  [4, 1, 5, 3],
+  [6, 5, 4, 7],
+  [2, 6, 0, 3],
+  [5, 1, 6, 7],
+  [4, 6, 5, 3],
+  [5, 4, 6, 7],
+];
+export const last = stages.length - 1;
+export function fresh() {
+  return {
+    version: 1,
+    time: Date.now(),
+    stage: 0,
+    unlocked: 0,
+    wave: 0,
+    hp: 100,
+    enemy: 30,
+    gold: 0,
+    xp: 0,
+    level: 0,
+    kills: 0,
+    deaths: 0,
+    clears: 0,
+    turn: 0,
+    phase: 0,
+    worn: [0, 0, 0],
+    found: [0, 0, 0],
+    forge: [0, 0, 0],
+    skill: [0, 0, 0],
+    auto: true,
+    paused: false,
+    sound: false,
+    numbers: true,
+  };
+}
+export type State = ReturnType<typeof fresh>;
+export const zone = (s: State) => Math.floor(s.stage / 4);
+export const boss = (s: State) => s.wave === 3;
+export const monster = (s: State) => stages[s.stage][s.wave];
+export function stats(s: State) {
+  const [weapon, armor, jewel] = s.worn.map((tier, i) => tier * 2 + s.forge[i]);
+  return {
+    atk: 10 + s.level * 6 + weapon * 3 + s.skill[0] * 4,
+    hp: 100 + s.level * 30 + armor * 18 + s.skill[1] * 20,
+    def: armor + s.level * 2 + Math.floor(s.skill[1] / 2),
+    crit: Math.min(80, 5 + jewel * 3 + s.skill[2] * 4),
+  };
+}
+export function danger(s: State) {
+  const scale = 1 + s.stage * 0.65 + s.stage ** 2 * 0.055;
+  return {
+    hp: Math.round((boss(s) ? 120 : 30 + s.wave * 6) * scale),
+    atk: Math.round((boss(s) ? 17 : 6 + s.wave) * (1 + s.stage * 0.38)),
+  };
+}
+export const need = (s: State) =>
+  s.level === realms.length - 1 ? 0 : 40 + 30 * s.level ** 2;
+export function breakthrough(s: State) {
+  const n = need(s);
+  if (!n || s.xp < n) return false;
+  s.xp -= n;
+  s.level++;
+  s.hp = stats(s).hp;
+  return true;
+}
+export type Upgrade = "forge" | "skill";
+export const cost = (s: State, type: Upgrade, i: number) =>
+  s[type][i] === 12 ? 0 : (type === "forge" ? 18 : 25) * (1 + s[type][i]) ** 2;
+export function improve(s: State, type: Upgrade, i: number) {
+  const price = cost(s, type, i);
+  if (!price || s.gold < price) return false;
+  const old = stats(s).hp;
+  s.gold -= price;
+  s[type][i]++;
+  s.hp += stats(s).hp - old;
+  return true;
+}
+export function equip(s: State, i: number, tier: number) {
+  if (
+    !Number.isInteger(tier) ||
+    tier < 0 ||
+    tier > s.found[i] ||
+    s.found[i] === undefined
+  )
+    return false;
+  s.worn[i] = tier;
+  s.hp = Math.min(s.hp, stats(s).hp);
+  return true;
+}
+export function travel(s: State, to: number) {
+  if (!Number.isInteger(to) || to < 0 || to > s.unlocked) return false;
+  s.stage = to;
+  s.wave = 0;
+  s.phase = 0;
+  s.enemy = danger(s).hp;
+  s.hp = stats(s).hp;
+  return true;
+}
+export type Event = {
+  type: "hit" | "hurt" | "win" | "lose" | "finish";
+  amount: number;
+  critical?: boolean;
+  loot?: string;
+};
+function reward(s: State): Event {
+  s.phase = 0;
+  const chief = boss(s);
+  const value = (s.stage + 1) * (chief ? 20 : 5);
+  s.kills++;
+  s.xp += value;
+  s.gold += value * 2;
+  const msg: Event = { type: "win", amount: value };
+  // 每三次击败敌人轮换掉落部位，重复装备自动折算铜钱，背包只保留各品阶一件。
+  if (s.kills % 3 === 0) {
+    const i = (s.kills / 3 - 1) % 3;
+    if (s.found[i] <= zone(s)) {
+      s.found[i]++;
+      msg.loot = items[i][s.found[i]];
+    } else s.gold += value;
+  }
+  if (chief) {
+    if (s.stage === last) {
+      s.clears++;
+      msg.type = "finish";
+    }
+    s.unlocked = Math.min(last, Math.max(s.unlocked, s.stage + 1));
+    travel(s, s.auto ? Math.min(s.stage + 1, last) : s.stage);
+  } else {
+    s.wave++;
+    s.enemy = danger(s).hp;
+    s.hp = Math.min(stats(s).hp, s.hp + Math.ceil(stats(s).hp * 0.35));
+  }
+  return msg;
+}
+// 一个逻辑步长为 100 毫秒。接敌、命中、反击与下一次起手在相同时间线上，离线也走同样的规则。
+export function tick(s: State): Event | undefined {
+  if (s.paused) return;
+  s.phase++;
+  if (s.phase === 12) {
+    const hero = stats(s);
+    const critical = (++s.turn * 37) % 100 < hero.crit;
+    const amount = hero.atk * (critical ? 2 : 1);
+    s.enemy = Math.max(0, s.enemy - amount);
+    return { type: "hit", amount, critical };
+  }
+  if (s.phase === 16) {
+    if (!s.enemy) return reward(s);
+    const amount = Math.max(1, danger(s).atk - stats(s).def);
+    s.hp = Math.max(0, s.hp - amount);
+    return { type: "hurt", amount };
+  }
+  if (s.phase === 19) {
+    if (s.hp === 0) {
+      s.deaths++;
+      travel(s, s.stage);
+      return { type: "lose", amount: 0 };
+    }
+    s.phase = 6;
+  }
+}
