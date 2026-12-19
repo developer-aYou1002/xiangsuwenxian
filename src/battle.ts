@@ -1,3 +1,4 @@
+import scenery from "./art/atlas/scenery.png";
 import { route } from "./atlas.ts";
 import { robe, ascendArt } from "./ascensionArt.ts";
 import { spiritArt } from "./domain.ts";
@@ -79,6 +80,10 @@ export class Battle extends Phaser.Scene {
         frameHeight: 224,
       }),
     );
+    this.load.spritesheet("scenery", scenery, {
+      frameWidth: 300,
+      frameHeight: 100,
+    });
     this.load.spritesheet("sky", sky, { frameWidth: 960, frameHeight: 320 });
     this.load.spritesheet("strike", strike, {
       frameWidth: 224,
@@ -135,7 +140,12 @@ export class Battle extends Phaser.Scene {
       p = s.phase;
     const t = s.paused ? 0 : Math.max(0, Math.min(99, Date.now() - s.time));
     if (p < 6 && !s.paused) this.scroll += delta;
-    this.back.setFrame(zone(s)).x = 480 + Math.sin(this.scroll / 420) * 15;
+    this.back
+      .setTexture(
+        s.region ? "scenery" : "sky",
+        s.region ? s.region - 1 : zone(s),
+      )
+      .setDisplaySize(996, 332).x = 480 + Math.sin(this.scroll / 420) * 15;
     this.skyShade.setFillStyle(
       0x101642,
       0.15 - 0.15 * Math.cos(this.clock / 18000),
@@ -153,6 +163,21 @@ export class Battle extends Phaser.Scene {
         rain ? 0xb6eaff : 0xffdc78,
         0.75,
       );
+      if (s.region) {
+        const tint = [
+          0xbadd69, 0xffce93, 0xea8d51, 0xa5f1ff, 0x8affd2, 0xf6bb77, 0xf5ffff,
+          0xff8533, 0x90faff, 0xffed96,
+        ][s.region - 1];
+        const rising = [4, 5, 8, 9, 10].includes(s.region);
+        a.setSize(s.region === 1 ? 9 : 4, s.region === 8 ? 9 : 4).setFillStyle(
+          tint,
+          0.82,
+        );
+        a.y = (i * 79 + this.clock * (s.region === 7 ? 0.067 : 0.031)) % 300;
+        if (rising) a.y = 300 - a.y;
+        a.rotation = i + this.clock / 490;
+        return;
+      }
       if (rain) {
         a.y = (i * 54 + this.clock * 0.32) % 320;
         a.rotation = 0.22;

@@ -5,7 +5,7 @@ import { lands, openLand } from "./atlas.ts";
 import { explore, travel, type State } from "./world.ts";
 let selected = 0;
 export function mapPanel(s: State, key: string, i: number) {
-  if ((key === "deliver" || key === "accept") && i === selected)
+  if ((key === "deliver" || key === "localAccept") && i === selected)
     talk(s, i, key === "deliver");
   if (key === "atlas" && !Number.isNaN(i))
     selected = s.region

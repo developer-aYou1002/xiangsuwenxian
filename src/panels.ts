@@ -198,7 +198,7 @@ export function panel(s: State, key: string, i: number) {
   if (
     [
       "atlas",
-      "accept",
+      "localAccept",
       "deliver",
       "secret",
       "engrave",

@@ -109,6 +109,6 @@ export function dialogue(s: State, i: number) {
      ? "已完成"
      : `接取后${objective} ${s.tallies[i]}/${goal(i)} 次${need ? "，交付 " + goods[i] + " ×" + need : ""}
  <p>报酬 · ${(i + 1) * 180} 铜、${10 + i * 2} 灵砂</p>
- <button data-do="extra" data-key="${q ? "deliver" : "accept"}" data-i="${i}" ${q && !due(s, i) ? "disabled" : ""}>${q ? "交付委托" : "接下委托"}</button>`
+ <button data-do="extra" data-key="${q ? "deliver" : "localAccept"}" data-i="${i}" ${q && !due(s, i) ? "disabled" : ""}>${q ? "交付委托" : "接下委托"}</button>`
  }</article>`;
 }

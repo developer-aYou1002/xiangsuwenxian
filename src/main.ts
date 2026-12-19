@@ -541,7 +541,8 @@ function action(b: HTMLButtonElement) {
                   ? currentPanel
                   : b.dataset.key!),
           );
-          if (next || b.dataset.section) dialog.scrollTop = 0;
+          if (next || b.dataset.section || b.dataset.key === "atlas")
+            dialog.scrollTop = 0;
         } else dialog.close();
       }
       break;

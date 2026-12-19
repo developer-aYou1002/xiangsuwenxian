@@ -84,7 +84,7 @@ try {
     );
     if ((await read(p)).auto) await click(p, "#auto");
     await key(p, "atlas");
-    await key(p, "accept", 0);
+    await key(p, "localAccept", 0);
     await key(p, "sail");
     await click(p, "#pause");
     await skip(p, 120);
@@ -101,6 +101,25 @@ try {
     assert.equal((await read(p)).choices[0], 1);
     assert.equal((await read(p)).goods[0], n - 1);
     await view(p, "secret" + width);
+    await click(p, "dialog .close");
+    await click(p, "#auto");
+    await click(p, "#pause");
+    await skip(p, 1800);
+    await click(p, "#pause");
+    assert.ok((await read(p)).conquests.every(Boolean));
+    await key(p, "atlas");
+    await view(p, "mapAll" + width);
+    for (const i of [4, 6, 7, 8, 9]) {
+      await key(p, "pin", i);
+      await key(p, "sail");
+      await p.waitForTimeout(125);
+      assert.equal(
+        await p.innerText("#place"),
+        ["幽冥鬼域", "", "冰封雪山", "赤炎火山", "东海龙宫", "九重天"][i - 4],
+      );
+      await view(p, "land" + i + "-" + width);
+      if (i < 9) await key(p, "atlas");
+    }
     await p.close();
   }
   assert.deepEqual(errors, []);

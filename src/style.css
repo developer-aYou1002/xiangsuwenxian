@@ -930,7 +930,7 @@ dialog summary{color:#f4d592;cursor:pointer;margin:10px 0}
 #trialBar,.trial #combat,.trial .trail,.trial .location,.trial #enemyMods,.trial #activity{display:none}
 .trial #trialBar{display:flex;align-items:center;justify-content:space-between;color:#ffe5ae;gap:8px;margin:10px 0;font-size:14px}
 #counter{flex:none;color:#94ffe2}
-.atlas{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,1fr);place-items:center;background:linear-gradient(135deg,#134541,#364260);height:300px;border-radius:8px}
+.atlas{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,1fr);place-items:center;background:linear-gradient(#102c3836,#102c3859),url("./art/atlas/chart.png") center/100% 100%;image-rendering:pixelated;height:300px;border-radius:8px}
 .atlas svg{position:absolute;inset:0;width:100%;height:100%}
 .atlas button{position:relative;padding:7px 4px;width:90%;max-width:112px;font-size:13px;background:#12292df0;border-color:#dead73}
 .atlas button.locked{color:#adbabb;border-color:#56606a}
