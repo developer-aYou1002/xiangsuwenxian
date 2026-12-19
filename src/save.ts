@@ -1,3 +1,4 @@
+import { cultivation, validCultivation } from "./realms.ts";
 import { arrays, validArrays } from "./arrays.ts";
 import { combos, validCombos } from "./combos.ts";
 import { twins, validTwins } from "./twins.ts";
@@ -110,6 +111,7 @@ export function restore(text: string): State {
     twins(),
     combos(),
     arrays(),
+    cultivation(),
     growth(),
     formation(),
     fightState(),
@@ -205,6 +207,7 @@ export function restore(text: string): State {
     !validTwins(s) ||
     !validCombos(s) ||
     !validArrays(s) ||
+    !validCultivation(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

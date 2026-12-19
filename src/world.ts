@@ -1,3 +1,4 @@
+import { cultivation, need, gate, insight } from "./realms.ts";
 import { amplify, deflect, arrays } from "./arrays.ts";
 import { coolPairs, protect, combos } from "./combos.ts";
 import { dual, twinLimit, twinBlow, deal, bonusTiers, twins } from "./twins.ts";
@@ -110,6 +111,7 @@ export function fresh() {
     ...twins(),
     ...combos(),
     ...arrays(),
+    ...cultivation(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -153,6 +155,7 @@ export function stats(s: State) {
       (s.sect === 1 ? 12 : 0) +
       traits(s).power +
       s.level * 6 +
+      insight(s) +
       weapon * 3 +
       s.skill[0] * 4,
     hp: 100 + traits(s).life + s.level * 30 + armor * 18 + s.skill[1] * 20,
@@ -219,14 +222,16 @@ export function rearLimit(s: State) {
     ? Math.floor(danger({ ...s, wave: s.wave + 1 }).hp * 0.75)
     : 0;
 }
-export const gate = (s: State) => [0, 0, 1, 2, 4, 6, 8, 10, 0][s.level];
-export const need = (s: State) =>
-  s.level === realms.length - 1 ? 0 : 40 + 48 * s.level ** 2;
+export { need, gate };
 export function breakthrough(s: State) {
   const n = need(s);
   if (!n || s.xp < n || s.unlocked < gate(s)) return false;
   s.xp -= n;
-  s.level++;
+  if (s.level === 7 && s.late < 4) s.late++;
+  else {
+    s.level++;
+    s.late = 0;
+  }
   s.hp = stats(s).hp;
   return true;
 }

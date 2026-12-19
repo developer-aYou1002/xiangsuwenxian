@@ -1,3 +1,4 @@
+import { roadmap } from "./realms.ts";
 import { evolution } from "./skillArt.ts";
 import { names as arrayNames, demands, formed } from "./arrays.ts";
 import { pairs as duetsIDs, duets, notes } from "./combos.ts";
@@ -165,6 +166,7 @@ let owner = 0,
   category = 0;
 const members = ["主角", ...companions.map((c) => c[0])];
 export function panel(s: State, key: string, i: number) {
+  if (key === "road") return roadmap(s);
   if (key === "element" && phases[i]) {
     s.element = i;
     return war(s);

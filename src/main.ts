@@ -1,3 +1,4 @@
+import { title } from "./realms.ts";
 import { duets } from "./combos.ts";
 import { elementNote } from "./elements.ts";
 import { modText } from "./affixes.ts";
@@ -327,7 +328,7 @@ function render() {
   if (pic.className !== cls) pic.className = cls;
   text("gold", num(s.gold));
   text("xp", num(s.xp));
-  text("realm", w.realms[s.level]);
+  text("realm", title(s));
   text("progress", n ? num(s.xp) + " / " + num(n) : "已飞升");
   el("bar").style.width = (n ? Math.min(100, (100 * s.xp) / n) : 100) + "%";
   (el("ascend") as HTMLButtonElement).disabled =
@@ -421,8 +422,8 @@ function download() {
 function replace(data: w.State) {
   Object.assign(s, data, { time: Date.now() });
   logs.length = 0;
-  log("已载入 · " + w.realms[s.level]);
-  notify("已载入 · " + w.realms[s.level]);
+  log("已载入 · " + title(s));
+  notify("已载入 · " + title(s));
   dialog.close();
   save();
   render();
@@ -438,7 +439,7 @@ file.onchange = async () => {
     if (
       confirm(
         "载入" +
-          w.realms[data.level] +
+          title(data) +
           " · 第" +
           (data.stage + 1) +
           "关的备份并替换当前进度？",
@@ -522,7 +523,7 @@ function action(b: HTMLButtonElement) {
       break;
     case "ascend":
       if (w.breakthrough(s)) {
-        log("突破至" + w.realms[s.level]);
+        log("突破至" + title(s));
         notify("境界突破 · " + w.realms[s.level]);
         scene.reward();
       }
