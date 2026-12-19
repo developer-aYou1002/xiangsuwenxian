@@ -1,3 +1,4 @@
+import { secrets, validSecrets } from "./secrets.ts";
 import { tribute, validTribute } from "./tribute.ts";
 import { atlas, validAtlas } from "./atlas.ts";
 import { domain, validDomain } from "./domain.ts";
@@ -122,6 +123,7 @@ export function restore(text: string): State {
     domain(),
     atlas(),
     tribute(),
+    secrets(),
     growth(),
     formation(),
     fightState(),
@@ -225,6 +227,7 @@ export function restore(text: string): State {
     !validDomain(s) ||
     !validAtlas(s) ||
     !validTribute(s) ||
+    !validSecrets(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

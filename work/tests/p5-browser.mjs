@@ -93,6 +93,10 @@ try {
     assert.ok(n >= 4);
     await key(p, "engrave", 0);
     assert.equal((await read(p)).goods[0], n - 4);
+    await key(p, "secret", 0);
+    assert.equal((await read(p)).choices[0], 1);
+    assert.equal((await read(p)).goods[0], n - 1);
+    await view(p, "secret" + width);
     await p.close();
   }
   assert.deepEqual(errors, []);

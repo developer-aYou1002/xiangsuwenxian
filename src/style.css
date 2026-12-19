@@ -937,3 +937,4 @@ dialog summary{color:#f4d592;cursor:pointer;margin:10px 0}
 .atlas button.chosen{background:#f1cc85;color:#342313}
 [data-key=atlas]{color:#ffda8c;margin-right:5px}
 @media(max-width:460px){[data-key=atlas],[data-key=road]{font-size:12px;padding:6px}}
+.branch{display:block;width:100%;margin-top:6px;text-align:left;white-space:normal}

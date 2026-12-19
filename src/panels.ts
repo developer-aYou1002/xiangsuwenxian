@@ -195,7 +195,7 @@ ${["诛魔阵 +18% 攻", "御雷阵 +20% 血"].map((n, j) => button("rite", j + 
 }`;
 }
 export function panel(s: State, key: string, i: number) {
-  if (["atlas", "engrave", "pin", "sail", "homeward"].includes(key))
+  if (["atlas", "secret", "engrave", "pin", "sail", "homeward"].includes(key))
     return mapPanel(s, key, i);
   if (key === "domain") {
     selectField(s, i);

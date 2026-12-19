@@ -1,3 +1,4 @@
+import { secrets, omen, weaken } from "./secrets.ts";
 import { tribute, sealBonus, collectLocal } from "./tribute.ts";
 import { atlas, terrain, lands, route, openLand } from "./atlas.ts";
 import { domain, incarnate, shelter } from "./domain.ts";
@@ -122,6 +123,7 @@ export function fresh() {
     ...domain(),
     ...atlas(),
     ...tribute(),
+    ...secrets(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -414,8 +416,16 @@ function reward(s: State): Event {
   if (chief) {
     if (s.region) {
       const i = s.region - 1;
+      const known = omen(s, i);
       s.conquests[i]++;
-      msg.trial = lands[i] + " ×" + s.conquests[i] + " · " + msg.trial;
+      const found = !known && omen(s, i);
+      msg.trial =
+        lands[i] +
+        " ×" +
+        s.conquests[i] +
+        " · " +
+        msg.trial +
+        (found ? " · 发现奇遇" : "");
       travel(
         s,
         s.stage,
@@ -600,7 +610,11 @@ function step(s: State): Event | undefined {
         guard(
           s,
           defender,
-          attune(s, affixHit(s, shelter(s, rawHit), danger(s).hp), true),
+          attune(
+            s,
+            affixHit(s, shelter(s, weaken(s, rawHit)), danger(s).hp),
+            true,
+          ),
         ),
       ),
     );

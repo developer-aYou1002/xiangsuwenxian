@@ -57,3 +57,27 @@ test("十地特产互不串流，地印扣料、封顶并持久加成", () => {
   assert.ok(engrave(s, 9));
   assert.ok(!engrave(s, 9));
 });
+import { decide, omen, weaken } from "../../src/secrets.ts";
+test("十个隐藏事件按讨伐次数和地印解锁，分支互斥且收益落地", () => {
+  const s = old();
+  s.auto = false;
+  for (let i = 0; i < 10; i++) {
+    assert.ok(w.explore(s, i));
+    assert.ok(!decide(s, i, 1));
+    for (let t = 0; t < 36000 && s.conquests[i] < 3; t++) w.tick(s);
+    assert.equal(omen(s, i), i % 2 === 0);
+    engrave(s, i);
+    const other = structuredClone(s),
+      n = s.goods[i];
+    assert.ok(decide(s, i, 1));
+    assert.ok(!decide(s, i, 2));
+    assert.ok(decide(other, i, 2));
+    for (let t = 0; t < 36000 && s.conquests[i] < 4; t++) {
+      w.tick(s);
+      w.tick(other);
+      if (other.wave === 3) assert.equal(weaken(other, 100), 85);
+    }
+    assert.equal(s.goods[i], n + 3 + 5);
+    restore(backup(s));
+  }
+});

@@ -26,7 +26,12 @@ export function sealBonus(s: State) {
 export function collectLocal(s: State) {
   if (!s.region) return "";
   const i = s.region - 1,
-    n = s.wave === 3 ? 3 + s.rank : s.wave === 2 ? 1 : 0;
+    n =
+      s.wave === 3
+        ? 3 + s.rank + Number(s.choices[i] === 1)
+        : s.wave === 2
+          ? 1
+          : 0;
   s.goods[i] += n;
   return n ? goods[i] + " +" + n : "";
 }
@@ -43,6 +48,6 @@ export function tributePanel(s: State, i: number) {
   const k = boosts[i],
     n = s.seals[i],
     cost = price(n);
-  return `<article>${goods[i]} × ${s.goods[i]} · 地印 ${n}/3 <p>第三波掉 1，首领掉 ${3 + s.rank}。每级永久提升${names[k]} ${units[k]}${k === 3 ? "%" : ""}，各地叠加。</p>
+  return `<article>${goods[i]} × ${s.goods[i]} · 地印 ${n}/3 <p>第三波掉 1，首领掉 ${3 + s.rank + Number(s.choices[i] === 1)}。每级永久提升${names[k]} ${units[k]}${k === 3 ? "%" : ""}，各地叠加。</p>
  <button data-do="extra" data-key="engrave" data-i="${i}" ${!cost || s.goods[i] < cost ? "disabled" : ""}>${cost ? "刻印 · " + cost + " 份" : "地印圆满"}</button></article>`;
 }
