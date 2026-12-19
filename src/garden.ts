@@ -89,6 +89,6 @@ export function production(s: State) {
        `<div class="actions">田 ${i + 1} ${v ? button("pick", i, seeds[v - 1] + " · " + (left(s.ripe[i]) ? left(s.ripe[i]) + " 秒" : "收获"), !left(s.ripe[i])) : seeds.map((n, j) => button("plant", 2 * i + j, n + " " + prices[j] + "铜", s.gold >= prices[j])).join("")}</div>`,
    )
    .join("")}</article>
- <article><b>炼丹房 · 破军加攻 ${s.elixirPower}/12</b><p>出炉后收丹生效，声望 +1。回春丹可在「道友 → 策略」设置自动服用。</p>
+ <article><b>炼丹房 · 破军加攻 ${s.elixirPower}/12</b><p>出炉后收丹生效，声望 +1。回春丹可在「道友 → 自动战斗」设置自动服用。</p>
  ${s.batch ? button("bottle", 0, recipes[s.batch - 1] + " · " + (wait ? wait + " 秒" : "收丹"), !wait) : recipes.map((r, k) => `<div class="actions">${button("mix", k, r, canBrew(s, k))}<small>${herbCost[k]} 草 · ${lotusCost[k]} 莲 · ${seconds[k]} 秒</small></div>`).join("")}</article>`;
 }

@@ -1,3 +1,4 @@
+import { mountain } from "./mountain.ts";
 import { garden } from "./garden.ts";
 import { guild } from "./guild.ts";
 import { layout } from "./layout.ts";
@@ -139,6 +140,7 @@ export function fresh() {
     ...layout(),
     ...guild(),
     ...garden(),
+    ...mountain(),
     ...growth(),
     ...formation(),
     ...fightState(),

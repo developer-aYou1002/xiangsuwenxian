@@ -177,3 +177,41 @@ test("灵田、炼丹扣料、暂停、离线计时、收丹效果和领取防�
   tend(s, "bottle", 0);
   assert.equal(s.medicine, n + 5);
 });
+import { defend } from "../../src/mountain.ts";
+test("筑阵资源、留守加成、阵法切换、守山与兽潮联动", () => {
+  const s = veteran();
+  assert.ok(!defend(s, "buildWard", 0));
+  manageGuild(s, "found", 0, "问仙宗");
+  for (let i = 0; i < 2; i++) manageGuild(s, "recruit", 0);
+  manageGuild(s, "send", 1);
+  const blank = structuredClone(s),
+    ore = s.ore;
+  assert.ok(defend(s, "buildWard", 0));
+  assert.equal(s.ore, ore - 4);
+  assert.ok(!defend(s, "buildWard", 0));
+  const team = structuredClone(s);
+  surge(blank, 20);
+  surge(team, 20);
+  assert.ok(team.fortMax > blank.fortMax + 50);
+  defend(s, "stance", 2);
+  assert.ok(defend(s, "guardHill", 0));
+  assert.equal(s.wardens, 1);
+  assert.equal(s.force, Math.ceil(blank.force * 1.2) + 5);
+  assert.ok(!defend(s, "stance", 1));
+  for (let i = 0; i < 500 && s.venture; i++) {
+    w.tick(s);
+    if (i % 10 === 0) restore(backup(s));
+  }
+  assert.equal(s.defenses, 1);
+  assert.equal(s.renown, 5);
+  assert.equal(s.guardWave + s.wardens, 0);
+  assert.ok(manageGuild(s, "expand", 0));
+  assert.ok(defend(s, "buildWard", 0));
+  defend(s, "stance", 3);
+  surge(s, 20);
+  s.fort -= 100;
+  s.clockwise = 19;
+  const hp = s.fort;
+  w.tick(s);
+  assert.ok(s.fort > hp);
+});

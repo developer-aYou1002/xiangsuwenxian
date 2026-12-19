@@ -152,6 +152,16 @@ try {
     const xp = (await read(p)).xp;
     await hall("bottle");
     assert.equal((await read(p)).xp, xp + 300);
+    await hall("facility", 2);
+    await hall("buildWard");
+    await hall("stance", 2);
+    await view(p, "rampart" + width);
+    await hall("guardHill");
+    await view(p, "hill" + width);
+    await click(p, "#pause");
+    await skip(p, 120);
+    await click(p, "#pause");
+    assert.equal((await read(p)).defenses, 1);
     await p.close();
   }
   assert.deepEqual(errors, []);

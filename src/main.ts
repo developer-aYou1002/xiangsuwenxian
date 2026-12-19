@@ -586,7 +586,12 @@ function action(b: HTMLButtonElement) {
         );
         return;
       }
-      const pos = dialog.scrollTop;
+      if (b.dataset.act === "guardHill" && s.venture === 7) {
+        dialog.close();
+        el("field").scrollIntoView({ block: "center" });
+        break;
+      }
+      const pos = b.dataset.act === "facility" ? 0 : dialog.scrollTop;
       popup(hallPanel(s), "guild");
       dialog.scrollTop = pos;
       break;

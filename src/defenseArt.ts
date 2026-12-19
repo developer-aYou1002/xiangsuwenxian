@@ -16,11 +16,28 @@ export function defenseArt(scene: Phaser.Scene) {
     stage.setVisible(!!s.venture);
     if (!s.venture) return;
     bg.setFrame(
-      s.venture === 6 ? [0, 6, 9][s.leg] : [0, 2, 4, 1, 7, 3][s.venture],
+      s.venture === 6 ? [0, 6, 9][s.leg] : [0, 2, 4, 1, 7, 3, 0, 0][s.venture],
     );
     g.clear().fillStyle(0x0c203b, 0.35).fillRect(0, 0, 960, 320);
     paintTiles(g, s);
     const t = s.clockwise;
+    if (s.rampart && [1, 7].includes(s.venture)) {
+      const tint = [0, 0xffce64, 0xff795c, 0x70ffba][s.stanceMode];
+      g.lineStyle(4, tint, 0.7).strokeEllipse(120, 185, 210, 221);
+      for (let j = 0; j < 8; j++) {
+        const a = t * 0.035 + (j * Math.PI) / 4,
+          x = 120 + 105 * Math.cos(a),
+          y = 185 + 110 * Math.sin(a);
+        g.fillStyle(tint, 0.85).fillTriangle(
+          x - 8,
+          y + 6,
+          x + 8,
+          y + 6,
+          x,
+          y - 10,
+        );
+      }
+    }
     if (s.venture === 3) {
       const x = 36 + s.depth * 54 + Math.min(50, t);
       g.fillStyle(0x331d28)

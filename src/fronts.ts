@@ -56,6 +56,8 @@ export function condition(s: State) {
       return "第 " + (s.depth + 1) + " 段 · 车 " + s.wagon;
     case 4:
       return ((100 - s.clockwise) / 10).toFixed(1) + " 秒";
+    case 7:
+      return "第 " + (s.guardWave + 1) + "/3 波 · 留守 " + s.wardens + " 人";
     case 5:
       return "禁术";
     default:

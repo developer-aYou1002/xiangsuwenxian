@@ -1,3 +1,4 @@
+import { empower, protectedHill, pulseWard } from "./mountain.ts";
 import { marchEnemy } from "./layout.ts";
 import { clearPath, nextLeg } from "./labyrinth.ts";
 import { condition, passed } from "./fronts.ts";
@@ -36,6 +37,7 @@ export const missions = [
   "疾风限时",
   "禁术铁牢",
   "浮屿秘境",
+  "山门保卫战",
 ];
 export const sizes = [20, 30, 40, 50];
 export const remaining = (s: State) => s.swarm.filter(Boolean).length;
@@ -90,6 +92,7 @@ export function enlist(s: State, kind: number) {
       s.armor += Math.floor(a.def / 5);
     }
   });
+  empower(s);
   s.fort = s.fortMax;
 }
 export function deploy(s: State, n: number, strength: number) {
@@ -111,6 +114,7 @@ export function surge(s: State, n: number) {
 }
 export function finish(s: State, result: number, prize = 0) {
   if (s.venture === 6) clearPath(s);
+  s.guardWave = s.wardens = 0;
   s.depth = 0;
   s.wagon = 0;
   s.lastQuest = s.venture;
@@ -148,6 +152,7 @@ function strike(s: State) {
 export function siegeTick(s: State) {
   if (s.fork) return;
   s.clockwise++;
+  pulseWard(s);
   if (s.assist && s.clockwise % 10 === 0) {
     if (!s.blast) castOrder(s, false);
     if (s.march.some((n, i) => n < 100 && s.swarm[i])) castOrder(s, true);
@@ -156,6 +161,10 @@ export function siegeTick(s: State) {
   if (s.blast) s.blast--;
   if (s.freeze) s.freeze--;
   if (!s.swarm.some(Boolean)) {
+    if (s.venture === 7) {
+      protectedHill(s);
+      return;
+    }
     if (s.venture === 6) {
       nextLeg(s);
       return;
