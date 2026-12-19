@@ -913,3 +913,8 @@ dialog .actions {
 .metrics td:last-child{color:#f1cc80}
 .cast2 {background-image:url("./art/allies0.webp")}
 .cast3 {background-image:url("./art/allies1.webp")}
+#combat{display:flex;align-items:center;gap:6px;margin:9px 0;flex-wrap:wrap}
+#combat button{font-size:13px;padding:6px 10px}
+#combat button[data-do=cast]:enabled{color:#ffdc88;border-color:#937548}
+#battleInfo{flex:1;font-size:13px;color:#b5d9ce}
+@media(max-width:680px){#combat{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#combat button{padding:4px 1px;font-size:12px}#autoCast{grid-column:3;grid-row:1}#battleInfo{text-align:center;font-size:11px}}

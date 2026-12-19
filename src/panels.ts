@@ -1,3 +1,4 @@
+import { heroInterval } from "./heroSkills.ts";
 import {
   workshop,
   markFor,
@@ -157,6 +158,7 @@ let owner = 0,
   category = 0;
 const members = ["主角", ...companions.map((c) => c[0])];
 export function panel(s: State, key: string, i: number) {
+  if (key === "war") return war(s);
   if (["beasts", "trap", "untrap", "hatch", "follow", "evolve"].includes(key)) {
     if (key === "trap") setTrap(s, i);
     if (key === "untrap" && s.trap) {
@@ -512,4 +514,7 @@ function lineup(s: State) {
     .join(
       "",
     )}</div><p>近战优先前排高仇恨，红绫在前排可吸引火力。灯、剑灵优先后排，赤羽鹤追击残血。</p>`;
+}
+function war(s: State) {
+  return `<h2>战法</h2><article><b>主角 · 出手间隔 ${heroInterval(s) / 10} 秒</b><p>凌云步、步履与经脉合计每四级缩短 0.1 秒，最低 0.8 秒。点击技能预约下一击，再点取消。自动施法优先半血回元、首领封招，再用裂空斩。</p><p>裂空斩 · 追加一次攻击，4 秒<br>回元诀 · 回复 25% 气血，8 秒<br>镇魔印 · 封招一次，6.5 秒</p></article>`;
 }

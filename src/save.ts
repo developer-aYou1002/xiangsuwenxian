@@ -1,3 +1,4 @@
+import { heroSkills, validSkills } from "./heroSkills.ts";
 import { wardrobeState, validWardrobe } from "./wardrobe.ts";
 import { creation, validCreation } from "./creation.ts";
 import { expand, legends, validLegends } from "./legends.ts";
@@ -90,6 +91,7 @@ export function restore(text: string): State {
     legends(),
     creation(),
     wardrobeState(),
+    heroSkills(),
     growth(),
     formation(),
     fightState(),
@@ -133,6 +135,7 @@ export function restore(text: string): State {
         "due",
         "scrolls",
         "presets",
+        "heroCD",
         "threat",
         "wounds",
         "cooldown",
@@ -175,6 +178,7 @@ export function restore(text: string): State {
     !validLegends(s) ||
     !validCreation(s) ||
     !validWardrobe(s) ||
+    !validSkills(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

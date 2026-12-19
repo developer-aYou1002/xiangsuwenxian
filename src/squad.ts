@@ -55,12 +55,14 @@ export function act(
   heroMax: () => number,
   enemyMax: () => number,
   deer: boolean,
+  heroReady = false,
 ): Event | undefined {
   for (const id of s.team)
     if (alive(s, id) && s.cooldown[id - 1]) s.cooldown[id - 1]--;
   if (
     s.phase < 6 ||
     s.phase >= 16 ||
+    heroReady ||
     s.phase === 12 ||
     (!s.enemy && !s.flank.some(Boolean))
   )

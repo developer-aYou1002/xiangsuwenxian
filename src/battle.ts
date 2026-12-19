@@ -135,7 +135,8 @@ export class Battle extends Phaser.Scene {
       a.y = (i * 51 + this.clock / 50) % 273;
       a.rotation = this.clock / 600 + i;
     });
-    this.pose(p, t);
+    const age = s.elapsedTicks - s.lastSwing;
+    this.pose(s.lastSwing && age < 4 && p >= 6 ? 12 + age : p, t);
     this.enemyPose(f, p, t);
     this.status(f);
     this.spells(f, p + t / 100);

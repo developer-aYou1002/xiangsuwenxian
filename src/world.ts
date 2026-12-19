@@ -1,3 +1,4 @@
+import { readyHero, heroInterval, activate, heroSkills } from "./heroSkills.ts";
 import { wearDown, wardrobeState } from "./wardrobe.ts";
 import { perform, creation } from "./creation.ts";
 import { legends } from "./legends.ts";
@@ -87,6 +88,7 @@ export function fresh() {
     ...legends(),
     ...creation(),
     ...wardrobeState(),
+    ...heroSkills(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -164,6 +166,7 @@ export function guardHP(s: State) {
 }
 export function spawn(s: State) {
   Object.assign(s, encounter());
+  s.swing = 0;
   s.threat.fill(0);
   s.focused = 0;
   s.sealNext = false;
@@ -333,20 +336,25 @@ export function tick(s: State): Event | undefined {
   s.phase++;
   prepare(s, () => stats(s).hp);
 
+  const ready = readyHero(s);
   if (s.hp && s.team.some(Boolean)) {
     const ally = act(
       s,
       () => stats(s).hp,
       () => danger(s).hp,
       monster(s) === 3,
+      ready,
     );
     if (ally) return ally;
   }
-  if (s.phase === 12) {
+  if (ready) {
+    s.swing = heroInterval(s);
+    s.lastSwing = s.elapsedTicks;
     const before = enemyLife(s),
       life = teamLifeDelta(s);
     const hero = stats(s);
     const critical = (++s.turn * 37) % 100 < hero.crit;
+    const active = activate(s, hero.hp, hero.atk);
     const kit = loadout(s);
     const [fire, , storm, heal, general] = kit.special;
     const extra =
@@ -355,6 +363,7 @@ export function tick(s: State): Event | undefined {
       (boss(s) ? general * 6 + kit.pierce : 0);
     const blessing = pulse(s, 0, hero.hp);
     const base =
+      active +
       blessing.damage +
       extra +
       strike(s, hero.atk * (critical ? 2 : 1), hero.hp);
@@ -387,6 +396,8 @@ export function tick(s: State): Event | undefined {
     s.totals[0] += before - enemyLife(s);
     s.totals[s.front.length] += teamLifeDelta(s) - life;
     if (chief) transition(s, deer, danger(s).hp);
+    if (!s.enemy && !s.flank.some(Boolean) && (s.phase < 12 || s.phase > 16))
+      s.phase = 12;
     return { type: "hit", amount, critical };
   }
   if (s.phase === 16) {

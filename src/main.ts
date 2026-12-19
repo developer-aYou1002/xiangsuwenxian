@@ -1,3 +1,4 @@
+import { techniques, queue, heroInterval } from "./heroSkills.ts";
 import "./style.css";
 import { report, warning as bossWarning } from "./chiefs.ts";
 import { pathsInfo } from "./paths.ts";
@@ -288,6 +289,21 @@ function render() {
     n = w.need(s);
   el("field").classList.toggle("squad", s.team.some(Boolean));
   const skin = look(s) - 1;
+  text("autoCast", s.autoCast ? "自动施法 ✓" : "手动施法");
+  techniques.forEach((name, i) => {
+    const b = el("cast" + i) as HTMLButtonElement;
+    b.disabled = !!s.heroCD[i];
+    text(
+      b.id,
+      name +
+        (s.heroCD[i]
+          ? " " + (s.heroCD[i] / 10).toFixed(1)
+          : s.queued === i + 1
+            ? " ✓"
+            : ""),
+    );
+  });
+  text("battleInfo", "攻速 " + heroInterval(s) / 10 + " 秒");
   text("skin", skins[skin]);
   text("pathChoice", s.path ? pathsInfo[s.path][0] : "流派");
   const pic = document.querySelector(".portrait")!;
@@ -444,6 +460,12 @@ function action(b: HTMLButtonElement) {
           if (next || b.dataset.section) dialog.scrollTop = 0;
         } else dialog.close();
       }
+      break;
+    case "cast":
+      queue(s, i);
+      break;
+    case "autoCast":
+      s.autoCast = !s.autoCast;
       break;
     case "compact":
       s.compact = !s.compact;
