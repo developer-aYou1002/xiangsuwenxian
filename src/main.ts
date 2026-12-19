@@ -297,6 +297,14 @@ function tool(id: string, icon: keyof typeof icons, label: string) {
     '<svg viewBox="0 0 24 24"><path d="' + icons[icon] + '"/></svg>';
 }
 function hint() {
+  if (s.trial)
+    return s.paused
+      ? "点击右上角继续，恢复渡劫。"
+      : "渡劫中 · 装备与护法变动下次生效。";
+  if (s.resolve)
+    return (
+      "上次渡劫未成，定力使攻血提高 " + s.resolve * 15 + "%。可备战后重试。"
+    );
   if (w.gate(s) > s.unlocked)
     return "突破需要通过第 " + w.gate(s) + " 关。修为可继续积累。";
   if (s.jade < crystals(s))
@@ -378,7 +386,10 @@ function render() {
     s.xp < n ||
     s.unlocked < w.gate(s) ||
     s.jade < crystals(s);
-  text("ascend", n ? "突破" : "已飞升");
+  text(
+    "ascend",
+    s.trial ? "渡劫中" : n ? (s.level >= 5 ? "渡劫" : "突破") : "已飞升",
+  );
   text("area", "第 " + String(s.stage + 1).padStart(2, "0") + " 关");
   text(
     "place",

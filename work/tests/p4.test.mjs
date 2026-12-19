@@ -135,3 +135,18 @@ test("分身随境界增加、两域互斥，实战命中计入主角战报", ()
   assert.ok(s.totals[0] > 0);
   assert.deepEqual(restore(backup(s)), s);
 });
+import { change } from "../../src/difficulty.ts";
+test("入劫锁定难度与原关卡，进阶难度强化心魔及劫雷", () => {
+  const a = w.fresh();
+  Object.assign(a, { level: 6, xp: 1800, jade: 2, unlocked: 9 });
+  const b = structuredClone(a);
+  assert.ok(change(b, 3, w.travel));
+  for (const s of [a, b]) {
+    assert.ok(w.breakthrough(s));
+    assert.ok(!change(s, 2, w.travel));
+    assert.ok(!w.travel(s, 2));
+    assert.ok(!w.challenge(s, 1));
+    assert.equal(s.stage, 0);
+  }
+  assert.ok(b.shadow > a.shadow && b.blow > a.blow);
+});

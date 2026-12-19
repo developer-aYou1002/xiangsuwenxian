@@ -282,7 +282,8 @@ export function equip(s: State, i: number, tier: number) {
   return true;
 }
 export function travel(s: State, to: number, result = 3) {
-  if (!Number.isInteger(to) || to < 0 || to > s.unlocked) return false;
+  if (s.trial || !Number.isInteger(to) || to < 0 || to > s.unlocked)
+    return false;
   wearDown(s);
   closeBattle(s, result);
   s.mode = 0;
@@ -300,6 +301,7 @@ export function travel(s: State, to: number, result = 3) {
 }
 export function challenge(s: State, mode: number) {
   if (
+    s.trial ||
     !s.unlocked ||
     ![1, 2].includes(mode) ||
     s.mode ||

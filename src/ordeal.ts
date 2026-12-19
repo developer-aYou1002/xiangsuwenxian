@@ -34,6 +34,10 @@ export function validOrdeal(s: State) {
     s.shadow <= s.shadowMax
   );
 }
+export const pressure = (s: State) => ({
+  life: s.rank * 20,
+  damage: s.rank * 15,
+});
 export function begin(
   s: State,
   hero: { atk: number; hp: number; def: number },
@@ -47,8 +51,15 @@ export function begin(
   s.power = Math.floor(
     (hero.atk * (100 + bonus.attack + s.resolve * 15)) / 100,
   );
-  s.shadow = s.shadowMax = 420 + n * 145;
-  s.blow = Math.max(20, 58 + n * 7 - Math.floor(hero.def * 0.65));
+  const scale = pressure(s);
+  s.shadow = s.shadowMax = Math.ceil(
+    ((420 + n * 145) * (100 + scale.life)) / 100,
+  );
+  s.blow = Math.ceil(
+    (Math.max(20, 58 + n * 7 - Math.floor(hero.def * 0.65)) *
+      (100 + scale.damage)) /
+      100,
+  );
   return true;
 }
 export const ready = (s: State) =>
