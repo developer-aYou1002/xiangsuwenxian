@@ -232,6 +232,28 @@ export class Battle extends Phaser.Scene {
     // 装备品阶随角色显示，功法层数改变杖气的重数。
     const [weapon, armor, jewel] = s.worn;
     const colors = [0xb4ffed, 0x79ffa8, 0x89d5ff, 0xffd479];
+    if (s.pet) {
+      const x = heroX - 48 + Math.max(0, 1 - Math.abs(t - 11) / 2) * 150,
+        y = 136 + Math.sin(this.clock / 300) * 8;
+      g.fillStyle(0xcffffb)
+        .fillCircle(x, y, 12)
+        .fillTriangle(x - 11, y, x - 12, y - 18, x, y - 8)
+        .fillTriangle(x + 11, y, x + 12, y - 18, x, y - 8);
+      g.fillStyle(0x112838).fillRect(x + 3, y - 4, 4, 5);
+    }
+    if (
+      s.inner === 0 &&
+      t >= 12 &&
+      t < 14 &&
+      (s.meridian || s.school.includes(6))
+    )
+      for (let i = 0; i < 5; i++)
+        g.lineStyle(3, 0xafecff).lineBetween(
+          this.mob.x - 50 + i * 15,
+          95,
+          this.mob.x + i * 10,
+          224,
+        );
     if (armor)
       g.lineStyle(2, colors[armor], 0.75).strokeEllipse(
         this.hero.x,
@@ -331,6 +353,7 @@ export class Battle extends Phaser.Scene {
       .setPosition(this.mob.x, y - 14);
     for (const x of [this.hero.x, this.mob.x])
       g.fillStyle(0x081e20, 0.38).fillEllipse(x, ground, 87, 12);
+    this.meter(this.hero.x, ground - 102, [s.inner / 100, 0x86c4ff, 84]);
     this.meter(this.hero.x, ground - 110, [s.hp / stats(s).hp, 0x64edb1, 84]);
     this.meter(this.mob.x, y, [
       s.enemy / danger(s).hp,

@@ -1,4 +1,5 @@
 import { companions, party, price } from "./journey.ts";
+import { train, traits, books, ranks, roots, effects } from "./training.ts";
 import type { State } from "./world.ts";
 import { skins, requirements, choose, look, unlocked } from "./journey.ts";
 export function portrait(i: number) {
@@ -31,6 +32,26 @@ function wardrobe(s: State) {
   );
 }
 export function panel(s: State, key: string, i: number) {
+  if (
+    [
+      "arts",
+      "book",
+      "mount",
+      "fuse",
+      "meridian",
+      "root",
+      "home",
+      "pills",
+      "pet",
+      "craft",
+      "cave",
+    ].includes(key)
+  ) {
+    train(s, key, i);
+    return ["home", "pills", "pet", "craft", "cave"].includes(key)
+      ? home(s)
+      : library(s);
+  }
   if (["team", "invite", "swap", "gift"].includes(key)) {
     party(s, key, i);
     return team(s);
@@ -52,4 +73,44 @@ function team(s: State) {
       })
       .join("")
   );
+}
+function option(s: State, key: string, i: number, label: string) {
+  return button(key, i, label, train(structuredClone(s), key, i));
+}
+function upgrade(s: State, key: "cave" | "meridian", name: string) {
+  return option(
+    s,
+    key,
+    0,
+    name +
+      " " +
+      s[key] +
+      (s[key] < 6 ? " ↑ " + 100 * (s[key] + 1) ** 2 + " 铜" : " 已满"),
+  );
+}
+function home(s: State) {
+  const a = traits(s);
+  return `<h2>洞府</h2><p>铜钱 ${s.gold} · 药草 ${s.herbs} · 玄铁 ${s.ore}<br>每两次击杀采药 ${1 + s.cave} 株，首领掉落玄铁。悟性使每次击杀额外获得 ${a.insight} 修为。</p>
+${upgrade(s, "cave", "扩建 · 采药与悟性")}
+<article>丹房与灵兽<p>淬体丹永久增加 15 气血。灵狐每阶追加 4 伤害。</p><div class="actions">${option(s, "pills", 0, "炼丹 " + s.pills + "/6 · 4 草")}${option(s, "pet", 0, "灵狐 " + s.pet + "/6 · 6 草")}</div></article>
+<article>炼器 · 云纹套装 ${a.sets} 阶<p>锻成自动穿戴。三件齐升每阶再加 5 攻、1 防，福缘 ${a.luck}% 额外得铁。</p>${["发冠 · 防御 +2", "步履 · 闪避 +2% 身法 +3", "腰带 · 气血 +24"].map((n, i) => "<p>" + n + "　" + option(s, "craft", i, "+" + s.craft[i] + (s.craft[i] < 6 ? " ↑ " + (s.craft[i] + 1) + " 铁" : " 已满")) + "</p>").join("")}</article>`;
+}
+function library(s: State) {
+  const a = traits(s);
+  return `<h2>藏经阁</h2><p>铜钱 ${s.gold} · 玄铁 ${s.ore} · 闪避 ${a.dodge}%<br>每击积蓄 ${20 + a.speed} 内力，满百自动释放。每通一脉加 2 攻、1 身法、4 爆发伤害。</p>
+${upgrade(s, "meridian", "通脉")}
+<p>武者可择灵根 · 每次 80 铜</p><div class="actions">${roots
+    .slice(1)
+    .map((name, i) =>
+      option(s, "root", i + 1, (s.root === i + 1 ? "✓ " : "") + name),
+    )
+    .join("")}</div>
+<p>任选两门装配。宗师携两门三层武学，可融合，双修时爆发追加半次攻击。</p>
+${option(s, "fuse", 0, s.fusion ? "已融会" : "融合 · 5 铁")}
+${books
+  .map((name, i) => {
+    const v = s.manual[i];
+    return `<article><b>${name} · ${ranks[v]}</b><p>${effects[i]}</p><div class="actions">${option(s, "book", i, i > s.unlocked ? "通关第 " + i + " 关" : v === 6 ? "圆满" : "研习 " + 40 * (1 + v) ** 2 + " 铜")}${option(s, "mount", i, s.school.includes(i + 1) ? "卸下" : "装配")}</div></article>`;
+  })
+  .join("")}`;
 }

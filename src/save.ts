@@ -1,3 +1,4 @@
+import { training, validTraining } from "./training.ts";
 import { journey, validJourney } from "./journey.ts";
 import {
   rearLimit,
@@ -43,6 +44,7 @@ export function restore(text: string): State {
   if (!("skin" in s)) Object.assign(s, journey());
   if (!("bond" in s)) Object.assign(s, journey(), { skin: s.skin });
   if (!("pierced" in s)) s.pierced = 0;
+  if (!("ore" in s)) Object.assign(s, training());
   const fields = Object.entries(fresh());
   if (Object.keys(s).length !== fields.length) throw Error("存档版本不匹配");
   for (const [k, sample] of fields) {
@@ -69,6 +71,7 @@ export function restore(text: string): State {
       throw Error("存档数据异常");
   }
   if (
+    !validTraining(s) ||
     !validJourney(s) ||
     !validNumbers(s) ||
     s.worn.some((v: number, i: number) => v > s.found[i])

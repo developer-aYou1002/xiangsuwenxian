@@ -56,3 +56,31 @@ test("六层破竹诀后排承伤，切关清空，不贯穿首领", () => {
   s.wave = 2;
   assert.equal(w.rearLimit(s), 0);
 });
+import { train, traits, strike } from "../../src/training.ts";
+test("炼器、丹药、灵兽、经脉与融合有成本和效果", () => {
+  const s = w.fresh();
+  for (const k of ["pills", "pet", "craft", "book", "root", "cave", "meridian"])
+    assert.ok(!train(s, k, 0));
+  s.gold = 50000;
+  s.ore = 8;
+  s.herbs = 10;
+  s.level = 2;
+  s.unlocked = 4;
+  for (let i = 0; i < 3; i++) assert.ok(train(s, "craft", i));
+  assert.equal(traits(s).sets, 1);
+  for (const k of ["pills", "pet", "root", "cave", "meridian"])
+    assert.ok(train(s, k, 1));
+  assert.equal(s.herbs, 0);
+  for (const i of [0, 4]) {
+    for (let n = 0; n < 3; n++) assert.ok(train(s, "book", i));
+    assert.ok(train(s, "mount", i));
+  }
+  assert.ok(train(s, "fuse", 0));
+  assert.equal(s.ore, 0);
+  s.inner = 99;
+  assert.equal(strike(s, 20, w.stats(s).hp), 44);
+  assert.equal(s.inner, 0);
+  assert.equal(s.poison, 6);
+  assert.deepEqual(restore(backup(s)), s);
+  assert.throws(() => restore(backup({ ...s, craft: [7, 1, 1] })));
+});

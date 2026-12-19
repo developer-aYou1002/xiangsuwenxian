@@ -1,4 +1,5 @@
 import { journey, assist } from "./journey.ts";
+import { traits, training, strike } from "./training.ts";
 export const foes = [
   "竹叶精",
   "暮影狼",
@@ -48,6 +49,7 @@ export function fresh() {
   return {
     version: 1,
     ...journey(),
+    ...training(),
     time: Date.now(),
     stage: 0,
     unlocked: 0,
@@ -79,9 +81,9 @@ export const monster = (s: State) => stages[s.stage][s.wave];
 export function stats(s: State) {
   const [weapon, armor, jewel] = s.worn.map((tier, i) => tier * 2 + s.forge[i]);
   return {
-    atk: 10 + s.level * 6 + weapon * 3 + s.skill[0] * 4,
-    hp: 100 + s.level * 30 + armor * 18 + s.skill[1] * 20,
-    def: armor + s.level * 2 + Math.floor(s.skill[1] / 2),
+    atk: 10 + traits(s).power + s.level * 6 + weapon * 3 + s.skill[0] * 4,
+    hp: 100 + traits(s).life + s.level * 30 + armor * 18 + s.skill[1] * 20,
+    def: traits(s).guard + armor + s.level * 2 + Math.floor(s.skill[1] / 2),
     crit: Math.min(80, 5 + jewel * 3 + s.skill[2] * 4),
   };
 }
@@ -135,6 +137,7 @@ export function travel(s: State, to: number) {
   if (!Number.isInteger(to) || to < 0 || to > s.unlocked) return false;
   s.stage = to;
   s.wave = 0;
+  s.poison = 0;
   s.pierced = 0;
   s.phase = 0;
   s.enemy = danger(s).hp;
@@ -150,7 +153,12 @@ export type Event = {
 function reward(s: State): Event {
   s.phase = 0;
   const chief = boss(s);
-  const value = (s.stage + 1) * (chief ? 20 : 5);
+  const { luck, insight } = traits(s);
+  const value = (s.stage + 1) * (chief ? 20 : 5) + insight;
+  s.poison = 0;
+  if (chief) s.ore += 1 + zone(s);
+  if (s.kills % 2 === 1) s.herbs += 1 + s.cave;
+  if ((s.kills * 37) % 100 < luck) s.ore++;
   s.kills++;
   s.xp += value;
   s.gold += value * 2;
@@ -185,7 +193,8 @@ export function tick(s: State): Event | undefined {
   if (s.phase === 12) {
     const hero = stats(s);
     const critical = (++s.turn * 37) % 100 < hero.crit;
-    const amount = hero.atk * (critical ? 2 : 1) + assist(s, hero.hp);
+    const amount =
+      strike(s, hero.atk * (critical ? 2 : 1), hero.hp) + assist(s, hero.hp);
     s.pierced = Math.min(rearLimit(s), s.pierced + Math.floor(amount / 2));
     s.enemy = Math.max(0, s.enemy - amount);
     return { type: "hit", amount, critical };
@@ -193,7 +202,8 @@ export function tick(s: State): Event | undefined {
   if (s.phase === 16) {
     if (!s.enemy) return reward(s);
     const amount =
-      s.team.includes(4) && s.turn % 4 === 0
+      (s.team.includes(4) && s.turn % 4 === 0) ||
+      (s.turn * 53) % 100 < traits(s).dodge
         ? 0
         : Math.max(1, danger(s).atk - stats(s).def);
     s.hp = Math.max(0, s.hp - amount);
