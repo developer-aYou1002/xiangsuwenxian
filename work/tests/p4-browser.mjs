@@ -64,7 +64,17 @@ try {
     await click(p, '[data-key="road"]');
     assert.match(await p.innerText("dialog"), /炼气九层/);
     await view(p, "road" + width);
-    await click(p, 'dialog .close');
+    await click(p, "dialog .close");
+    await click(p, "#settings");
+    p.once("dialog", (d) => d.accept());
+    await p.setInputFiles("#restore", "work/tests/party-save.json");
+    await p.waitForFunction(
+      () => document.querySelector("#realm").textContent === "飞升",
+    );
+    await click(p, '[data-key="road"]');
+    await click(p, '[data-key="rite"][data-i="1"]');
+    assert.equal((await read(p)).sigil, 1);
+    await view(p, "altar" + width);
     await p.close();
   }
   assert.deepEqual(errors, []);

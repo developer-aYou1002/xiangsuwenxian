@@ -1,3 +1,4 @@
+import { rites, crystals } from "./rites.ts";
 import { cultivation, need, gate, insight } from "./realms.ts";
 import { amplify, deflect, arrays } from "./arrays.ts";
 import { coolPairs, protect, combos } from "./combos.ts";
@@ -112,6 +113,7 @@ export function fresh() {
     ...combos(),
     ...arrays(),
     ...cultivation(),
+    ...rites(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -225,7 +227,9 @@ export function rearLimit(s: State) {
 export { need, gate };
 export function breakthrough(s: State) {
   const n = need(s);
-  if (!n || s.xp < n || s.unlocked < gate(s)) return false;
+  if (!n || s.xp < n || s.unlocked < gate(s) || s.jade < crystals(s))
+    return false;
+  s.jade -= crystals(s);
   s.xp -= n;
   if (s.level === 7 && s.late < 4) s.late++;
   else {
@@ -314,6 +318,7 @@ function reward(s: State): Event {
   );
   s.poison = 0;
   if (chief) {
+    s.jade += 1 + zone(s);
     s.ore += 1 + zone(s) + s.rank;
     s.dust += s.rank * 2;
     if (!s.mode) s.best[s.rank] = Math.max(s.best[s.rank], s.stage + 1);

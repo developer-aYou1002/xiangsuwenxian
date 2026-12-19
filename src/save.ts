@@ -1,3 +1,4 @@
+import { rites, validRites } from "./rites.ts";
 import { cultivation, validCultivation } from "./realms.ts";
 import { arrays, validArrays } from "./arrays.ts";
 import { combos, validCombos } from "./combos.ts";
@@ -112,6 +113,7 @@ export function restore(text: string): State {
     combos(),
     arrays(),
     cultivation(),
+    rites(),
     growth(),
     formation(),
     fightState(),
@@ -208,6 +210,7 @@ export function restore(text: string): State {
     !validCombos(s) ||
     !validArrays(s) ||
     !validCultivation(s) ||
+    !validRites(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

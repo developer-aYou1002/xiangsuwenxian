@@ -1,3 +1,4 @@
+import { crystals } from "./rites.ts";
 import { title } from "./realms.ts";
 import { duets } from "./combos.ts";
 import { elementNote } from "./elements.ts";
@@ -286,6 +287,10 @@ function tool(id: string, icon: keyof typeof icons, label: string) {
 function hint() {
   if (w.gate(s) > s.unlocked)
     return "突破需要通过第 " + w.gate(s) + " 关。修为可继续积累。";
+  if (s.jade < crystals(s))
+    return (
+      "击败首领收集灵玉 " + s.jade + "/" + crystals(s) + "，再到渡劫台备战。"
+    );
   if (w.need(s) && s.xp >= w.need(s))
     return "修为已满，突破可提升属性并恢复气血。";
   if (s.found.some((n, i) => n > s.worn[i]))
@@ -332,7 +337,7 @@ function render() {
   text("progress", n ? num(s.xp) + " / " + num(n) : "已飞升");
   el("bar").style.width = (n ? Math.min(100, (100 * s.xp) / n) : 100) + "%";
   (el("ascend") as HTMLButtonElement).disabled =
-    !n || s.xp < n || s.unlocked < w.gate(s);
+    !n || s.xp < n || s.unlocked < w.gate(s) || s.jade < crystals(s);
   text("ascend", n ? "突破" : "已飞升");
   text("area", "第 " + String(s.stage + 1).padStart(2, "0") + " 关");
   text(

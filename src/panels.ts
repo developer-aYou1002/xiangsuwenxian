@@ -1,3 +1,4 @@
+import { crystals, prepareRite, support } from "./rites.ts";
 import { roadmap } from "./realms.ts";
 import { evolution } from "./skillArt.ts";
 import { names as arrayNames, demands, formed } from "./arrays.ts";
@@ -165,8 +166,25 @@ function beastPanel(s: State) {
 let owner = 0,
   category = 0;
 const members = ["主角", ...companions.map((c) => c[0])];
+function altar(s: State) {
+  const { attack, life, aid } = support(s);
+  return `<h2>渡劫台 · 灵玉 ${s.jade}</h2>
+<p>金丹起需灵玉，首领掉落 1～3 枚。成功扣除 ${crystals(s)} 枚。丹阵可选，随成功消耗。法宝与护法保留。</p>
+${
+  s.level < 5
+    ? ""
+    : `<article>劫中攻击 +${attack}% · 气血 +${life}%<p>药草 ${s.herbs} · 玄铁 ${s.ore} · 阵印可免费切换</p>
+<div class="actions">${button("rite", 0, s.pill ? "凝神丹已备" : "凝神丹 +25% 血 · 3 草", !s.pill && s.herbs >= 3)}
+${["诛魔阵 +18% 攻", "御雷阵 +20% 血"].map((n, j) => button("rite", j + 1, (s.sigil === j + 1 ? "已布 · " : s.sigil ? "改布 · " : "2 铁 · ") + n, s.sigil !== j + 1 && !!(s.sigil || s.ore >= 2))).join("")}</div>
+<p>本命法宝 · ${treasuresList[s.destiny[0] - 1] || "未绑定"}，每炼化一级 +4% 攻。战阵成阵 +10% 血（${formed(s) ? "已生效" : "未成阵"}）。</p><div class="actions">${link("treasures", "绑定法宝")}${link("war", "调整战阵")}</div></article>
+<article>道友护法 · 攻血各 +${aid}%<p>好感、境界提高加成，派遣中无法护法。</p><div class="actions">${button("rite", 3, "独渡", !!s.protector)}${s.bond.map((b, j) => (b ? button("rite", j + 4, companions[j][0] + (s.jobs[j] ? "派遣中" : s.protector === j + 1 ? " · 护法" : " +" + (5 + b + s.allyRealm[j]) + "%"), !s.jobs[j] && s.protector !== j + 1) : "")).join("")}${link("team", "结识道友")}</div></article>`
+}`;
+}
 export function panel(s: State, key: string, i: number) {
-  if (key === "road") return roadmap(s);
+  if (key === "road" || key === "rite") {
+    if (key === "rite") prepareRite(s, i);
+    return altar(s) + roadmap(s);
+  }
   if (key === "element" && phases[i]) {
     s.element = i;
     return war(s);
