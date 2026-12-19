@@ -1,5 +1,7 @@
 import { companions, party, price } from "./journey.ts";
 import { train, traits, books, ranks, roots, effects } from "./training.ts";
+import { visit, sects, objectives, quests } from "./town.ts";
+import { challenge } from "./world.ts";
 import type { State } from "./world.ts";
 import { skins, requirements, choose, look, unlocked } from "./journey.ts";
 export function portrait(i: number) {
@@ -32,6 +34,13 @@ function wardrobe(s: State) {
   );
 }
 export function panel(s: State, key: string, i: number) {
+  if (
+    ["town", "market", "sect", "encounter", "claim", "challenge"].includes(key)
+  ) {
+    if (key === "challenge" && challenge(s, i)) return "";
+    visit(s, key, i);
+    return city(s);
+  }
   if (
     [
       "arts",
@@ -113,4 +122,24 @@ ${books
     return `<article><b>${name} · ${ranks[v]}</b><p>${effects[i]}</p><div class="actions">${option(s, "book", i, i > s.unlocked ? "通关第 " + i + " 关" : v === 6 ? "圆满" : "研习 " + 40 * (1 + v) ** 2 + " 铜")}${option(s, "mount", i, s.school.includes(i + 1) ? "卸下" : "装配")}</div></article>`;
   })
   .join("")}`;
+}
+function city(s: State) {
+  const q = s.quest;
+  return `<h2>洛水城</h2><p>铜钱 ${s.gold} · 玄铁 ${s.ore} · 药草 ${s.herbs}</p>
+<article><b>山河志 · ${q}/${quests.length}</b><p>${quests[q] ?? "功德圆满，山河无恙。"}</p>
+${q < quests.length ? button("claim", q, "领 " + (q + 1) * 100 + " 铜与 " + (q + 1) + " 铁", objectives(s)[q]) : ""}</article>
+<article><b>山中奇遇</b><p>每击败十敌，游方道人赠一份机缘。剩余 ${Math.floor(s.kills / 10) - s.encounter} 次</p><div class="actions">${[0, 1].map((i) => button("encounter", i, i ? "听道 +80 修为" : "寻矿 +3 玄铁", s.kills >= 10 * (s.encounter + 1))).join("")}</div></article>
+<article><b>铁匠铺与药行</b><p>每份 150 铜</p><div class="actions">${button("market", 0, "买 2 玄铁", s.gold >= 150)}${button("market", 1, "买 5 药草", s.gold >= 150)}</div></article>
+<article><b>武馆 · ${sects[s.sect]}</b><p>过首关后可拜师或改投，每次 100 铜</p><div class="actions">${sects
+    .slice(1)
+    .map((n, i) =>
+      button(
+        "sect",
+        i + 1,
+        n,
+        s.unlocked > 0 && s.gold >= 100 && s.sect !== i + 1,
+      ),
+    )
+    .join("")}</div></article>
+<article><b>山门试炼</b><p>过首关开放。秘境比当前关高两级，奖励 12 草与 4 铁。塔中单挑首领，逐层变强。胜败均回到原关起点。</p><div class="actions">${button("challenge", 1, "青竹秘境 · 已破 " + s.ruins, !s.mode && s.unlocked > 0)}${button("challenge", 2, "登塔 " + s.tower + "/10", !s.mode && s.unlocked > 0 && s.tower < 10)}</div></article>`;
 }

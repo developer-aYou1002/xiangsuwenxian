@@ -84,3 +84,66 @@ test("炼器、丹药、灵兽、经脉与融合有成本和效果", () => {
   assert.deepEqual(restore(backup(s)), s);
   assert.throws(() => restore(backup({ ...s, craft: [7, 1, 1] })));
 });
+import { visit } from "../../src/town.ts";
+test("城镇奖励不可重复，秘境与试炼塔独立于主线进度", () => {
+  const s = w.fresh();
+  assert.ok(!w.challenge(s, 1));
+  assert.ok(!visit(s, "claim", 0));
+  s.kills = 10;
+  s.unlocked = 1;
+  s.level = 8;
+  s.skill = [12, 12, 12];
+  s.forge = [12, 12, 12];
+  s.found = [3, 3, 3];
+  for (let i = 0; i < 3; i++) assert.ok(w.equip(s, i, 3));
+  for (const key of ["claim", "encounter"]) {
+    assert.ok(visit(s, key, 0));
+    assert.ok(!visit(s, key, 0));
+  }
+  assert.ok(visit(s, "sect", 1));
+  assert.ok(!visit(s, "market", 1));
+  for (let i = 0; i <= 10; i++) {
+    assert.ok(w.challenge(s, i ? 2 : 1));
+    assert.deepEqual(restore(backup(s)), s);
+    for (let n = 0; n < 3000 && s.mode; n++) w.tick(s);
+    assert.equal(s.ruins, 1);
+    assert.equal(s.tower, i);
+    assert.equal(s.unlocked, 1);
+    assert.equal(s.clears, 0);
+  }
+  assert.ok(!w.challenge(s, 2));
+});
+test("全新角色只靠实战收入飞升并登顶十层", () => {
+  const s = w.fresh();
+  for (let i = 0; i < 288000; i++) {
+    const event = w.tick(s);
+    if (!event || !["win", "finish"].includes(event.type)) continue;
+    w.breakthrough(s);
+    for (let n = 0; n < 3; n++) {
+      w.equip(s, n, s.found[n]);
+      w.improve(s, "forge", n);
+      w.improve(s, "skill", n);
+    }
+    if (
+      s.level === 8 &&
+      s.clears &&
+      s.skill.every((x) => x === 12) &&
+      s.forge.every((x) => x === 12)
+    )
+      break;
+  }
+  assert.ok(s.clears);
+  assert.equal(s.level, 8);
+  advance(s, s.time + 600000);
+  assert.ok(visit(s, "sect", 2));
+  for (let i = 0; i < 6; i++) {
+    for (let k = 0; k < 3; k++) assert.ok(train(s, "craft", k));
+    assert.ok(train(s, "pills", 0));
+    assert.ok(train(s, "pet", 0));
+  }
+  for (let i = 1; i <= 10; i++) {
+    assert.ok(w.challenge(s, 2));
+    for (let n = 0; n < 3000 && s.mode; n++) w.tick(s);
+    assert.equal(s.tower, i);
+  }
+});

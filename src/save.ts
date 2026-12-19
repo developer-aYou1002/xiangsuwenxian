@@ -1,3 +1,4 @@
+import { town, validTown } from "./town.ts";
 import { training, validTraining } from "./training.ts";
 import { journey, validJourney } from "./journey.ts";
 import {
@@ -45,6 +46,7 @@ export function restore(text: string): State {
   if (!("bond" in s)) Object.assign(s, journey(), { skin: s.skin });
   if (!("pierced" in s)) s.pierced = 0;
   if (!("ore" in s)) Object.assign(s, training());
+  if (!("mode" in s)) Object.assign(s, town());
   const fields = Object.entries(fresh());
   if (Object.keys(s).length !== fields.length) throw Error("存档版本不匹配");
   for (const [k, sample] of fields) {
@@ -71,6 +73,7 @@ export function restore(text: string): State {
       throw Error("存档数据异常");
   }
   if (
+    !validTown(s) ||
     !validTraining(s) ||
     !validJourney(s) ||
     !validNumbers(s) ||

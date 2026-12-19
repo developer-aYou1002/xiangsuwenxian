@@ -1,4 +1,5 @@
 import "./style.css";
+import { challenges } from "./town.ts";
 import { look, skins } from "./journey.ts";
 import { portrait, panel } from "./panels.ts";
 import { launch } from "./battle.ts";
@@ -81,6 +82,10 @@ function receive(e: w.Event) {
     return;
   }
   tone(640);
+  if (e.trial) {
+    notify(e.trial);
+    log(e.trial);
+  }
   if (e.loot) {
     log("拾得 " + e.loot);
     notify("拾得 " + e.loot + " · 可在装备中穿戴");
@@ -252,7 +257,14 @@ function render() {
   (el("ascend") as HTMLButtonElement).disabled = !n || s.xp < n;
   text("ascend", n ? "突破" : "已飞升");
   text("area", "第 " + String(s.stage + 1).padStart(2, "0") + " 关");
-  text("place", w.areas[w.zone(s)]);
+  text(
+    "place",
+    s.mode
+      ? challenges[s.mode] + (s.mode === 2 ? " " + (s.tower + 1) + "层" : "")
+      : w.areas[w.zone(s)],
+  );
+  document.body.classList.toggle("compact", s.compact);
+  text("compact", s.compact ? "展开" : "精简");
   text("activity", s.paused ? "已暂停" : w.boss(s) ? "首领战" : "自动战斗");
   text("auto", s.auto ? "自动推进  ✓" : "本关循环  ↻");
   text(
@@ -310,7 +322,7 @@ function bag(i: number) {
 }
 function settings() {
   popup(
-    `<h2>设置与存档</h2><p>击败三名小怪后挑战首领。败退会回到本关起点，保留战利品。点击「自动推进」可改为本关循环。</p><p>挂机时自动存档，离线最多结算 8 小时。暂停后停止收益。切换浏览器或打开另一版本前，请先导出。</p><button class="choice" data-do="numbers">伤害数字<b>${s.numbers ? "开启" : "关闭"}</b></button><div class="actions"><button data-do="export">导出存档</button><button data-do="import">导入存档</button><button data-do="reset">重新开始</button></div>`,
+    `<h2>设置与存档</h2><p>击败三名小怪后挑战首领。败退会回到本关起点，保留战利品。点击「自动推进」可改为本关循环。</p><p>挂机时自动存档，离线最多结算 8 小时。暂停后停止收益。切换浏览器或打开另一版本前，请先导出。</p><button class="choice" data-do="numbers">伤害数字<b>${s.numbers ? "开启" : "关闭"}</b></button><button class="choice" data-do="music">五音乐曲 · 随音效开关<b>${s.music ? "开启" : "关闭"}</b></button><div class="actions"><button data-do="export">导出存档</button><button data-do="import">导入存档</button><button data-do="reset">重新开始</button></div>`,
   );
 }
 function download() {
@@ -364,7 +376,19 @@ function action(b: HTMLButtonElement) {
   const i = Number(b.dataset.i);
   switch (b.dataset.do || b.id) {
     case "extra":
-      popup(panel(s, b.dataset.key!, i));
+      {
+        const html = panel(s, b.dataset.key!, i);
+        if (html) popup(html);
+        else dialog.close();
+      }
+      break;
+    case "compact":
+      s.compact = !s.compact;
+      break;
+    case "music":
+      s.music = !s.music;
+      if (s.music) s.sound = true;
+      settings();
       break;
     case "bag":
       return bag(i);
@@ -431,7 +455,10 @@ function action(b: HTMLButtonElement) {
 document.addEventListener("click", (e) => {
   const b = (e.target as HTMLElement).closest("button");
   if (!b || b.disabled) return;
-  if (window.AudioContext && (s.sound || b.id === "sound")) {
+  if (
+    window.AudioContext &&
+    (s.sound || b.id === "sound" || b.dataset.do === "music")
+  ) {
     audio ??= new AudioContext();
     void audio.resume();
   }
@@ -456,3 +483,12 @@ window.addEventListener("storage", (e) => {
   text("save", "其他窗口已存档，本页停止写入");
   notify("多窗口运行，请保留一个窗口并刷新");
 });
+const melody = [
+  262, 330, 392, 440, 392, 330, 294, 262, 330, 392, 523, 587, 523, 440, 392,
+  294,
+];
+let beat = 0;
+setInterval(() => {
+  if (s.music && s.sound && !s.paused && !document.hidden)
+    tone(melody[beat++ % melody.length]);
+}, 530);

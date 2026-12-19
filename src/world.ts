@@ -1,5 +1,6 @@
 import { journey, assist } from "./journey.ts";
 import { traits, training, strike } from "./training.ts";
+import { town } from "./town.ts";
 export const foes = [
   "竹叶精",
   "暮影狼",
@@ -50,6 +51,7 @@ export function fresh() {
     version: 1,
     ...journey(),
     ...training(),
+    ...town(),
     time: Date.now(),
     stage: 0,
     unlocked: 0,
@@ -81,17 +83,30 @@ export const monster = (s: State) => stages[s.stage][s.wave];
 export function stats(s: State) {
   const [weapon, armor, jewel] = s.worn.map((tier, i) => tier * 2 + s.forge[i]);
   return {
-    atk: 10 + traits(s).power + s.level * 6 + weapon * 3 + s.skill[0] * 4,
+    atk:
+      10 +
+      (s.sect === 1 ? 12 : 0) +
+      traits(s).power +
+      s.level * 6 +
+      weapon * 3 +
+      s.skill[0] * 4,
     hp: 100 + traits(s).life + s.level * 30 + armor * 18 + s.skill[1] * 20,
-    def: traits(s).guard + armor + s.level * 2 + Math.floor(s.skill[1] / 2),
+    def:
+      (s.sect === 2 ? 6 : 0) +
+      traits(s).guard +
+      armor +
+      s.level * 2 +
+      Math.floor(s.skill[1] / 2),
     crit: Math.min(80, 5 + jewel * 3 + s.skill[2] * 4),
   };
 }
 export function danger(s: State) {
-  const scale = 1 + s.stage * 0.65 + s.stage ** 2 * 0.055;
+  const rank =
+    s.mode === 2 ? 2 + s.tower * 1.6 : s.stage + (s.mode === 1 ? 2 : 0);
+  const scale = 1 + rank * 0.65 + rank ** 2 * 0.055;
   return {
     hp: Math.round((boss(s) ? 120 : 30 + s.wave * 6) * scale),
-    atk: Math.round((boss(s) ? 17 : 6 + s.wave) * (1 + s.stage * 0.38)),
+    atk: Math.round((boss(s) ? 17 : 6 + s.wave) * (1 + rank * 0.38)),
   };
 }
 export function rearLimit(s: State) {
@@ -135,6 +150,7 @@ export function equip(s: State, i: number, tier: number) {
 }
 export function travel(s: State, to: number) {
   if (!Number.isInteger(to) || to < 0 || to > s.unlocked) return false;
+  s.mode = 0;
   s.stage = to;
   s.wave = 0;
   s.poison = 0;
@@ -144,11 +160,26 @@ export function travel(s: State, to: number) {
   s.hp = stats(s).hp;
   return true;
 }
+export function challenge(s: State, mode: number) {
+  if (
+    !s.unlocked ||
+    ![1, 2].includes(mode) ||
+    s.mode ||
+    (mode === 2 && s.tower >= 10)
+  )
+    return false;
+  travel(s, s.stage);
+  s.mode = mode;
+  if (mode === 2) s.wave = 3;
+  s.enemy = danger(s).hp;
+  return true;
+}
 export type Event = {
   type: "hit" | "hurt" | "win" | "lose" | "finish";
   amount: number;
   critical?: boolean;
   loot?: string;
+  trial?: string;
 };
 function reward(s: State): Event {
   s.phase = 0;
@@ -172,6 +203,27 @@ function reward(s: State): Event {
     } else s.gold += value;
   }
   if (chief) {
+    if (s.mode) {
+      if (s.mode === 1) {
+        s.ruins++;
+        s.herbs += 12;
+        s.ore += 4;
+        msg.trial = "青竹秘境 · 药草 +12 玄铁 +4";
+      } else {
+        s.tower++;
+        s.gold += s.tower * 250;
+        s.ore += s.tower;
+        msg.trial =
+          "试炼塔 " +
+          s.tower +
+          " 层 · 铜钱 +" +
+          s.tower * 250 +
+          " 玄铁 +" +
+          s.tower;
+      }
+      travel(s, s.stage);
+      return msg;
+    }
     if (s.stage === last) {
       s.clears++;
       msg.type = "finish";

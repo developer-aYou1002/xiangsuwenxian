@@ -787,3 +787,23 @@ dialog .close {
   top: 0;
   z-index: 1;
 }
+body.compact .columns,
+body.compact footer,
+body.compact .extra [data-key] {
+  display: none;
+}
+body.compact main {
+  max-width: 840px;
+}
+body.compact #compact {
+  max-width: 120px;
+  margin-left: auto;
+}
+@media (max-width: 600px) {
+  .extra {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  body.compact .extra {
+    display: flex;
+  }
+}
