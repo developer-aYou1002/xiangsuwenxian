@@ -1,3 +1,4 @@
+import { grant, details, type Rewards } from "./settlement.ts";
 import { empower, protectedHill, pulseWard } from "./mountain.ts";
 import { marchEnemy } from "./layout.ts";
 import { clearPath, nextLeg } from "./labyrinth.ts";
@@ -112,15 +113,15 @@ export function surge(s: State, n: number) {
   deploy(s, n, 25 + (n - 20) * 5);
   return true;
 }
-export function finish(s: State, result: number, prize = 0) {
+export function finish(s: State, result: number, rewards: Rewards = {}) {
+  grant(s, rewards);
   if (s.venture === 6) clearPath(s);
   s.guardWave = s.wardens = 0;
   s.depth = 0;
   s.wagon = 0;
   s.lastQuest = s.venture;
   s.outcome = result;
-  s.prize = prize;
-  s.gold += prize;
+
   Object.assign(s, session());
 }
 export function castOrder(s: State, ice: boolean) {
@@ -175,8 +176,7 @@ export function siegeTick(s: State) {
     }
     s.defended = Math.max(s.defended, s.army);
     const reward = s.army * (s.rank + 1);
-    s.dust += reward / 10;
-    finish(s, 1, reward);
+    finish(s, 1, { gold: reward, dust: reward / 10 });
     return;
   }
   if (s.venture === 4 && s.clockwise >= 100) {
@@ -204,9 +204,10 @@ export const summary = (s: State) =>
   s.lastQuest
     ? missions[s.lastQuest] +
       " · " +
-      ["", "胜利", "失守", "撤离"][s.outcome] +
+      ["", "胜利", "挑战结束", "撤离"][s.outcome] +
       " · 铜钱 +" +
-      s.prize
+      s.prize +
+      details(s)
     : "";
 export const progress = (s: State) =>
   s.fork

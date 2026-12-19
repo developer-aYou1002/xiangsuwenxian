@@ -104,11 +104,13 @@ export function nextLeg(s: State) {
   Object.assign(s, layout());
   if (++s.leg === 3) {
     s.delves++;
-    s.ore += s.cache;
     const marks = 1 + s.trail.filter((n) => n === 3).length;
-    s.inscriptions += marks;
-    s.dust += marks * 5;
-    finish(s, 1, s.purse * 2);
+    finish(s, 1, {
+      gold: s.purse * 2,
+      ore: s.cache,
+      inscriptions: marks,
+      dust: marks * 5,
+    });
     return;
   }
   s.army = s.mobMax = 0;

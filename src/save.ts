@@ -1,3 +1,4 @@
+import { settlement, validSettlement } from "./settlement.ts";
 import { mountain, validMountain } from "./mountain.ts";
 import { garden, validGarden } from "./garden.ts";
 import { guild, validGuild } from "./guild.ts";
@@ -140,6 +141,7 @@ export function restore(text: string): State {
     guild(),
     garden(),
     mountain(),
+    settlement(),
     growth(),
     formation(),
     fightState(),
@@ -257,6 +259,7 @@ export function restore(text: string): State {
     !validGuild(s) ||
     !validGarden(s) ||
     !validMountain(s) ||
+    !validSettlement(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

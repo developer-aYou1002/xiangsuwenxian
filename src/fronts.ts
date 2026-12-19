@@ -42,11 +42,9 @@ export function passed(s: State) {
     deploy(s, 20 + 10 * s.depth, 82 + 45 * s.depth);
     return;
   }
-  if (k === 3) s.ore += 12;
-  if (k === 4) s.dust += 10;
-  if (k === 5) s.jade += 5;
+  const bonus = k === 3 ? { ore: 12 } : k === 4 ? { dust: 10 } : { jade: 5 };
   s.runs[k - 2]++;
-  finish(s, 1, 100 * (1 + s.rank));
+  finish(s, 1, { gold: 100 * (1 + s.rank), ...bonus });
 }
 export function condition(s: State) {
   switch (s.venture) {

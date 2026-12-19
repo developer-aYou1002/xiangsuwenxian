@@ -71,9 +71,11 @@ export function protectedHill(s: State) {
     return;
   }
   s.defenses++;
-  s.renown += 5;
-  s.dust += 15 * (s.rank + 1);
-  finish(s, 1, 300 * (s.rank + 1));
+  finish(s, 1, {
+    renown: 5,
+    dust: 15 * (s.rank + 1),
+    gold: 300 * (s.rank + 1),
+  });
 }
 export function wardPanel(s: State) {
   const fee = price(s),

@@ -215,3 +215,17 @@ test("筑阵资源、留守加成、阵法切换、守山与兽潮联动", () =>
   w.tick(s);
   assert.ok(s.fort > hp);
 });
+import { summary } from "../../src/surge.ts";
+test("无尽撤离累计已发铜钱，第二轮独立结算并可读档", () => {
+  const s = veteran(),
+    gold = s.gold;
+  assert.ok(front(s, 2));
+  for (let i = 0; i < 1200 && s.depth < 2; i++) w.tick(s);
+  assert.equal(s.gold - gold, 30);
+  finish(s, 3);
+  assert.equal(s.gold - gold, 30);
+  assert.match(summary(s), /铜钱 \+30/);
+  assert.ok(front(s, 3));
+  for (let i = 0; i < 1200 && s.venture; i++) w.tick(s);
+  assert.match(summary(restore(backup(s))), /铜钱 \+100 · 玄铁 \+12/);
+});

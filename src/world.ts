@@ -1,3 +1,4 @@
+import { settlement } from "./settlement.ts";
 import { mountain } from "./mountain.ts";
 import { garden } from "./garden.ts";
 import { guild } from "./guild.ts";
@@ -141,6 +142,7 @@ export function fresh() {
     ...guild(),
     ...garden(),
     ...mountain(),
+    ...settlement(),
     ...growth(),
     ...formation(),
     ...fightState(),
