@@ -1,3 +1,13 @@
+import {
+  grades,
+  bonuses,
+  effects as gearEffects,
+  parts,
+  title,
+  capacity,
+  manage,
+  loadout,
+} from "./loot.ts";
 import { companions, party, price } from "./journey.ts";
 import { train, traits, books, ranks, roots, effects } from "./training.ts";
 import { visit, sects, objectives, quests } from "./town.ts";
@@ -35,6 +45,21 @@ function wardrobe(s: State) {
   );
 }
 export function panel(s: State, key: string, i: number) {
+  if (
+    [
+      "stash",
+      "don",
+      "lock",
+      "filter",
+      "gem",
+      "scrap",
+      "reroll",
+      "recast",
+    ].includes(key)
+  ) {
+    manage(s, key, i);
+    return stash(s);
+  }
   if (
     ["town", "market", "sect", "encounter", "claim", "challenge"].includes(key)
   ) {
@@ -147,4 +172,20 @@ ${q < quests.length ? button("claim", q, "领 " + (q + 1) * 100 + " 铜与 " + (
     )
     .join("")}</div></article>
 <article><b>山门试炼</b><p>过首关开放。秘境比当前关高两级，奖励 12 草与 4 铁。塔中单挑首领，逐层变强。胜败均回到原关起点。</p><div class="actions">${button("challenge", 1, "青竹秘境 · 已破 " + s.ruins, !s.mode && s.unlocked > 0)}${button("challenge", 2, "登塔 " + s.tower + "/10", !s.mode && s.unlocked > 0 && s.tower < 10)}</div></article>`;
+}
+function stash(s: State) {
+  const kit = loadout(s);
+  return `<h2>行囊 · ${s.bag.length}/${capacity}</h2><p>灵砂 ${s.dust}　攻击 +${kit.atk} · 防御 +${kit.def} · 暴击 +${kit.crit}%<br>剑、镜、印可叠加在基础装备上。同系两件攻击 +6，三件再触发两重专效。满包时高阶替换未锁定、未镶嵌、未穿戴的最低阶，其余化砂。加工自动锁定。</p>
+${button("filter", 0, s.salvage ? "自动分解 ≤ " + grades[s.salvage - 1] : "自动分解 · 关")}
+<p>洗练更换末条属性，重铸升一品，镶嵌每级 +2 基础属性。破甲按首领额外伤害计算。</p>
+${s.bag.length ? "" : "<p>击败普通敌群有机会掉落，首领必掉。</p>"}
+${[...s.bag]
+  .sort((a, b) => b.grade - a.grade || b.id - a.id)
+  .map((g) => {
+    const on = s.outfit.includes(g.id);
+    return `<article class="treasure ${on ? "worn" : ""}"><b style="color:${["#ddd", "#9bfa93", "#85cdff", "#d7abff", "#ffc362", "#ff9595", "#ffdf87"][g.grade]}">${title(g)} ${g.locked ? "◆" : ""} #${g.id}</b><p>${parts[g.slot]} · ${bonuses[g.slot]} +${1 + g.grade + 2 * g.gem}　${g.mods.map((m) => bonuses[Math.floor(m / 10)] + " +" + (m % 10)).join(" · ")}</p>
+${g.grade >= 3 || g.family >= 3 ? "<p>✦ " + gearEffects[g.family] + (g.grade === 6 ? " ×2" : "") + "</p>" : ""}
+<div class="actions">${button("don", g.id, on ? "卸下" : "佩戴")}${button("lock", g.id, g.locked ? "解锁" : "锁定")}${button("scrap", g.id, "分解", !on && !g.locked)}${button("reroll", g.id, "洗练 3", !!g.mods.length && s.dust >= 3)}${button("recast", g.id, "重铸 8", g.grade < 6 && s.dust >= 8)}${button("gem", g.id, "镶嵌 " + g.gem + "/3 · 5", g.gem < 3 && s.dust >= 5)}</div></article>`;
+  })
+  .join("")}`;
 }

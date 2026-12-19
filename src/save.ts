@@ -1,3 +1,4 @@
+import { inventory, validBag } from "./loot.ts";
 import { town, validTown } from "./town.ts";
 import { training, validTraining } from "./training.ts";
 import { journey, validJourney } from "./journey.ts";
@@ -56,6 +57,7 @@ export function restore(text: string): State {
     training(),
     town(),
     { matchGear },
+    inventory(s.time),
   ]) {
     if (Object.keys(group).every((k) => !(k in s))) Object.assign(s, group);
   }
@@ -68,17 +70,20 @@ export function restore(text: string): State {
   if (Object.keys(s).length !== fields.length) throw Error("存档版本不匹配");
   for (const [k, sample] of fields) {
     const v = s[k];
+    if (k === "bag") continue;
     if (Array.isArray(sample)) {
       const cap =
-        k === "flank"
-          ? 100000
-          : k === "team"
-            ? 4
-            : k === "bond" || k === "relic"
-              ? 5
-              : ["found", "worn"].includes(k)
-                ? 3
-                : 12;
+        k === "outfit"
+          ? 1e14
+          : k === "flank"
+            ? 100000
+            : k === "team"
+              ? 4
+              : k === "bond" || k === "relic"
+                ? 5
+                : ["found", "worn"].includes(k)
+                  ? 3
+                  : 12;
       if (
         !Array.isArray(v) ||
         v.length !== sample.length ||
@@ -92,6 +97,7 @@ export function restore(text: string): State {
       throw Error("存档数据异常");
   }
   if (
+    !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||
     !validJourney(s) ||

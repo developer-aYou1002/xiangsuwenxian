@@ -1,6 +1,7 @@
 import { journey, assist } from "./journey.ts";
 import { traits, training, strike } from "./training.ts";
 import { town } from "./town.ts";
+import { inventory, drop, loadout } from "./loot.ts";
 export const foes = [
   "竹叶精",
   "暮影狼",
@@ -49,6 +50,7 @@ export const last = stages.length - 1;
 export function fresh() {
   return {
     version: 1,
+    ...inventory(Date.now()),
     flank: [9, 9, 0, 0],
     groupSize: 3,
     wins: 0,
@@ -84,10 +86,12 @@ export const zone = (s: State) => Math.floor(s.stage / 4);
 export const boss = (s: State) => s.wave === 3;
 export const monster = (s: State) => stages[s.stage][s.wave];
 export function stats(s: State) {
+  const kit = loadout(s);
   const [weapon, armor, jewel] = s.worn.map((tier, i) => tier * 2 + s.forge[i]);
   return {
     atk:
       10 +
+      kit.atk +
       (s.sect === 1 ? 12 : 0) +
       traits(s).power +
       s.level * 6 +
@@ -95,12 +99,13 @@ export function stats(s: State) {
       s.skill[0] * 4,
     hp: 100 + traits(s).life + s.level * 30 + armor * 18 + s.skill[1] * 20,
     def:
+      kit.def +
       (s.sect === 2 ? 6 : 0) +
       traits(s).guard +
       armor +
       s.level * 2 +
       Math.floor(s.skill[1] / 2),
-    crit: Math.min(80, 5 + jewel * 3 + s.skill[2] * 4),
+    crit: Math.min(80, 5 + kit.crit + jewel * 3 + s.skill[2] * 4),
   };
 }
 export function danger(s: State) {
@@ -198,6 +203,7 @@ export type Event = {
   amount: number;
   critical?: boolean;
   loot?: string;
+  gear?: string;
   trial?: string;
 };
 function reward(s: State): Event {
@@ -213,7 +219,11 @@ function reward(s: State): Event {
   s.wins++;
   s.xp += value;
   s.gold += value * 2;
-  const msg: Event = { type: "win", amount: value };
+  const msg: Event = {
+    type: "win",
+    amount: value,
+    gear: drop(s, chief, monster(s)),
+  };
   // 每三次击败敌人轮换掉落部位，重复装备自动折算铜钱，背包只保留各品阶一件。
   if (s.wins % 3 === 0) {
     const i = (s.wins / 3 - 1) % 3;
@@ -266,11 +276,25 @@ export function tick(s: State): Event | undefined {
   if (s.phase === 12) {
     const hero = stats(s);
     const critical = (++s.turn * 37) % 100 < hero.crit;
+    const kit = loadout(s);
+    const [fire, , storm, deer, general] = kit.special;
+    const extra =
+      (critical ? storm * 9 : 0) +
+      (s.turn % 5 === 0 ? fire * 18 : 0) +
+      (boss(s) ? general * 10 + kit.pierce : 0);
     const amount =
-      strike(s, hero.atk * (critical ? 2 : 1), hero.hp) + assist(s, hero.hp);
+      extra +
+      strike(s, hero.atk * (critical ? 2 : 1), hero.hp) +
+      assist(s, hero.hp);
+    s.hp = Math.min(
+      hero.hp,
+      s.hp + deer * 3 + Math.floor((amount * Math.min(25, kit.drain)) / 100),
+    );
     s.pierced = Math.min(rearLimit(s), s.pierced + Math.floor(amount / 2));
     const target = s.enemy ? -1 : s.flank.findIndex((v) => v > 0);
-    const sweep = Math.floor(amount * Math.min(0.9, 0.38 + s.skill[0] * 0.06));
+    const sweep = Math.floor(
+      amount * Math.min(1, kit.splash / 100 + 0.38 + s.skill[0] * 0.06),
+    );
     s.flank.forEach((hp, i) => {
       s.flank[i] = Math.max(0, hp - (i === target ? amount : sweep));
     });
@@ -288,6 +312,7 @@ export function tick(s: State): Event | undefined {
           Math.ceil(danger(s).atk * 0.32) - Math.floor(stats(s).def * 0.3),
         );
     const amount =
+      (loadout(s).special[1] > 0 && s.turn % 6 === 0) ||
       (s.team.includes(4) && s.turn % 4 === 0) ||
       (s.turn * 53) % 100 < traits(s).dodge
         ? 0

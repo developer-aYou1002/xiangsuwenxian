@@ -88,6 +88,10 @@ function receive(e: w.Event) {
     notify(e.trial);
     log(e.trial);
   }
+  if (e.gear) {
+    log("入行囊 · " + e.gear);
+    if (!e.loot) notify("行囊 + " + e.gear);
+  }
   if (e.loot) {
     log("拾得 " + e.loot);
     notify("拾得 " + e.loot + " · 可在装备中穿戴");
@@ -106,6 +110,7 @@ function run() {
   const clears = s.clears,
     kills = s.kills,
     gold = s.gold,
+    serial = s.serial,
     stage = s.stage;
   const res = advance(s, now, away ? undefined : receive);
   if (away && res.seconds) {
@@ -117,7 +122,10 @@ function run() {
       " · 铜钱 +" +
       res.gold +
       " · 修为 +" +
-      res.xp;
+      res.xp +
+      " · 获宝 " +
+      (s.serial - serial) +
+      " 件（含分解）";
     log(msg);
     notify(msg);
     if (!clears && s.clears) celebrate();

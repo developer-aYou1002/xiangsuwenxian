@@ -807,3 +807,14 @@ body.compact #compact {
     display: flex;
   }
 }
+.treasure.worn {
+  border-left: 3px solid #7eeccc;
+  padding-left: 10px;
+}
+.treasure button {
+  font-size: 12px;
+  min-height: 32px;
+}
+.treasure .actions {
+  flex-wrap: wrap;
+}

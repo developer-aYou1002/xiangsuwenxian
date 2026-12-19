@@ -21,3 +21,28 @@ test("同屏分组反击，后排独立血量，清空整队才结算", () => {
   w.challenge(s, 2);
   assert.ok(!s.flank.some(Boolean));
 });
+import { drop, manage, capacity, loadout } from "../../src/loot.ts";
+test("首领随机掉落可重放，保护穿戴与锁定，满包不丢失已加工装备", () => {
+  const s = w.fresh();
+  s.seed = 71;
+  const a = restore(backup(s));
+  for (let i = 0; i < capacity; i++)
+    for (const target of [a, s]) drop(target, true, 3);
+  assert.deepEqual(a, s);
+  assert.equal(s.bag.length, capacity);
+  const g = s.bag.find((x) => x.grade < 6);
+  assert.ok(manage(s, "don", g.id));
+  assert.ok(!manage(s, "scrap", g.id));
+  for (let i = 0; i < 100; i++) drop(s, true, 7);
+  assert.ok(s.bag.includes(g));
+  assert.ok(s.dust >= 16);
+  const old = loadout(s);
+  for (const k of ["recast", "gem", "reroll"]) assert.ok(manage(s, k, g.id));
+  assert.notDeepEqual(loadout(s), old);
+  manage(s, "don", g.id);
+  assert.ok(!manage(s, "scrap", g.id));
+  assert.deepEqual(restore(backup(s)), s);
+  manage(s, "lock", g.id);
+  assert.ok(manage(s, "scrap", g.id));
+  assert.throws(() => restore(backup({ ...s, bag: [{ id: 1 }] })));
+});
