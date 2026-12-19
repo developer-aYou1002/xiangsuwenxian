@@ -1,3 +1,4 @@
+import { hunt, missions } from "./missions.ts";
 import { capture, beasts } from "./beasts.ts";
 import { pulse, guard, treasures } from "./treasures.ts";
 import { teamLifeDelta, closeBattle, enemyLife, metrics } from "./metrics.ts";
@@ -79,6 +80,7 @@ export function fresh() {
     ...metrics(),
     ...treasures(),
     ...beasts(),
+    ...missions(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -260,6 +262,7 @@ function reward(s: State): Event {
   if ((s.kills * 37) % 100 < luck) s.ore++;
   s.kills += s.groupSize;
   s.wins++;
+  hunt(s, monster(s));
   s.xp += value;
   earn(s, value);
   s.gold += value * 2;
@@ -318,6 +321,7 @@ function reward(s: State): Event {
 // 一个逻辑步长为 100 毫秒。接敌、命中、反击与下一次起手在相同时间线上，离线也走同样的规则。
 export function tick(s: State): Event | undefined {
   if (s.paused) return;
+  s.elapsedTicks++;
   s.duration++;
   s.phase++;
   prepare(s, () => stats(s).hp);

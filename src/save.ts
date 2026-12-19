@@ -1,3 +1,4 @@
+import { missions, validMissions } from "./missions.ts";
 import { beasts, validBeasts } from "./beasts.ts";
 import { treasures, validTreasures } from "./treasures.ts";
 import { metrics, validMetrics } from "./metrics.ts";
@@ -72,6 +73,7 @@ export function restore(text: string): State {
     metrics(),
     treasures(),
     beasts(),
+    missions(),
     growth(),
     formation(),
     fightState(),
@@ -110,6 +112,7 @@ export function restore(text: string): State {
         "previous",
         "eggs",
         "aptitude",
+        "due",
         "threat",
         "wounds",
         "cooldown",
@@ -148,6 +151,7 @@ export function restore(text: string): State {
     !validMetrics(s) ||
     !validTreasures(s) ||
     !validBeasts(s) ||
+    !validMissions(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

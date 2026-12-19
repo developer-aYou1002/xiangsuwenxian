@@ -1,3 +1,4 @@
+import { mission, routes, prizes, minutes, goal } from "./missions.ts";
 import {
   treasuresList,
   description,
@@ -167,6 +168,37 @@ export function panel(s: State, key: string, i: number) {
         .join("")
     );
   }
+  if (
+    [
+      "missions",
+      "accept",
+      "abandon",
+      "collect",
+      "send",
+      "recall",
+      "return",
+    ].includes(key)
+  ) {
+    mission(s, key, i);
+    const f = s.bounty - 1,
+      done = s.hunted === goal(f);
+    return `<h2>洛水悬赏</h2><p>完成 ${s.solved} 单 · 每单 500 铜、10 灵砂。按整波主目标计数。</p>
+ ${s.bounty ? `<article>${foes[f]} · ${s.hunted}/${goal(f)} · 第 ${stages.flatMap((row, k) => (row.includes(f) ? [k + 1] : [])).join("、")} 关<div class="actions">${button(done ? "collect" : "abandon", 0, done ? "领取赏金" : "放弃通缉")}</div></article>` : '<div class="actions">' + foes.map((v, j) => button("accept", j, v + " × " + goal(j))).join("") + "</div>"}
+ <h2>道友派遣</h2><p>未上阵道友可接令，提前召回无收益。离线最多 8 小时，暂停时停止计时。已归队 ${s.returned} 次。</p>
+ ${routes.map((v, j) => `<p>${v} · ${minutes[j]} 分钟 · ${prizes[j]}</p>`).join("")}
+ ${
+   companions
+     .map(([name], j) => {
+       if (!s.bond[j] || s.team.includes(j + 1)) return "";
+       const remaining = Math.max(
+         0,
+         Math.ceil((s.due[j] - s.elapsedTicks) / 600),
+       );
+       return `<article>${name} · ${s.jobs[j] ? routes[s.jobs[j] - 1] + (remaining ? " · 剩 " + remaining + " 分钟" : " · 完成") : "待命"}<div class="actions">${s.jobs[j] ? button(remaining ? "recall" : "return", j, remaining ? "提前召回" : "领取 " + prizes[s.jobs[j] - 1]) : routes.map((v, k) => button("send", j * 3 + k, v.slice(-2))).join("")}</div></article>`;
+     })
+     .join("") || "<p>暂无待命道友，可在道友面板安排离队。</p>"
+ }`;
+  }
   if (key === "summary") {
     const label = (mode: number, stage: number) =>
       mode === 2
@@ -262,7 +294,7 @@ export function panel(s: State, key: string, i: number) {
 }
 function team(s: State) {
   return (
-    `<h2>结伴同行</h2><div class="actions">${link("tactics", "自动战斗")}${link("summary", "队伍战报")}${link("treasures", "本命法宝")}</div>${lineup(s)}<p>主角倒下全队回营，道友阵亡后过关或回营复活。上阵历练自动升级，每五级可突破。双好感 ≥ 3 时合击 +50%。余额 ` +
+    `<h2>结伴同行</h2><div class="actions">${link("missions", "派遣")}${link("tactics", "自动战斗")}${link("summary", "队伍战报")}${link("treasures", "本命法宝")}</div>${lineup(s)}<p>主角倒下全队回营，道友阵亡后过关或回营复活。上阵历练自动升级，每五级可突破。双好感 ≥ 3 时合击 +50%。余额 ` +
     s.gold +
     " 铜</p>" +
     companions
@@ -270,7 +302,7 @@ function team(s: State) {
         const rank = s.bond[i],
           gear = s.relic[i],
           active = s.team.includes(i + 1);
-        return `<article><i class="${portrait(i + 4)}"></i><b>${name} · 好感 ${rank}</b><p>${skill}</p>${rank ? profile(s, i) : ""}${rank >= 3 ? "<p>「" + story + "」</p>" : ""}<div class="actions">${button("invite", i, s.unlocked < i ? "通关第 " + i + " 关" : rank === 5 ? "知己" : (rank ? "赠礼 " : "结识 ") + price(rank), s.unlocked >= i && rank < 5 && s.gold >= price(rank))}${rank ? button("swap", i, active ? "离队" : "上阵", active || s.team.includes(0) || s.team.length < maxAllies(s)) + button("gift", i, "法器 +" + gear + (gear < 5 ? " ↑ " + price(gear) : ""), gear < 5 && s.gold >= price(gear)) : ""}</div></article>`;
+        return `<article><i class="${portrait(i + 4)}"></i><b>${name} · 好感 ${rank}</b><p>${skill}</p>${rank ? profile(s, i) : ""}${rank >= 3 ? "<p>「" + story + "」</p>" : ""}<div class="actions">${button("invite", i, s.unlocked < i ? "通关第 " + i + " 关" : rank === 5 ? "知己" : (rank ? "赠礼 " : "结识 ") + price(rank), s.unlocked >= i && rank < 5 && s.gold >= price(rank))}${rank ? button("swap", i, s.jobs[i] ? "派遣中" : active ? "离队" : "上阵", !s.jobs[i] && (active || s.team.includes(0) || s.team.length < maxAllies(s))) + button("gift", i, "法器 +" + gear + (gear < 5 ? " ↑ " + price(gear) : ""), gear < 5 && s.gold >= price(gear)) : ""}</div></article>`;
       })
       .join("")
   );
@@ -317,7 +349,7 @@ ${books
 }
 function city(s: State) {
   const q = s.quest;
-  return `<h2>洛水城</h2><p>铜钱 ${s.gold} · 玄铁 ${s.ore} · 药草 ${s.herbs}</p>
+  return `<h2>洛水城</h2>${link("missions", "悬赏与派遣")}<p>铜钱 ${s.gold} · 玄铁 ${s.ore} · 药草 ${s.herbs}</p>
 <article><b>山河志 · ${q}/${quests.length}</b><p>${quests[q] ?? "功德圆满，山河无恙。"}</p>
 ${q < quests.length ? button("claim", q, "领 " + (q + 1) * 100 + " 铜与 " + (q + 1) + " 铁", objectives(s)[q]) : ""}</article>
 <article><b>山中奇遇</b><p>每击败十敌，游方道人赠一份机缘。剩余 ${Math.floor(s.kills / 10) - s.encounter} 次</p><div class="actions">${[0, 1].map((i) => button("encounter", i, i ? "听道 +80 修为" : "寻矿 +3 玄铁", s.kills >= 10 * (s.encounter + 1))).join("")}</div></article>

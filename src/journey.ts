@@ -75,7 +75,7 @@ export const price = (rank: number) => 30 * (rank + 1) ** 2;
 export function party(s: State, key: string, i: number) {
   if (!Number.isInteger(i) || !companions[i]) return false;
   if (key === "swap") {
-    if (!s.bond[i]) return false;
+    if (!s.bond[i] || s.jobs[i]) return false;
     const slot = s.team.indexOf(i + 1);
     if (slot >= 0) s.team[slot] = 0;
     else if (s.team.includes(0)) s.team[s.team.indexOf(0)] = i + 1;
