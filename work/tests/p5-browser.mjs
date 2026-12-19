@@ -84,6 +84,7 @@ try {
     );
     if ((await read(p)).auto) await click(p, "#auto");
     await key(p, "atlas");
+    await key(p, "accept", 0);
     await key(p, "sail");
     await click(p, "#pause");
     await skip(p, 120);
@@ -91,6 +92,9 @@ try {
     await key(p, "atlas");
     const n = (await read(p)).goods[0];
     assert.ok(n >= 4);
+    await key(p, "deliver", 0);
+    assert.equal((await read(p)).quests[0], 2);
+    await view(p, "dialogue" + width);
     await key(p, "engrave", 0);
     assert.equal((await read(p)).goods[0], n - 4);
     await key(p, "secret", 0);

@@ -81,3 +81,25 @@ test("十个隐藏事件按讨伐次数和地印解锁，分支互斥且收益�
     restore(backup(s));
   }
 });
+import { talk, due } from "../../src/errands.ts";
+test("十位 NPC 只统计接取后的当地目标，交付扣料且不可重复", () => {
+  const s = old();
+  s.auto = false;
+  for (let i = 0; i < 10; i++) {
+    assert.ok(w.explore(s, i));
+    assert.ok(talk(s, i, false));
+    assert.ok(!talk(s, i, true));
+    advance(s, s.time + 300000);
+    assert.ok(due(s, i));
+    const gold = s.gold,
+      dust = s.dust,
+      n = s.goods[i];
+    assert.ok(talk(s, i, true));
+    assert.ok(!talk(s, i, true));
+    assert.ok(!talk(s, i, false));
+    assert.equal(s.gold - gold, 180 * (i + 1));
+    assert.equal(s.dust - dust, 10 + i * 2);
+    assert.equal(n - s.goods[i], i % 3 === 2 ? 3 : 0);
+    restore(backup(s));
+  }
+});

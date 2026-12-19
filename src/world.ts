@@ -1,3 +1,4 @@
+import { errands, track } from "./errands.ts";
 import { secrets, omen, weaken } from "./secrets.ts";
 import { tribute, sealBonus, collectLocal } from "./tribute.ts";
 import { atlas, terrain, lands, route, openLand } from "./atlas.ts";
@@ -124,6 +125,7 @@ export function fresh() {
     ...atlas(),
     ...tribute(),
     ...secrets(),
+    ...errands(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -403,6 +405,7 @@ function reward(s: State): Event {
     gear: drop(s, chief, monster(s)),
     beast: capture(s, monster(s)),
   };
+  track(s);
   const local = collectLocal(s);
   if (local) msg.trial = [msg.trial, local].filter(Boolean).join(" · ");
   // 每三次击败敌人轮换掉落部位，重复装备自动折算铜钱，背包只保留各品阶一件。

@@ -1,3 +1,4 @@
+import { errands, validErrands } from "./errands.ts";
 import { secrets, validSecrets } from "./secrets.ts";
 import { tribute, validTribute } from "./tribute.ts";
 import { atlas, validAtlas } from "./atlas.ts";
@@ -124,6 +125,7 @@ export function restore(text: string): State {
     atlas(),
     tribute(),
     secrets(),
+    errands(),
     growth(),
     formation(),
     fightState(),
@@ -228,6 +230,7 @@ export function restore(text: string): State {
     !validAtlas(s) ||
     !validTribute(s) ||
     !validSecrets(s) ||
+    !validErrands(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||
