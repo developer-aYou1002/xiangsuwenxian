@@ -1,3 +1,4 @@
+import { journey, validJourney } from "./journey.ts";
 import {
   fresh,
   stats,
@@ -37,6 +38,7 @@ export function restore(text: string): State {
   const s = JSON.parse(text);
   if (!s || typeof s !== "object" || Array.isArray(s))
     throw Error("存档格式无效");
+  if (!("skin" in s)) Object.assign(s, journey());
   const fields = Object.entries(fresh());
   if (Object.keys(s).length !== fields.length) throw Error("存档版本不匹配");
   for (const [k, sample] of fields) {
@@ -55,7 +57,11 @@ export function restore(text: string): State {
     )
       throw Error("存档数据异常");
   }
-  if (!validNumbers(s) || s.worn.some((v: number, i: number) => v > s.found[i]))
+  if (
+    !validJourney(s) ||
+    !validNumbers(s) ||
+    s.worn.some((v: number, i: number) => v > s.found[i])
+  )
     throw Error("存档进度异常");
   return s;
 }

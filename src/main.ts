@@ -1,4 +1,6 @@
 import "./style.css";
+import { look, skins } from "./journey.ts";
+import { portrait, panel } from "./panels.ts";
 import { launch } from "./battle.ts";
 import { advance, backup, restore, persist, openSave, key } from "./save.ts";
 import * as w from "./world.ts";
@@ -235,6 +237,11 @@ function hint() {
 function render() {
   const hero = w.stats(s),
     n = w.need(s);
+  const skin = look(s) - 1;
+  text("skin", skins[skin]);
+  const pic = document.querySelector(".portrait")!;
+  const cls = "portrait " + portrait(skin);
+  if (pic.className !== cls) pic.className = cls;
   text("gold", num(s.gold));
   text("xp", num(s.xp));
   text("realm", w.realms[s.level]);
@@ -354,6 +361,9 @@ function chooseTab(i: number) {
 function action(b: HTMLButtonElement) {
   const i = Number(b.dataset.i);
   switch (b.dataset.do || b.id) {
+    case "extra":
+      popup(panel(s, b.dataset.key!, i));
+      break;
     case "bag":
       return bag(i);
     case "equip":

@@ -1,3 +1,4 @@
+import { journey } from "./journey.ts";
 export const foes = [
   "竹叶精",
   "暮影狼",
@@ -46,6 +47,7 @@ export const last = stages.length - 1;
 export function fresh() {
   return {
     version: 1,
+    ...journey(),
     time: Date.now(),
     stage: 0,
     unlocked: 0,

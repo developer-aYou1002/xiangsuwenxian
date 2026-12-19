@@ -1,3 +1,6 @@
+import cast0 from "./art/cast0.webp";
+import cast1 from "./art/cast1.webp";
+import { look } from "./journey.ts";
 import Phaser from "phaser";
 import idle from "../A02竹隐散修/待机对比/pixel-sprite-frames/spritesheet.png";
 import actor from "../A02竹隐散修/方案C动作/A02.png";
@@ -40,6 +43,12 @@ export class Battle extends Phaser.Scene {
   magic!: Phaser.GameObjects.Graphics;
   skyShade!: Phaser.GameObjects.Rectangle;
   preload() {
+    [cast0, cast1].forEach((url, i) =>
+      this.load.spritesheet("cast" + i, url, {
+        frameWidth: 224,
+        frameHeight: 224,
+      }),
+    );
     this.load.image("sky", sky);
     this.load.spritesheet("idle", idle, { frameWidth: 320, frameHeight: 320 });
     this.load.spritesheet("hero", actor, { frameWidth: 320, frameHeight: 320 });
@@ -106,6 +115,13 @@ export class Battle extends Phaser.Scene {
     this.hero
       .setTexture(waiting ? "idle" : "hero", frame)
       .setDisplaySize(size, size);
+    const skin = look(s) - 1;
+    if (skin !== 1) {
+      const pose = waiting ? 0 : attack ? (p < 11 ? 2 : 3) : p % 4 < 2 ? 1 : 0;
+      this.hero
+        .setTexture("cast" + Math.floor(skin / 4), (skin % 4) + pose * 4)
+        .setDisplaySize(137, 137);
+    }
     this.hero.x =
       heroX + (attack ? Math.sin(((p - 7 + t / 100) * Math.PI) / 9) * 30 : 0);
     this.hero.angle = s.hp ? 0 : -50;
