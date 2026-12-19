@@ -139,3 +139,19 @@ test("自动锁定只影响新入囊装备，满包替换与手动分解均受�
   assert.ok(restore(backup(s)).bag.find((x) => x.id === g.id)?.locked);
   assert.ok(manage(s, "lock", g.id) && manage(s, "scrap", g.id));
 });
+import { selectBlade } from "../../src/blades.ts";
+test("武器幻化独立于装备，分解后继续使用，旧档补齐外观", () => {
+  const s = fresh();
+  s.seed = 34;
+  assert.ok(!selectBlade(s, 1));
+  while (!s.blades.some(Boolean)) drop(s, true, 3);
+  const g = s.bag.find((g) => g.slot === 0);
+  const old = { ...s };
+  delete old.blades;
+  delete old.blade;
+  assert.ok(restore(backup(old)).blades[g.family]);
+  assert.ok(selectBlade(s, g.family + 1));
+  assert.ok(manage(s, "scrap", g.id));
+  assert.equal(restore(backup(s)).blade, g.family + 1);
+  assert.ok(selectBlade(s, 0));
+});

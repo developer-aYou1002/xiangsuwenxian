@@ -1,3 +1,4 @@
+import { blades, validBlades } from "./blades.ts";
 import { protection, validProtection } from "./protection.ts";
 import { fragments, validFragments } from "./fragments.ts";
 import { tracking, relicBook, validBook } from "./relicBook.ts";
@@ -110,6 +111,7 @@ export function restore(text: string): State {
         Object.assign(item, { mark: 0, durability: 100 });
     }
   if ("heroCD" in s && !("delayed" in s)) s.delayed = false;
+  const oldBlades = !("blades" in s);
   for (const group of [
     { skin },
     party,
@@ -149,6 +151,7 @@ export function restore(text: string): State {
     tracking(),
     fragments(),
     protection(),
+    blades(),
     growth(),
     formation(),
     fightState(),
@@ -177,6 +180,13 @@ export function restore(text: string): State {
     s.outfit.push(...Array(parts.length - 3).fill(0));
   if (Array.isArray(s.collected) && s.collected.length === 30)
     s.collected.push(...Array(9).fill(0));
+  if (oldBlades && Array.isArray(s.bag) && Array.isArray(s.collected))
+    s.blades = s.blades.map((_: number, i: number) =>
+      Number(
+        s.bag.some((g: any) => g?.slot === 0 && g.family === i) ||
+          !!s.collected[(i - 5) * 3],
+      ),
+    );
   const schema = fresh();
   if (s.bond?.length === 12) expand(schema);
   const fields = Object.entries(schema);
@@ -276,6 +286,7 @@ export function restore(text: string): State {
     !validBook(s) ||
     !validFragments(s) ||
     !validProtection(s) ||
+    !validBlades(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

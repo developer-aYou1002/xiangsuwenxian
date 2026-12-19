@@ -110,6 +110,15 @@ try {
     await key(p, "category", 12);
     await view(p, "locked" + width);
     await click(p, ".close");
+    await key(p, "looks");
+    const blade = (await read(p)).blades.indexOf(1) + 1;
+    assert.ok(blade);
+    await key(p, "blade", blade);
+    await view(p, "blades" + width);
+    await click(p, ".close");
+    assert.equal((await read(p)).blade, blade);
+    await p.waitForTimeout(300);
+    await view(p, "sword" + width);
     await p.close();
   }
   assert.deepEqual(errors, []);

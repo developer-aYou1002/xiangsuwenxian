@@ -214,11 +214,15 @@ function storeItem(
     durability: 100,
   };
   while (g.mods.length < Math.min(5, grade)) g.mods.push(affix(s, g));
+  const acquired = () => {
+    if (index >= 0) s.collected[index] = 1;
+    if (g.slot === 0) s.blades[g.family] = 1;
+    return title(g);
+  };
   if (grade >= s.salvage) {
     if (s.bag.length < capacity) {
       s.bag.push(g);
-      if (index >= 0) s.collected[index] = 1;
-      return title(g);
+      return acquired();
     }
     // 满包仅替换未锁、未穿戴且未加工的低阶掉落。
     let weakest: Gear | undefined;
@@ -235,8 +239,7 @@ function storeItem(
     if (weakest) {
       s.dust += weakest.grade + 1;
       s.bag[s.bag.indexOf(weakest)] = g;
-      if (index >= 0) s.collected[index] = 1;
-      return title(g);
+      return acquired();
     }
   }
   s.dust += grade + 1;

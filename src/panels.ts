@@ -1,3 +1,4 @@
+import { selectBlade, colors } from "./blades.ts";
 import { exchange, setText } from "./loot.ts";
 import { track, catalog } from "./catalog.ts";
 import { hallPanel } from "./guild.ts";
@@ -116,6 +117,18 @@ function wardrobe(s: State) {
           i + 1,
           `<i class="${portrait(i)}"></i>A0${i + 1} ${name}<small>${look(s) === i + 1 ? "穿戴中" : unlocked(s, i) ? "幻化" : requirements[i] + "解锁"}</small>`,
           unlocked(s, i) && s.skin !== i + 1,
+        ),
+      )
+      .join("") +
+    "</div><h3>御剑幻化</h3><p>剑入囊后永久解锁。飞剑随身出招，不改变装备或属性。</p><div class='actions'>" +
+    button("blade", 0, "收剑", !!s.blade) +
+    families
+      .map((name, i) =>
+        button(
+          "blade",
+          i + 1,
+          `<span style="color:#${colors[i].toString(16)}">◆</span> ${name}剑${s.blade === i + 1 ? " · 使用中" : s.blades[i] ? "" : " · 未收集"}`,
+          !!s.blades[i] && s.blade !== i + 1,
         ),
       )
       .join("") +
@@ -437,6 +450,7 @@ export function panel(s: State, key: string, i: number) {
     s.skin = 0;
     s.matchGear = true;
   }
+  if (key === "blade") selectBlade(s, i);
   if (key === "wear") choose(s, i);
   return wardrobe(s);
 }

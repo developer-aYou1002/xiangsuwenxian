@@ -1,3 +1,4 @@
+import { drawBlade } from "./blades.ts";
 import { defenseArt } from "./defenseArt.ts";
 import guardians from "./art/atlas/guardians.png";
 import { lords, localAttack } from "./landlords.ts";
@@ -62,6 +63,7 @@ export class Battle extends Phaser.Scene {
   spiritView!: ReturnType<typeof spiritArt>;
   adventureView!: ReturnType<typeof defenseArt>;
   trialView!: ReturnType<typeof stageTrial>;
+  bladeArt!: Phaser.GameObjects.Graphics;
   regalia!: Phaser.GameObjects.Graphics;
   hero!: Phaser.GameObjects.Sprite;
   guards: Phaser.GameObjects.Sprite[] = [];
@@ -140,6 +142,7 @@ export class Battle extends Phaser.Scene {
     this.spiritView = spiritArt(this);
     this.trialView = stageTrial(this);
     this.adventureView = defenseArt(this);
+    this.bladeArt = this.add.graphics();
   }
   update(_time: number, delta: number) {
     const s = this.state;
@@ -294,6 +297,14 @@ export class Battle extends Phaser.Scene {
     this.hero.x =
       spot.x + (attack ? Math.sin(((p - 7 + t / 100) * Math.PI) / 9) * 30 : 0);
     robe(this.regalia, s, this.hero.x, this.hero.y, this.clock);
+    const flight =
+      attack && !waiting ? Math.sin(((p - 7 + t / 100) * Math.PI) / 9) : 0;
+    drawBlade(this.bladeArt, s, {
+      x: s.venture ? 205 : this.hero.x + 44,
+      y: s.venture ? 138 : this.hero.y - 64,
+      flight,
+      time: this.clock,
+    });
     this.hero.angle = s.hp ? 0 : -50;
     if (!waiting && p < 6)
       this.hero.x -=
