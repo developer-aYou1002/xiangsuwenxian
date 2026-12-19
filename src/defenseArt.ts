@@ -14,8 +14,25 @@ export function defenseArt(scene: Phaser.Scene) {
   return (s: State, actor: Phaser.GameObjects.Sprite) => {
     stage.setVisible(!!s.venture);
     if (!s.venture) return;
+    bg.setFrame([0, 2, 4, 1, 7, 3][s.venture]);
     g.clear().fillStyle(0x0c203b, 0.35).fillRect(0, 0, 960, 320);
     const t = s.clockwise;
+    if (s.venture === 3) {
+      const x = 36 + s.depth * 54 + Math.min(50, t);
+      g.fillStyle(0x331d28)
+        .fillRect(x - 3, 244, 64, 34)
+        .fillStyle(0xb15b31)
+        .fillRect(x, 247, 58, 27);
+      g.fillStyle(0xffdb80)
+        .fillRect(x - 3, 245, 64, 4)
+        .fillRect(x + 24, 250, 8, 21);
+      for (const dx of [10, 46])
+        g.fillStyle(0x221520)
+          .fillCircle(x + dx, 278, 9)
+          .fillStyle(0xffc56a)
+          .fillCircle(x + dx, 278, 4);
+      g.fillStyle(0xffd06a).fillRect(x, 236, (58 * s.wagon) / s.fortMax, 5);
+    }
     hero
       .setTexture(actor.texture.key, actor.frame.name)
       .setDisplaySize(138, 138)

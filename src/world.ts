@@ -1,3 +1,4 @@
+import { fronts } from "./fronts.ts";
 import { siege, siegeTick } from "./surge.ts";
 import { lordHit } from "./landlords.ts";
 import { errands, track } from "./errands.ts";
@@ -129,6 +130,7 @@ export function fresh() {
     ...secrets(),
     ...errands(),
     ...siege(),
+    ...fronts(),
     ...growth(),
     ...formation(),
     ...fightState(),

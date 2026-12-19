@@ -347,7 +347,8 @@ function render() {
       ["frost", "寒潮", s.freeze],
     ] as const) {
       text(id, label + (cd ? " " + (cd / 10).toFixed(1) : ""));
-      (el(id) as HTMLButtonElement).disabled = !!cd || s.paused;
+      (el(id) as HTMLButtonElement).disabled =
+        !!cd || s.paused || s.venture === 5;
     }
   }
   document.body.classList.toggle("trial", !!s.trial);

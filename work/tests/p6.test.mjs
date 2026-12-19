@@ -43,3 +43,25 @@ test("兽潮逐只推进、冻结、独立结算和离线一致", () => {
   assert.equal(s.outcome, 2);
   assert.equal(s.prize, 0);
 });
+import { front } from "../../src/fronts.ts";
+test("无尽失守保留战果，护送、限时及禁术分别结算", () => {
+  for (const k of [2, 3, 4, 5]) {
+    const s = veteran();
+    assert.ok(front(s, k));
+    assert.ok(!front(s, 2));
+    if (k === 5) assert.ok(!castOrder(s, true));
+    for (let j = 0; j < 4800 && s.venture; j++) {
+      w.tick(s);
+      if (j % 28 === 0) restore(backup(s));
+    }
+    assert.equal(s.venture, 0);
+    assert.ok(s.runs[k - 2]);
+    assert.equal(s.outcome, k === 2 ? 2 : 1);
+    if (k === 2) assert.ok(s.endlessBest > 1);
+  }
+  const s = w.fresh();
+  s.unlocked = 1;
+  front(s, 4);
+  for (let j = 0; j < 100 && s.venture; j++) w.tick(s);
+  assert.equal(s.outcome, 2);
+});

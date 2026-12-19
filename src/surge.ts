@@ -1,3 +1,4 @@
+import { condition, passed } from "./fronts.ts";
 import { stats, type State } from "./world.ts";
 import { allyStats } from "./followers.ts";
 import { hpScale, atkScale } from "./difficulty.ts";
@@ -25,7 +26,14 @@ export const siege = () => ({
   prize: 0,
   assist: true,
 });
-export const missions = ["", "兽潮防守"];
+export const missions = [
+  "",
+  "兽潮防守",
+  "无尽生存",
+  "云关护送",
+  "疾风限时",
+  "禁术铁牢",
+];
 export const sizes = [20, 30, 40, 50];
 export const remaining = (s: State) => s.swarm.filter(Boolean).length;
 export const available = (s: State) =>
@@ -99,6 +107,8 @@ export function surge(s: State, n: number) {
   return true;
 }
 export function finish(s: State, result: number, prize = 0) {
+  s.depth = 0;
+  s.wagon = 0;
   s.lastQuest = s.venture;
   s.outcome = result;
   s.prize = prize;
@@ -106,7 +116,7 @@ export function finish(s: State, result: number, prize = 0) {
   Object.assign(s, session());
 }
 export function castOrder(s: State, ice: boolean) {
-  if (!s.venture || s.paused) return false;
+  if (!s.venture || s.venture === 5 || s.paused) return false;
   if (ice) {
     if (s.freeze) return false;
     s.freeze = 80;
@@ -138,22 +148,31 @@ export function siegeTick(s: State) {
   if (s.blast) s.blast--;
   if (s.freeze) s.freeze--;
   if (!s.swarm.some(Boolean)) {
+    if (s.venture !== 1) {
+      passed(s);
+      return;
+    }
     s.defended = Math.max(s.defended, s.army);
     const reward = s.army * (s.rank + 1);
     s.dust += reward / 10;
     finish(s, 1, reward);
     return;
   }
+  if (s.venture === 4 && s.clockwise >= 100) {
+    finish(s, 2);
+    return;
+  }
   if (s.freeze > 58) return;
   for (let i = 0; i < s.army; i++) {
     if (!s.swarm[i]) continue;
-    s.march[i] = Math.max(0, s.march[i] - 5 - (i % 3));
+    s.march[i] = Math.max(0, s.march[i] - (s.venture === 4 ? 10 : 5) - (i % 3));
     if (!s.march[i] && (s.clockwise + i) % 10 === 0) {
       s.fort -= Math.max(
         2,
         Math.ceil(s.mobMax * 0.22 * atkScale[s.rank]) - s.armor,
       );
-      if (s.fort <= 0) {
+      if (s.venture === 3) s.wagon -= Math.ceil(s.mobMax * 0.18);
+      if (s.fort <= 0 || (s.venture === 3 && s.wagon <= 0)) {
         finish(s, 2);
         return;
       }
@@ -170,6 +189,8 @@ export const summary = (s: State) =>
     : "";
 export const progress = (s: State) =>
   missions[s.venture] +
+  " " +
+  condition(s) +
   " · 剩 " +
   remaining(s) +
   "/" +

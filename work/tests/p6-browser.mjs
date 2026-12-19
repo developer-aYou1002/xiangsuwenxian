@@ -84,6 +84,13 @@ try {
     await skip(p, 120);
     await click(p, "#pause");
     assert.equal((await read(p)).defended, 50);
+    await key(p, "adventures");
+    await key(p, "front", 3);
+    await view(p, "wagon" + width);
+    await click(p, "#pause");
+    await skip(p, 100);
+    await click(p, "#pause");
+    assert.equal((await read(p)).runs[1], 1);
     await p.close();
   }
   assert.deepEqual(errors, []);
