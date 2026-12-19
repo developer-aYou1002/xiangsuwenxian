@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fresh, tick } from "../../src/world.ts";
+import { fresh, travel } from "../../src/world.ts";
 import { restore, backup } from "../../src/save.ts";
 import { drop, manage } from "../../src/loot.ts";
 import { catalog } from "../../src/catalog.ts";
@@ -180,4 +180,45 @@ test("四件首领法宝有首胜门槛、职业流派增益与首领封招", ()
   for (let j = 0; j < 3; j++) pulse(s, 0, 100);
   assert.equal(pulse(s, 0, 100).damage, 36);
   assert.ok(s.sealNext);
+});
+test("追踪、图鉴、武器外观和法宝拒绝不完整或越界存档", () => {
+  const s = veteran();
+  for (const mutation of [
+    { target: 1 },
+    { autoLock: 4 },
+    { collected: [1] },
+    { shards: s.shards.map(() => -1) },
+    { blade: 99 },
+    { refined: s.refined.slice(0, 8) },
+  ]) {
+    assert.throws(() => restore(backup({ ...s, ...mutation })));
+  }
+  const legacy = {
+    ...s,
+    refined: s.refined.slice(0, 8),
+    pulseCount: s.pulseCount.slice(0, 8),
+  };
+  const migrated = restore(backup(legacy));
+  assert.deepEqual(migrated.refined.slice(0, 8), legacy.refined);
+  assert.deepEqual(migrated.refined.slice(8), [0, 0, 0, 0]);
+});
+test("追踪切换地区后结束，限定保底与普通材料互不替代", () => {
+  const s = veteran();
+  s.rank = 2;
+  assert.ok(track(s, 30));
+  for (let i = 0; i < 60; i++) drop(s, true, 3);
+  assert.ok(s.shards[30] >= 20);
+  assert.ok(!exchange(s, 0));
+  assert.ok(s.bag.some((g) => manage(s, "scrap", g.id)));
+  const amount = s.shards[30];
+  assert.ok(exchange(s, 30));
+  assert.equal(s.shards[30], amount - 20);
+  assert.ok(
+    s.bag.at(-1).locked &&
+      s.bag.at(-1).family === 15 &&
+      s.bag.at(-1).grade === 4,
+  );
+  assert.ok(travel(s, s.stage));
+  assert.equal(s.target, 0);
+  restore(backup(s));
 });
