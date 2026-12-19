@@ -4,7 +4,7 @@ import type { State } from "./world.ts";
 import { patterns, slotAt } from "./relicBook.ts";
 import { lands, openLand } from "./atlas.ts";
 import { lords } from "./landlords.ts";
-import { parts, bonuses, mainStat, effects } from "./loot.ts";
+import { setText, parts, bonuses, mainStat, effects } from "./loot.ts";
 export function track(s: State, i: number) {
   if (
     !Number.isInteger(i) ||
@@ -30,7 +30,7 @@ export function catalog(s: State) {
     patterns
       .map(
         (name, n) =>
-          `<article><b>${n < 10 ? lands[n] + " · " + lords[n][0] : tiers[n - 8] + "限定 · 任意十地首领"}</b>　${available(s, n) ? "已开放" : n < 10 ? "需通关" + lands[n - 1] : "请先在战法切换难度"}<p>${name} · ${effects[n + 5]}</p>${[
+          `<article><b>${n < 10 ? lands[n] + " · " + lords[n][0] : tiers[n - 8] + "限定 · 任意十地首领"}</b>　${available(s, n) ? "已开放" : n < 10 ? "需通关" + lands[n - 1] : "请先在战法切换难度"}<p>${name} · ${effects[n + 5]}</p><p>套装追加 · ${setText(n + 5)}</p>${[
             0, 1, 2,
           ]
             .map((j) => {

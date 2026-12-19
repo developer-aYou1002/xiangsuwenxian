@@ -285,6 +285,33 @@ export function score(g: Gear, owner: number) {
     g.mods.reduce((sum, v) => sum + (v % 10) * weights[Math.floor(v / 10)], 0)
   );
 }
+// 两件、三件额外属性依次取自同一套配置，图鉴和实战共用。
+const setStats = [
+  [1, 3],
+  [2, 4],
+  [5, 0],
+  [0, 5],
+  [3, 2],
+  [1, 0],
+  [4, 1],
+  [0, 4],
+  [3, 1],
+  [2, 5],
+  [1, 2],
+  [4, 0],
+  [5, 2],
+];
+export function setBonus(family: number, count: number) {
+  const pair = setStats[family - 5];
+  if (!pair || count < 2) return [];
+  return pair
+    .slice(0, count - 1)
+    .map((stat, i) => ({ stat, value: (i ? 6 : 3) + (family >= 15 ? 2 : 0) }));
+}
+export const setText = (family: number, count = 3) =>
+  setBonus(family, count)
+    .map(({ stat, value }, j) => j + 2 + "件 " + bonuses[stat] + " +" + value)
+    .join(" · ");
 export function loadout(s: State, owner = 0) {
   const values = [0, 0, 0, 0, 0, 0],
     sets = families.map(() => 0),
@@ -302,7 +329,10 @@ export function loadout(s: State, owner = 0) {
     if (g.grade >= 3) special[affinity(g.family)] += g.grade === 6 ? 2 : 1;
   }
   sets.forEach((n, i) => {
-    if (n >= 2) values[0] += 3;
+    if (n >= 2) {
+      values[0] += 3;
+      for (const b of setBonus(i, n)) values[b.stat] += b.value;
+    }
     if (n >= 3) special[affinity(i)] += 2;
   });
   const stat = resonanceStat(mark);

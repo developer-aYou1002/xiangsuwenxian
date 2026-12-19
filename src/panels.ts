@@ -1,3 +1,4 @@
+import { setText } from "./loot.ts";
 import { track, catalog } from "./catalog.ts";
 import { hallPanel } from "./guild.ts";
 import { adventures } from "./adventures.ts";
@@ -535,7 +536,7 @@ function stash(s: State) {
 <div class="actions">${button("recommend", 0, "一键推荐")}${button("strip", 0, "全部卸下")}${button("filter", 0, s.salvage ? "自动分解 ≤ " + grades[s.salvage - 1] : "自动分解 · 关")}</div>
 ${wardrobePanel(s, kit.matching)}<p>洗练更换末条属性，重铸升一品，镶嵌每级 +1 基础属性。破甲按首领额外伤害计算。</p>
 ${s.bag.length ? "" : "<p>击败普通敌群有机会掉落，首领必掉。</p>"}
-${kit.sets.map((count, i) => (count >= 2 ? "<p>✦ " + families[i] + " " + count + " 件 · 攻击 +3" + (count >= 3 ? " · " + gearEffects[i] + " ×2" : "") + "</p>" : "")).join("")}
+${kit.sets.map((count, i) => (count >= 2 ? "<p>✦ " + families[i] + " " + count + " 件 · 攻击 +3 " + setText(i, count) + (count >= 3 ? " · " + gearEffects[i] + " ×2" : "") + "</p>" : "")).join("")}
 <div class="actions">${["全部", ...parts, "已穿"].map((v, i) => button("category", i, v, category !== i)).join("")}</div>
 ${s.bag
   .filter(

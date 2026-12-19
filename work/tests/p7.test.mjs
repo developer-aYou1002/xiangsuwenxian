@@ -62,3 +62,28 @@ test("限定装备只在对应难度首领产出，追踪不可绕过难度", ()
     restore(backup(s));
   }
 });
+import { loadout, setText } from "../../src/loot.ts";
+test("十地套装区分持有者，失效部位不计套装", () => {
+  const s = fresh();
+  s.seed = 57;
+  s.region = 1;
+  s.bond[0] = 1;
+  for (let i = 0; i < 200 && !s.collected.slice(0, 3).every(Boolean); i++)
+    drop(s, true, 3);
+  const ids = [0, 4, 9].map(
+    (slot) => s.bag.find((g) => g.family === 5 && g.slot === slot).id,
+  );
+  for (const id of ids) assert.ok(manage(s, "don", id));
+  assert.equal(loadout(s).sets[5], 3);
+  const full = loadout(s).drain;
+  manage(s, "don", ids[2], 1);
+  assert.ok(loadout(s).drain <= full - 6);
+  assert.equal(loadout(s, 1).sets[5], 1);
+  s.mode = 1;
+  s.bag.find((g) => g.id === ids[1]).durability = 0;
+  assert.equal(loadout(s).sets[5], 1);
+  assert.equal(
+    new Set(Array.from({ length: 10 }, (_, i) => setText(i + 5))).size,
+    10,
+  );
+});
