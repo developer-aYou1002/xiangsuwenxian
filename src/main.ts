@@ -227,7 +227,8 @@ function hint() {
     return "修为已满，突破可提升属性并恢复气血。";
   if (s.found.some((n, i) => n > s.worn[i]))
     return "拾得更好的装备，点「穿戴 ↑」查看。";
-  if (s.deaths && !s.clears) return "首领太强？强化兵器，或修炼长春功。";
+  if (s.deaths && !s.clears && w.boss(s))
+    return "首领太强？强化兵器，或修炼长春功。";
   if (s.clears) return "十二关已通，继续积攒修为，问道飞升。";
   return "每三次击杀掉落装备，重复品自动换成铜钱。";
 }
@@ -316,6 +317,7 @@ function replace(data: w.State) {
   Object.assign(s, data, { time: Date.now() });
   logs.length = 0;
   log("已载入 · " + w.realms[s.level]);
+  notify("已载入 · " + w.realms[s.level]);
   dialog.close();
   save();
   render();

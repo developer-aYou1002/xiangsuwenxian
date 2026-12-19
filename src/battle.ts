@@ -144,10 +144,28 @@ export class Battle extends Phaser.Scene {
       s = this.state;
     if (s.paused) return;
     const tier = s.skill[0];
+    // 装备品阶随角色显示，功法层数改变杖气的重数。
+    const [weapon, armor, jewel] = s.worn;
+    const colors = [0xb4ffed, 0x79ffa8, 0x89d5ff, 0xffd479];
+    if (armor)
+      g.lineStyle(2, colors[armor], 0.75).strokeEllipse(
+        this.hero.x,
+        ground,
+        96,
+        16,
+      );
+    for (let i = 0; i < jewel; i++) {
+      const angle = this.clock / 460 + (i * 2 * Math.PI) / jewel;
+      g.fillStyle(colors[jewel], 0.9).fillCircle(
+        this.hero.x + Math.sin(angle) * 52,
+        ground - 32 + 14 * Math.cos(angle),
+        3,
+      );
+    }
     if (t >= 11 && t < 13) {
       const x = heroX + 62 + (this.mob.x - heroX - 76) * Math.min(1, t - 11);
       for (let i = 0; i < 1 + Math.min(2, Math.floor(tier / 3)); i++) {
-        g.lineStyle(4, 0xb4ffed, Math.min(1, 13 - t)).beginPath();
+        g.lineStyle(4, colors[weapon], Math.min(1, 13 - t)).beginPath();
         g.arc(x - i * 15, 216, 32 + tier * 2, -1.2, 1.2).strokePath();
       }
     }
@@ -169,7 +187,14 @@ export class Battle extends Phaser.Scene {
       g = this.bars.clear();
     const y = this.mob.y - heights[f] * 0.48;
     this.label
-      .setText((boss(s) ? "首领 · " : "") + foes[f])
+      .setText(
+        (boss(s) ? "首领 · " : "") +
+          foes[f] +
+          "  " +
+          s.enemy +
+          "/" +
+          danger(s).hp,
+      )
       .setPosition(this.mob.x, y - 14);
     for (const x of [this.hero.x, this.mob.x])
       g.fillStyle(0x081e20, 0.38).fillEllipse(x, ground, 87, 12);
