@@ -1,3 +1,4 @@
+import { terrain } from "./atlas.ts";
 import { danger, monster, type State } from "./world.ts";
 export const twins = () => ({
   twin: 0,
@@ -16,7 +17,7 @@ export const bonusTiers = (s: State) =>
     Math.min(
       8,
       Math.ceil(
-        ((s.mode === 2 ? s.tower * 1.6 + 2 : s.stage + (s.mode ? 2 : 0)) +
+        ((s.mode === 2 ? s.tower * 1.6 + 2 : terrain(s) + (s.mode ? 2 : 0)) +
           s.rank * 2) /
           1.5,
       ) - s.level,

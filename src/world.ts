@@ -1,3 +1,4 @@
+import { atlas, terrain, lands, route, openLand } from "./atlas.ts";
 import { domain, incarnate, shelter } from "./domain.ts";
 import { ordeal, begin, resolveTrial } from "./ordeal.ts";
 import { rites, crystals } from "./rites.ts";
@@ -118,6 +119,7 @@ export function fresh() {
     ...rites(),
     ...ordeal(),
     ...domain(),
+    ...atlas(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -148,9 +150,9 @@ export function fresh() {
   };
 }
 export type State = ReturnType<typeof fresh>;
-export const zone = (s: State) => Math.floor(s.stage / 4);
+export const zone = (s: State) => Math.floor(terrain(s) / 4);
 export const boss = (s: State) => s.wave === 3;
-export const monster = (s: State) => stages[s.stage][s.wave];
+export const monster = (s: State) => route(s, stages)[s.wave];
 export function stats(s: State) {
   const kit = loadout(s);
   const [weapon, armor, jewel] = s.worn.map((tier, i) => tier * 2 + s.forge[i]);
@@ -177,7 +179,11 @@ export function stats(s: State) {
 }
 export function danger(s: State) {
   const rank =
-    s.mode === 2 ? 2 + s.tower * 1.6 : s.stage + (s.mode === 1 ? 2 : 0);
+    s.mode === 2
+      ? 2 + s.tower * 1.6
+      : terrain(s) +
+        (s.region ? Math.max(0, s.region - 5) * 0.85 : 0) +
+        (s.mode === 1 ? 2 : 0);
   const scale =
     (1 + rank * 0.65 + rank ** 2 * 0.055) *
     (s.mode === 2 ? 1 : 1 + rank * 0.016);
@@ -186,7 +192,7 @@ export function danger(s: State) {
       (boss(s) ? 120 : 30 + s.wave * 6) *
         scale *
         hpScale[s.rank] *
-        (1 + Math.max(0, s.stage - 3) * 0.008),
+        (1 + Math.max(0, terrain(s) - 3) * 0.008),
     ),
     atk: Math.round(
       (boss(s) ? 17 : 6 + s.wave) * (1 + rank * 0.38) * atkScale[s.rank],
@@ -281,12 +287,18 @@ export function equip(s: State, i: number, tier: number) {
   s.hp = Math.min(s.hp, stats(s).hp);
   return true;
 }
-export function travel(s: State, to: number, result = 3) {
+export function explore(s: State, i: number) {
+  if (s.trial || s.mode || !openLand(s, i)) return false;
+  return travel(s, s.stage, 3, i + 1);
+}
+export function travel(s: State, to: number, result = 3, region = 0) {
+  if (region && (!openLand(s, region - 1) || s.mode)) return false;
   if (s.trial || !Number.isInteger(to) || to < 0 || to > s.unlocked)
     return false;
   wearDown(s);
   closeBattle(s, result);
   s.mode = 0;
+  s.region = region;
   s.stage = to;
   s.wave = 0;
   s.poison = 0;
@@ -302,6 +314,7 @@ export function travel(s: State, to: number, result = 3) {
 export function challenge(s: State, mode: number) {
   if (
     s.trial ||
+    s.region ||
     !s.unlocked ||
     ![1, 2].includes(mode) ||
     s.mode ||
@@ -331,14 +344,15 @@ function reward(s: State): Event {
   const chief = boss(s);
   const { luck, insight } = traits(s);
   const value = Math.ceil(
-    ((s.stage + 1) * (chief ? 20 : 5) + insight) * rates[s.rank],
+    ((terrain(s) + 1) * (chief ? 20 : 5) + insight) * rates[s.rank],
   );
   s.poison = 0;
   if (chief) {
     s.jade += 1 + zone(s);
     s.ore += 1 + zone(s) + s.rank;
     s.dust += s.rank * 2;
-    if (!s.mode) s.best[s.rank] = Math.max(s.best[s.rank], s.stage + 1);
+    if (!s.mode && !s.region)
+      s.best[s.rank] = Math.max(s.best[s.rank], s.stage + 1);
   }
   if (s.wins % 2 === 1) s.herbs += 1 + s.cave;
   if ((s.kills * 37) % 100 < luck) s.ore++;
@@ -385,6 +399,18 @@ function reward(s: State): Event {
     } else s.gold += value;
   }
   if (chief) {
+    if (s.region) {
+      const i = s.region - 1;
+      s.conquests[i]++;
+      msg.trial = lands[i] + " · 讨伐成功 ×" + s.conquests[i];
+      travel(
+        s,
+        s.stage,
+        1,
+        s.auto ? Math.min(lands.length, s.region + 1) : s.region,
+      );
+      return msg;
+    }
     if (s.mode) {
       if (s.mode === 1) {
         s.ruins++;
@@ -583,7 +609,7 @@ function step(s: State): Event | undefined {
   if (s.phase === 19) {
     if (s.hp === 0) {
       s.deaths++;
-      travel(s, s.stage, 2);
+      travel(s, s.stage, 2, s.region);
       return { type: "lose", amount: 0 };
     }
     s.phase = 6;

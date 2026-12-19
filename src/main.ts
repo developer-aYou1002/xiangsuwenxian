@@ -1,3 +1,4 @@
+import { lands, route } from "./atlas.ts";
 import { parry, ready } from "./ordeal.ts";
 import { crystals } from "./rites.ts";
 import { title } from "./realms.ts";
@@ -136,7 +137,9 @@ function run() {
     kills = s.kills,
     gold = s.gold,
     serial = s.serial,
-    stage = s.stage;
+    stage = s.stage,
+    region = s.region,
+    line = route(s, w.stages);
   const won = s.victories,
     active = s.trial;
   const res = advance(s, now, away ? undefined : receive);
@@ -172,7 +175,7 @@ function run() {
   } else if (kills < s.kills) {
     log(
       "击败" +
-        w.foes[w.stages[stage][(s.wave + 3) % 4]] +
+        w.foes[line[(s.wave + 3) % 4]] +
         (s.kills - kills > 1 ? "等 " + (s.kills - kills) + " 敌" : "") +
         " · 铜钱 +" +
         (s.gold - gold) +
@@ -180,7 +183,8 @@ function run() {
         res.xp,
     );
   }
-  if (stage !== s.stage)
+  if (region !== s.region && s.region) log("抵达" + lands[s.region - 1]);
+  else if (stage !== s.stage)
     log("进入 " + w.areas[w.zone(s)] + " · 第 " + (s.stage + 1) + " 关");
   if (
     dialog.open &&
@@ -390,12 +394,19 @@ function render() {
     "ascend",
     s.trial ? "渡劫中" : n ? (s.level >= 5 ? "渡劫" : "突破") : "已飞升",
   );
-  text("area", "第 " + String(s.stage + 1).padStart(2, "0") + " 关");
+  text(
+    "area",
+    s.region
+      ? "十地 · " + s.region + "/10"
+      : "第 " + String(s.stage + 1).padStart(2, "0") + " 关",
+  );
   text(
     "place",
-    s.mode
-      ? challenges[s.mode] + (s.mode === 2 ? " " + (s.tower + 1) + "层" : "")
-      : w.areas[w.zone(s)],
+    s.region
+      ? lands[s.region - 1]
+      : s.mode
+        ? challenges[s.mode] + (s.mode === 2 ? " " + (s.tower + 1) + "层" : "")
+        : w.areas[w.zone(s)],
   );
   document.body.classList.toggle("compact", s.compact);
   text("compact", s.compact ? "展开" : "精简");
@@ -419,7 +430,7 @@ function render() {
   );
   text("tip", hint());
   const step = s.wave;
-  const path = w.stages[s.stage]
+  const path = route(s, w.stages)
     .map(
       (n, i) =>
         `<span class="${i === step ? "now" : i < step ? "done" : ""}">${i < step ? "✓ " : i === 3 ? "✦ " : "◆ "}${w.foes[n]}</span>`,

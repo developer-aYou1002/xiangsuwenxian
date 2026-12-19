@@ -18,6 +18,7 @@ export function change(
     i < 0 ||
     i > 4 ||
     i * 2 > s.level ||
+    s.region ||
     s.trial ||
     s.mode ||
     i === s.rank

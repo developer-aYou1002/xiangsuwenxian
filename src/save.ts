@@ -1,3 +1,4 @@
+import { atlas, validAtlas } from "./atlas.ts";
 import { domain, validDomain } from "./domain.ts";
 import { ordeal, validOrdeal } from "./ordeal.ts";
 import { rites, validRites } from "./rites.ts";
@@ -118,6 +119,7 @@ export function restore(text: string): State {
     rites(),
     ordeal(),
     domain(),
+    atlas(),
     growth(),
     formation(),
     fightState(),
@@ -163,6 +165,7 @@ export function restore(text: string): State {
         "presets",
         "heroCD",
         "comboCD",
+        "conquests",
         "threat",
         "wounds",
         "cooldown",
@@ -217,6 +220,7 @@ export function restore(text: string): State {
     !validRites(s) ||
     !validOrdeal(s) ||
     !validDomain(s) ||
+    !validAtlas(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

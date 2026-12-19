@@ -1,3 +1,4 @@
+import { route } from "./atlas.ts";
 import { robe, ascendArt } from "./ascensionArt.ts";
 import { spiritArt } from "./domain.ts";
 import { stageTrial } from "./ordealArt.ts";
@@ -296,7 +297,7 @@ export class Battle extends Phaser.Scene {
             ? i === 2
               ? 2
               : 6
-            : stages[s.stage][(s.wave + 1 + i) % 3];
+            : route(s, stages)[(s.wave + 1 + i) % 3];
       const shoot = p >= 14 && p <= 16 && volley(s, i);
       const side = i % 2;
       const x = [575, 650, 548, 634][i] + Math.max(0, 6 - p - t / 100) * 13;
@@ -319,7 +320,7 @@ export class Battle extends Phaser.Scene {
     });
     this.rear.setVisible(!!rearLimit(s));
     if (this.rear.visible) {
-      const next = stages[s.stage][s.wave + 1],
+      const next = route(s, stages)[s.wave + 1],
         size = heights[next] * 0.71;
       this.rear
         .setFrame(next)

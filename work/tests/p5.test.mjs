@@ -1,0 +1,38 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import * as w from "../../src/world.ts";
+import { backup, restore, advance } from "../../src/save.ts";
+const old = () => ({
+  ...restore(readFileSync("work/tests/party-save.json", "utf8")),
+  paused: false,
+});
+test("十地独立逐地解锁、重游与返程，旧档离线不改主线", () => {
+  const s = old(),
+    before = [s.stage, s.unlocked, s.clears];
+  assert.ok(!w.explore(s, 1));
+  assert.ok(w.explore(s, 0));
+  s.auto = true;
+  assert.ok(!w.challenge(s, 1));
+  const off = structuredClone(s);
+  let n = 0;
+  for (; n < 72000 && !s.conquests[9]; n++) {
+    const e = w.tick(s);
+    if (e?.type === "win") restore(backup(s));
+  }
+  assert.ok(s.conquests.every(Boolean));
+  assert.equal(s.region, 10);
+  advance(off, off.time + n * 100);
+  s.time = off.time;
+  assert.deepEqual(s, off);
+  assert.ok(w.explore(s, 0));
+  s.auto = false;
+  advance(s, s.time + 30000);
+  assert.ok(s.conquests[0] > 1);
+  assert.equal(s.region, 1);
+  w.travel(s, s.stage);
+  assert.equal(s.region, 0);
+  assert.deepEqual([s.stage, s.unlocked, s.clears], before);
+  s.conquests[2] = 0;
+  assert.throws(() => restore(backup(s)));
+});

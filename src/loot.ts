@@ -1,3 +1,4 @@
+import { terrain } from "./atlas.ts";
 import { resonanceStat, resonanceValue, markFor, wornBy } from "./wardrobe.ts";
 import type { State } from "./world.ts";
 export const grades = [
@@ -135,7 +136,7 @@ function affix(s: State, g: Gear) {
 export function drop(s: State, chief: boolean, foe: number) {
   if (!chief && roll(s, 100) >= 26) return;
   let grade = chief ? 1 + Math.floor(s.rank / 2) : 0;
-  while (grade < 6 && roll(s, 100) < 13 + 2 * s.stage) grade++;
+  while (grade < 6 && roll(s, 100) < 13 + 2 * terrain(s)) grade++;
   const family = chief && roll(s, 100) < 40 ? (foe === 3 ? 3 : 4) : roll(s, 3);
   const g: Gear = {
     id: ++s.serial,

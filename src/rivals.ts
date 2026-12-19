@@ -1,9 +1,12 @@
+import { terrain } from "./atlas.ts";
 import { has } from "./affixes.ts";
 import type { State } from "./world.ts";
 export const rivals = () => ({ blockHeal: 0, rivalTurn: 0 });
 export const validRivals = (s: State) => s.blockHeal <= 3;
 export const elite = (s: State) =>
-  s.wave < 3 && (s.rank > 0 || s.stage >= 3) && (s.wave === 2 || s.rank >= 2);
+  s.wave < 3 &&
+  (s.rank > 0 || terrain(s) >= 3) &&
+  (s.wave === 2 || s.rank >= 2);
 export const roles = ["药师", "咒师", "盾卫", "游刺"];
 export const raid = (s: State) =>
   elite(s) && !!s.flank[3] && s.rivalTurn % 2 === 1;

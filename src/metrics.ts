@@ -29,6 +29,7 @@ export function closeBattle(s: State, result: number) {
   s.lastDuration = s.duration;
   s.duration = 0;
   s.result = result;
+  s.lastRegion = s.region;
   s.lastMode = s.mode;
   s.lastStage = s.stage;
 }
