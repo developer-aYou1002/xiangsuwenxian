@@ -1,3 +1,5 @@
+import { prepare } from "./tactics.ts";
+import { tactics } from "./tactics.ts";
 import { formation, focus, provoke } from "./formation.ts";
 import { allyStats, growth, earn } from "./followers.ts";
 import { fightState, rest, act, injure } from "./squad.ts";
@@ -70,6 +72,7 @@ export function fresh() {
     groupSize: 3,
     wins: 0,
     ...journey(),
+    ...tactics(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -306,6 +309,7 @@ function reward(s: State): Event {
 export function tick(s: State): Event | undefined {
   if (s.paused) return;
   s.phase++;
+  prepare(s, () => stats(s).hp);
 
   if (s.hp && s.team.some(Boolean)) {
     const ally = act(

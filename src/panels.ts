@@ -1,3 +1,4 @@
+import { configure, styles, spells } from "./tactics.ts";
 import {
   health,
   allyStats,
@@ -62,10 +63,44 @@ function wardrobe(s: State) {
     "</div>"
   );
 }
+function link(key: string, label: string) {
+  return `<button data-do="extra" data-key="${key}" data-section="${key}">${label}</button>`;
+}
+function tacticsPanel(s: State) {
+  return `<h2>自动战斗 · ${styles[s.strategy] ?? "自定义"}</h2>
+ <div class="actions">${styles.map((v, i) => button("plan", i, v)).join("")}</div>
+ <p>选择预设会重置全队规则。每次出手按顺序使用首个满足条件的功法，冷却中仍可普攻。离线同样生效。</p>
+ <article>回春丹 × ${s.medicine} · 药草 ${s.herbs}<p>主角回复 35% 气血 · 冷却 ${s.drinkCD / 10} / 8 秒</p>
+ <div class="actions">${button("drink", 0, s.drinkAt ? "气血 ≤ " + s.drinkAt * 10 + "%" : "用丹已关")}${button("brew", 0, "炼一颗 · 2 草", s.herbs >= 2)}</div></article>
+ <p>点击条件循环调整。群疗看全队最低血线，打断针对玄将重斩和灵鹿后期。斩妖追加三倍攻击，烈阳追加一倍。</p>
+ ${
+   s.bond.some(Boolean)
+     ? companions
+         .map(([name], i) =>
+           !s.bond[i]
+             ? ""
+             : `<article><b>${name} · ${s.spellCD[i] ? spells[s.lastSpell[i] - 1] + " " + s.spellCD[i] / 10 + " 秒" : "就绪"}</b>
+ ${s.order
+   .slice(i * 4, i * 4 + 4)
+   .map((v, k) => {
+     const n = i * 4 + v,
+       r = s.rules[n];
+     return `<div class="actions">${button("first", i * 4 + k, (k ? "↑ " : "首选 ") + spells[v] + " " + [7, 6.5, 4.5, 3.5][v] + "s", !!k)}${button("rule", n, !r ? "已关" : v === 0 ? "群疗 ≤ " + r * 10 + "%" : v === 2 ? "敌血 ≤ " + r * 10 + "%" : v === 1 ? "打断" : "随时")}</div>`;
+   })
+   .join("")}</article>`,
+         )
+         .join("")
+     : "结识道友后可单独调整功法。"
+ }`;
+}
 let owner = 0,
   category = 0;
 const members = ["主角", ...companions.map((c) => c[0])];
 export function panel(s: State, key: string, i: number) {
+  if (["tactics", "brew", "plan", "drink", "rule", "first"].includes(key)) {
+    configure(s, key, i);
+    return tacticsPanel(s);
+  }
   if (key === "category") {
     category = i;
     return stash(s);
@@ -148,7 +183,7 @@ export function panel(s: State, key: string, i: number) {
 }
 function team(s: State) {
   return (
-    `<h2>结伴同行</h2>${lineup(s)}<p>主角倒下全队回营，道友阵亡后过关或回营复活。上阵历练自动升级，每五级可突破。双好感 ≥ 3 时合击 +50%。余额 ` +
+    `<h2>结伴同行</h2><div class="actions">${link("tactics", "自动战斗")}</div>${lineup(s)}<p>主角倒下全队回营，道友阵亡后过关或回营复活。上阵历练自动升级，每五级可突破。双好感 ≥ 3 时合击 +50%。余额 ` +
     s.gold +
     " 铜</p>" +
     companions

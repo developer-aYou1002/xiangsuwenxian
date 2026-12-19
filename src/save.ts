@@ -1,3 +1,4 @@
+import { tactics, validTactics } from "./tactics.ts";
 import { formation, validFormation } from "./formation.ts";
 import { fightState, validFight } from "./squad.ts";
 import { growth, validGrowth } from "./followers.ts";
@@ -64,6 +65,7 @@ export function restore(text: string): State {
   for (const group of [
     { skin },
     party,
+    tactics(),
     growth(),
     formation(),
     fightState(),
@@ -97,6 +99,7 @@ export function restore(text: string): State {
     if (k === "bag") continue;
     if (Array.isArray(sample)) {
       const cap = [
+        "spellCD",
         "threat",
         "wounds",
         "cooldown",
@@ -131,6 +134,7 @@ export function restore(text: string): State {
       throw Error("存档数据异常");
   }
   if (
+    !validTactics(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

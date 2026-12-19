@@ -1,3 +1,4 @@
+import { cast } from "./tactics.ts";
 import { provoke } from "./formation.ts";
 import { allyStats, alive, fallen, four } from "./followers.ts";
 import { assist } from "./journey.ts";
@@ -70,7 +71,9 @@ export function act(
     (frost && count % Math.max(3, 7 - frost) === 0)
   )
     s.sealNext = true;
+  const bonus = cast(s, i, heroMax(), enemyMax(), deer, stats.atk);
   const base =
+    bonus +
     assist(s, heroMax(), [id]) * (critical ? 2 : 1) +
     (critical ? storm * 9 : 0) +
     (count % 5 === 0 ? fire * 18 : 0);

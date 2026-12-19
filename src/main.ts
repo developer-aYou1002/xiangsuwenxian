@@ -153,7 +153,9 @@ function run() {
     dialog.open &&
     currentPanel &&
     (s.kills !== kills ||
-      (currentPanel === "team" && s.phase === 16 && s.time !== teamRefresh))
+      (["team", "tactics", "summary"].includes(currentPanel) &&
+        s.phase === 16 &&
+        s.time !== teamRefresh))
   ) {
     teamRefresh = s.time;
     const pos = dialog.scrollTop;
@@ -428,13 +430,14 @@ function action(b: HTMLButtonElement) {
         if (html) {
           popup(
             html,
-            next
-              ? "stash"
-              : b.closest("dialog")
-                ? currentPanel
-                : b.dataset.key!,
+            b.dataset.section ||
+              (next
+                ? "stash"
+                : b.closest("dialog")
+                  ? currentPanel
+                  : b.dataset.key!),
           );
-          if (next) dialog.scrollTop = 0;
+          if (next || b.dataset.section) dialog.scrollTop = 0;
         } else dialog.close();
       }
       break;
