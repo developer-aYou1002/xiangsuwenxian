@@ -97,3 +97,27 @@ test("浮屿分支、商人、祝福、宝箱结算、等待存档及撤离", ()
     assert.equal(s.force, 0);
   }
 });
+import { arrange, marchEnemy } from "../../src/layout.ts";
+import { finish } from "../../src/surge.ts";
+test("五路布阵、地形预算、狼群、焰阵、风险报酬与撤离清理", () => {
+  const s = veteran();
+  depart(s);
+  chooseNode(s, "node", 2);
+  for (const j of [0, 1, 1]) assert.ok(arrange(s, "tile", j));
+  assert.ok(!arrange(s, "tile", 2));
+  arrange(s, "pack", 2);
+  const n = s.purse;
+  chooseNode(s, "boon", 1);
+  assert.ok(!arrange(s, "pack", 1));
+  s.march.fill(162, 0, 3);
+  const hp = s.swarm[1];
+  for (let i = 0; i < 3; i++) marchEnemy(s, i);
+  assert.deepEqual(s.march.slice(0, 3), [160, 156, 151]);
+  assert.ok(s.swarm[1] < hp);
+  for (let t = 0; t < 400 && !s.fork; t++) w.tick(s);
+  assert.equal(s.purse, n + 30);
+  assert.ok(!s.tiles.some(Boolean) && !s.packs.some(Boolean));
+  finish(s, 3);
+  assert.equal(s.inscriptions + s.cache + s.purse, 0);
+  restore(backup(s));
+});

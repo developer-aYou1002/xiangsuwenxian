@@ -202,6 +202,8 @@ export function panel(s: State, key: string, i: number) {
       "delve",
       "node",
       "barter",
+      "tile",
+      "pack",
       "boon",
       "surge",
       "front",

@@ -1,3 +1,4 @@
+import { layout } from "./layout.ts";
 import { labyrinth } from "./labyrinth.ts";
 import { fronts } from "./fronts.ts";
 import { siege, siegeTick } from "./surge.ts";
@@ -133,6 +134,7 @@ export function fresh() {
     ...siege(),
     ...fronts(),
     ...labyrinth(),
+    ...layout(),
     ...growth(),
     ...formation(),
     ...fightState(),

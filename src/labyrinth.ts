@@ -1,3 +1,4 @@
+import { layout, arrange, bounty, board } from "./layout.ts";
 import type { State } from "./world.ts";
 import { available, deploy, enlist, finish } from "./surge.ts";
 const path = () => ({
@@ -82,6 +83,7 @@ export function chooseNode(s: State, key: string, i: number) {
     s.fork = 3;
     return true;
   }
+  if (arrange(s, key, i)) return true;
   if (s.fork === 3 && key === "boon" && offers[i]) {
     s.blessings[i]++;
     if (!i) s.force += Math.ceil(s.force * 0.25);
@@ -98,7 +100,8 @@ export function chooseNode(s: State, key: string, i: number) {
   return false;
 }
 export function nextLeg(s: State) {
-  s.purse += 25;
+  s.purse += 25 + bounty(s);
+  Object.assign(s, layout());
   if (++s.leg === 3) {
     s.delves++;
     s.ore += s.cache;
@@ -113,7 +116,7 @@ export function nextLeg(s: State) {
   s.fork = 1;
 }
 export function clearPath(s: State) {
-  Object.assign(s, path());
+  Object.assign(s, path(), layout());
 }
 function card(key: string, i: number, name: string, desc: string, ok = true) {
   return `<button class="fork" data-do="extra" data-key="${key}" data-i="${i}" ${ok ? "" : "disabled"}><b>${name}</b><small>${desc}</small></button>`;
@@ -145,6 +148,6 @@ export function crossroads(s: State) {
           );
   return `<h2>浮屿秘境 · 第 ${s.leg + 1} 岛</h2><p>${s.trail.map((v, i) => nodes[v] || ["初渡", "回峰", "天门"][i]).join(" → ")}</p>
  <article>防线 ${s.fort}/${s.fortMax} · 攻 ${s.force} · 甲 ${s.armor}<p>秘钱 ${s.purse} · 玄铁 ${s.cache} · 道印 ${1 + s.trail.filter((v) => v === 3).length}</p></article>
- <h3>${["", "择路", "行商 · 选购一次", "临时祝福 · 三选一"][s.fork]}</h3>
+ ${s.fork === 3 ? board(s) : ""}<h3>${["", "择路", "行商 · 选购一次", "临时祝福 · 三选一"][s.fork]}</h3>
  ${choices.join("")}<p>战胜三岛才可带出宝物，剩余秘钱按两倍折为铜钱。关闭后可从山海试炼继续。</p>`;
 }

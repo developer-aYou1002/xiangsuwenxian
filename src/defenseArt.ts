@@ -1,3 +1,4 @@
+import { paintTiles } from "./layout.ts";
 import type Phaser from "phaser";
 import type { State } from "./world.ts";
 export function defenseArt(scene: Phaser.Scene) {
@@ -18,6 +19,7 @@ export function defenseArt(scene: Phaser.Scene) {
       s.venture === 6 ? [0, 6, 9][s.leg] : [0, 2, 4, 1, 7, 3][s.venture],
     );
     g.clear().fillStyle(0x0c203b, 0.35).fillRect(0, 0, 960, 320);
+    paintTiles(g, s);
     const t = s.clockwise;
     if (s.venture === 3) {
       const x = 36 + s.depth * 54 + Math.min(50, t);
@@ -63,7 +65,14 @@ export function defenseArt(scene: Phaser.Scene) {
       const y = 66 + (i % 5) * 51,
         x = 229 + s.march[i] + Math.floor(i / 5) * 2;
       const contact = !s.march[i] && (t + i) % 10 < 4;
-      a.setTexture(contact ? "strike" : "mob", [1, 0, 2, 4, 6, 5][i % 6])
+      a.setTexture(
+        contact ? "strike" : "mob",
+        s.packs[i % 5] === 1
+          ? 1
+          : s.packs[i % 5] === 2
+            ? 4
+            : [1, 0, 2, 4, 6, 5][i % 6],
+      )
         .setPosition(
           x - (contact ? 13 : 0),
           y + (s.freeze > 58 ? 0 : Math.sin(t * 0.68 + i) * 3),

@@ -1,3 +1,4 @@
+import { marchEnemy } from "./layout.ts";
 import { clearPath, nextLeg } from "./labyrinth.ts";
 import { condition, passed } from "./fronts.ts";
 import { stats, type State } from "./world.ts";
@@ -138,7 +139,10 @@ function strike(s: State) {
   if (!burst && s.clockwise % 6) return;
   for (const i of ids.slice(0, burst ? 14 : 4)) {
     const hit = Math.ceil(s.force * (burst ? 0.85 : 1));
-    s.swarm[i] = Math.max(0, s.swarm[i] - hit);
+    s.swarm[i] = Math.max(
+      0,
+      s.swarm[i] - (s.packs[i % 5] === 2 ? Math.ceil(hit / 2) : hit),
+    );
   }
 }
 export function siegeTick(s: State) {
@@ -173,7 +177,7 @@ export function siegeTick(s: State) {
   if (s.freeze > 58) return;
   for (let i = 0; i < s.army; i++) {
     if (!s.swarm[i]) continue;
-    s.march[i] = Math.max(0, s.march[i] - (s.venture === 4 ? 10 : 5) - (i % 3));
+    marchEnemy(s, i);
     if (!s.march[i] && (s.clockwise + i) % 10 === 0) {
       s.fort -= Math.max(
         2,

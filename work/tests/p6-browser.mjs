@@ -97,7 +97,15 @@ try {
     for (const i of [2, 3, 1]) {
       await key(p, "node", i);
       if (i === 1) await key(p, "barter", 1);
+      await key(p, "tile", 1);
+      await key(p, "tile", 3);
+      await key(p, "tile", 3);
+      await key(p, "pack", 1);
+      await key(p, "pack", 3);
+      await key(p, "pack", 3);
+      if (i === 2) await view(p, "layout" + width);
       await key(p, "boon", 0);
+      if (i === 2) await view(p, "terrain" + width);
       await click(p, "#pause");
       await skip(p, 60);
       if (i !== 1) {
