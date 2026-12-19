@@ -1,3 +1,5 @@
+import { tiers, rates, change } from "./difficulty.ts";
+import { travel } from "./world.ts";
 import { heroInterval } from "./heroSkills.ts";
 import {
   workshop,
@@ -158,6 +160,10 @@ let owner = 0,
   category = 0;
 const members = ["主角", ...companions.map((c) => c[0])];
 export function panel(s: State, key: string, i: number) {
+  if (key === "difficulty") {
+    change(s, i, travel);
+    return war(s);
+  }
   if (key === "war") return war(s);
   if (["beasts", "trap", "untrap", "hatch", "follow", "evolve"].includes(key)) {
     if (key === "trap") setTrap(s, i);
@@ -516,5 +522,5 @@ function lineup(s: State) {
     )}</div><p>近战优先前排高仇恨，红绫在前排可吸引火力。灯、剑灵优先后排，赤羽鹤追击残血。</p>`;
 }
 function war(s: State) {
-  return `<h2>战法</h2><article>精英带队<p>第四关起第三波遭遇精英。绿标药师每轮治疗，紫标咒师每三轮延迟出手，金标盾卫减伤，红标游刺隔轮切后。夜幽兰优先突袭药师，唐紫烟施加三轮禁疗，毒修或中毒也能压制回复。</p></article><article><b>主角 · 出手间隔 ${heroInterval(s) / 10} 秒</b><p>凌云步、步履与经脉合计每四级缩短 0.1 秒，最低 0.8 秒。点击技能预约下一击，再点取消。自动施法优先半血回元、首领封招，再用裂空斩。</p><p>裂空斩 · 追加一次攻击，4 秒<br>回元诀 · 回复 25% 气血，8 秒<br>镇魔印 · 封招一次，6.5 秒</p></article>`;
+  return `<h2>战法 · ${tiers[s.rank]}</h2><p>切换难度会重开当前关，副本中锁定。修为与基础铜钱按倍率结算，首领每档多给 1 铁和 2 砂。</p><div class="actions">${tiers.map((v, i) => button("difficulty", i, (i === s.rank ? "✓ " : "") + v + " ×" + rates[i] + (s.level < i * 2 ? " · " + realms[i * 2] + "开放" : " · " + s.best[i] + "/12"), !s.mode && s.rank !== i && s.level >= i * 2)).join("")}</div><article>精英带队<p>第四关起第三波遭遇精英。绿标药师每轮治疗，紫标咒师每三轮延迟出手，金标盾卫减伤，红标游刺隔轮切后。夜幽兰优先突袭药师，唐紫烟施加三轮禁疗，毒修或中毒也能压制回复。</p></article><article><b>主角 · 出手间隔 ${heroInterval(s) / 10} 秒</b><p>凌云步、步履与经脉合计每四级缩短 0.1 秒，最低 0.8 秒。点击技能预约下一击，再点取消。自动施法优先半血回元、首领封招，再用裂空斩。</p><p>裂空斩 · 追加一次攻击，4 秒<br>回元诀 · 回复 25% 气血，8 秒<br>镇魔印 · 封招一次，6.5 秒</p></article>`;
 }

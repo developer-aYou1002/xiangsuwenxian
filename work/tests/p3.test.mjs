@@ -46,3 +46,26 @@ test("精英药师、咒师、盾卫与突袭禁疗", () => {
   ambush(s, 8, 999);
   assert.equal(s.flank[0], 0);
 });
+import { change } from "../../src/difficulty.ts";
+test("五档难度门槛、重开与分级结算", () => {
+  const s = w.fresh();
+  assert.ok(!change(s, 1, w.travel));
+  s.level = 8;
+  let hp = 0,
+    xp = 0;
+  s.auto = false;
+  for (let i = 0; i < 5; i++) {
+    change(s, i, w.travel);
+    assert.ok(s.enemy > hp);
+    hp = s.enemy;
+    s.wave = 3;
+    w.spawn(s);
+    s.enemy = 0;
+    s.phase = 15;
+    const e = w.tick(s);
+    assert.ok(e.amount > xp);
+    xp = e.amount;
+    assert.equal(s.best[i], 1);
+    restore(backup(s));
+  }
+});

@@ -82,6 +82,14 @@ try {
     await key("war");
     await view(p, "war" + width);
     await close();
+    await key("war");
+    await key("difficulty", 4);
+    await close();
+    assert.equal((await read(p)).rank, 4);
+    await click(p, "#pause");
+    await skip(p, 15);
+    await click(p, "#pause");
+    await view(p, "tier" + width);
     await p.close();
   }
   assert.deepEqual(errors, []);

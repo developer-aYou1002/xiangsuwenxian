@@ -1,3 +1,4 @@
+import { rates, hpScale, atkScale, difficulty } from "./difficulty.ts";
 import { elite, enemySupport, screen, raid, rivals } from "./rivals.ts";
 import { readyHero, heroInterval, activate, heroSkills } from "./heroSkills.ts";
 import { wearDown, wardrobeState } from "./wardrobe.ts";
@@ -91,6 +92,7 @@ export function fresh() {
     ...wardrobeState(),
     ...heroSkills(),
     ...rivals(),
+    ...difficulty(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -154,8 +156,10 @@ export function danger(s: State) {
     (1 + rank * 0.65 + rank ** 2 * 0.055) *
     (s.mode === 2 ? 1 : 1 + rank * 0.016);
   return {
-    hp: Math.round((boss(s) ? 120 : 30 + s.wave * 6) * scale),
-    atk: Math.round((boss(s) ? 17 : 6 + s.wave) * (1 + rank * 0.38)),
+    hp: Math.round((boss(s) ? 120 : 30 + s.wave * 6) * scale * hpScale[s.rank]),
+    atk: Math.round(
+      (boss(s) ? 17 : 6 + s.wave) * (1 + rank * 0.38) * atkScale[s.rank],
+    ),
   };
 }
 export function guardCount(s: State) {
@@ -269,9 +273,15 @@ function reward(s: State): Event {
   s.phase = 0;
   const chief = boss(s);
   const { luck, insight } = traits(s);
-  const value = (s.stage + 1) * (chief ? 20 : 5) + insight;
+  const value = Math.ceil(
+    ((s.stage + 1) * (chief ? 20 : 5) + insight) * rates[s.rank],
+  );
   s.poison = 0;
-  if (chief) s.ore += 1 + zone(s);
+  if (chief) {
+    s.ore += 1 + zone(s) + s.rank;
+    s.dust += s.rank * 2;
+    if (!s.mode) s.best[s.rank] = Math.max(s.best[s.rank], s.stage + 1);
+  }
   if (s.wins % 2 === 1) s.herbs += 1 + s.cave;
   if ((s.kills * 37) % 100 < luck) s.ore++;
   s.kills += s.groupSize;
