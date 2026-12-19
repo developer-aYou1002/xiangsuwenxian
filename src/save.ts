@@ -1,3 +1,4 @@
+import { ordeal, validOrdeal } from "./ordeal.ts";
 import { rites, validRites } from "./rites.ts";
 import { cultivation, validCultivation } from "./realms.ts";
 import { arrays, validArrays } from "./arrays.ts";
@@ -114,6 +115,7 @@ export function restore(text: string): State {
     arrays(),
     cultivation(),
     rites(),
+    ordeal(),
     growth(),
     formation(),
     fightState(),
@@ -211,6 +213,7 @@ export function restore(text: string): State {
     !validArrays(s) ||
     !validCultivation(s) ||
     !validRites(s) ||
+    !validOrdeal(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

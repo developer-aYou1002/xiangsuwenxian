@@ -7,6 +7,8 @@ test("逐阶修为、余量与跨版本境界恢复", () => {
   const s = w.fresh();
   s.unlocked = 11;
   s.jade = 28;
+  s.forge.fill(12);
+  s.skill.fill(12);
   for (const row of ladder.slice(0, -1)) {
     row.forEach((name, i) => {
       s.xp = Math.ceil((i * w.need(s)) / row.length);
@@ -16,6 +18,10 @@ test("逐阶修为、余量与跨版本境界恢复", () => {
     const old = rank(s);
     s.xp = w.need(s) + 1;
     assert.ok(w.breakthrough(s));
+    for (let j = 0; j < 1000 && rank(s) === old; j++) {
+      if (!s.trial) w.breakthrough(s);
+      w.tick(s);
+    }
     assert.equal(rank(restore(backup(s))), old + 1);
     assert.equal(s.xp, 1);
   }
@@ -43,4 +49,31 @@ test("备战扣料、切阵、派遣与护法", () => {
   s.jobs[0] = 1;
   assert.equal(support(s).aid, 0);
   assert.ok(!prepareRite(s, 4));
+});
+import { parry } from "../../src/ordeal.ts";
+test("心魔重击可反制，失败保留全部修为与丹阵，定力助重试", () => {
+  const s = w.fresh();
+  Object.assign(s, {
+    level: 7,
+    late: 4,
+    jade: 7,
+    xp: 3600,
+    unlocked: 11,
+    pill: true,
+    sigil: 2,
+  });
+  assert.ok(w.breakthrough(s));
+  assert.ok(!w.breakthrough(s));
+  const power = s.power;
+  for (let i = 0; i < 20; i++) w.tick(s);
+  const hp = s.vital;
+  assert.ok(parry(s));
+  assert.ok(!parry(s));
+  for (let i = 0; i < 10; i++) w.tick(s);
+  assert.equal(s.vital, hp);
+  while (s.trial) w.tick(s);
+  assert.equal(s.resolve, 1);
+  assert.deepEqual([s.jade, s.xp, s.pill, s.sigil], [7, 3600, true, 2]);
+  w.breakthrough(s);
+  assert.ok(s.power > power);
 });

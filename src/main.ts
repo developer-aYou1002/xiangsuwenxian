@@ -1,3 +1,4 @@
+import { parry } from "./ordeal.ts";
 import { crystals } from "./rites.ts";
 import { title } from "./realms.ts";
 import { duets } from "./combos.ts";
@@ -136,7 +137,18 @@ function run() {
     gold = s.gold,
     serial = s.serial,
     stage = s.stage;
+  const won = s.victories,
+    active = s.trial;
   const res = advance(s, now, away ? undefined : receive);
+  if (active && !s.trial) {
+    const msg =
+      won < s.victories
+        ? "渡劫成功 · " + title(s)
+        : "心魔未破 · 丹阵保留，定力 +15%（最多 150%）";
+    log(msg);
+    notify(msg);
+    if (won < s.victories) scene.reward();
+  }
   if (away && res.seconds) {
     const msg =
       "离开 " +
@@ -145,7 +157,7 @@ function run() {
       res.kills +
       " · 铜钱 +" +
       res.gold +
-      " · 修为 +" +
+      " · 修为净变动 " +
       res.xp +
       " · 获宝 " +
       (s.serial - serial) +
@@ -305,6 +317,24 @@ function hint() {
   return "每三波掉落装备，重复品自动换成铜钱。";
 }
 function render() {
+  document.body.classList.toggle("trial", !!s.trial);
+  if (s.trial) {
+    text(
+      "omens",
+      (s.paused ? "暂停中 · " : "") +
+        "气血 " +
+        s.vital +
+        " · 心魔 " +
+        s.shadow +
+        " · " +
+        (s.beat % 30 >= 20
+          ? "重击将至"
+          : "第 " + (1 + Math.floor(s.beat / 10)) + "/10 回合"),
+    );
+    const b = el("counter") as HTMLButtonElement;
+    b.disabled = s.paused || s.counter || s.beat % 30 < 20;
+    b.textContent = s.counter ? "已架招" : "反制重击";
+  }
   const hero = w.stats(s),
     n = w.need(s);
   el("field").classList.toggle("squad", s.team.some(Boolean) || !!s.twin);
@@ -337,7 +367,11 @@ function render() {
   text("progress", n ? num(s.xp) + " / " + num(n) : "已飞升");
   el("bar").style.width = (n ? Math.min(100, (100 * s.xp) / n) : 100) + "%";
   (el("ascend") as HTMLButtonElement).disabled =
-    !n || s.xp < n || s.unlocked < w.gate(s) || s.jade < crystals(s);
+    !!s.trial ||
+    !n ||
+    s.xp < n ||
+    s.unlocked < w.gate(s) ||
+    s.jade < crystals(s);
   text("ascend", n ? "突破" : "已飞升");
   text("area", "第 " + String(s.stage + 1).padStart(2, "0") + " 关");
   text(
@@ -526,8 +560,17 @@ function action(b: HTMLButtonElement) {
       w.travel(s, i);
       notify("已前往第 " + (i + 1) + " 关");
       break;
+    case "counter":
+      parry(s);
+      break;
     case "ascend":
-      if (w.breakthrough(s)) {
+      if (w.breakthrough(s, b.dataset.do === "ascend")) {
+        if (s.trial) {
+          dialog.close();
+          el("field").scrollIntoView({ block: "center" });
+          notify(s.paused ? "已入劫 · 点击继续挂机" : "心魔现身 · 迎击重招");
+          break;
+        }
         log("突破至" + title(s));
         notify("境界突破 · " + w.realms[s.level]);
         scene.reward();

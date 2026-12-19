@@ -1,3 +1,4 @@
+import { stageTrial } from "./ordealArt.ts";
 import { drawTechnique } from "./skillArt.ts";
 import { drawArray } from "./arrays.ts";
 import { drawDuet, joint } from "./comboArt.ts";
@@ -51,6 +52,7 @@ const distances = [134, 144, 170, 188, 148, 152, 166, 196];
 export class Battle extends Phaser.Scene {
   state!: State;
   allies: Phaser.GameObjects.Sprite[] = [];
+  trialView!: ReturnType<typeof stageTrial>;
   hero!: Phaser.GameObjects.Sprite;
   guards: Phaser.GameObjects.Sprite[] = [];
   twin!: Phaser.GameObjects.Sprite;
@@ -116,6 +118,7 @@ export class Battle extends Phaser.Scene {
       .setOrigin(0.5);
     for (let i = 0; i < 18; i++)
       this.dust.push(this.add.rectangle(i * 59, 0, 6, 3, 0xffdc78, 0.86));
+    this.trialView = stageTrial(this);
   }
   update(_time: number, delta: number) {
     const s = this.state;
@@ -151,12 +154,19 @@ export class Battle extends Phaser.Scene {
       a.y = (i * 51 + this.clock / 50) % 273;
       a.rotation = this.clock / 600 + i;
     });
+    if (s.trial) {
+      this.pose(7 + (s.beat % 9), t);
+      this.trialView(s, this.hero);
+      return;
+    }
     const age = s.elapsedTicks - s.lastSwing;
     this.pose(s.lastSwing && age < 4 && p >= 6 ? 12 + age : p, t);
     this.enemyPose(f, p, t);
     this.status(f);
     this.spells(f, p + t / 100);
     this.party(p + t / 100);
+
+    this.trialView(s, this.hero);
   }
   party(t: number) {
     const s = this.state;

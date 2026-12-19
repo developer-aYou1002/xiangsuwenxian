@@ -18,7 +18,7 @@ export function support(s: State) {
   };
 }
 export function prepareRite(s: State, i: number) {
-  if (s.level < 5 || !Number.isInteger(i)) return false;
+  if (s.trial || s.level < 5 || !Number.isInteger(i)) return false;
   if (i === 0 && !s.pill && s.herbs >= 3) {
     s.herbs -= 3;
     s.pill = true;

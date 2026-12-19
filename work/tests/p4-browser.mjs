@@ -75,6 +75,13 @@ try {
     await click(p, '[data-key="rite"][data-i="1"]');
     assert.equal((await read(p)).sigil, 1);
     await view(p, "altar" + width);
+    await click(p, '[data-do="ascend"]');
+    assert.equal((await read(p)).trial, 1);
+    await view(p, "heart" + width);
+    await click(p, "#pause");
+    await skip(p, 15);
+    await click(p, "#pause");
+    assert.equal((await read(p)).trial, 0);
     await p.close();
   }
   assert.deepEqual(errors, []);

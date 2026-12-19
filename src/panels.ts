@@ -169,6 +169,9 @@ const members = ["主角", ...companions.map((c) => c[0])];
 function altar(s: State) {
   const { attack, life, aid } = support(s);
   return `<h2>渡劫台 · 灵玉 ${s.jade}</h2>
+<p>心魔十回合，每三击蓄力，亮红圈时反制可免伤并双倍还击。失败保留全部投入，定力每层加 15% 攻血。</p>
+<p>定力 ${s.resolve}/10 · 渡劫成功 ${s.victories} 次</p>
+${s.level === 8 ? '<button data-do="ascend" ' + (s.trial ? "disabled" : "") + ">重温天劫 · 不耗材料</button>" : ""}
 <p>金丹起需灵玉，首领掉落 1～3 枚。成功扣除 ${crystals(s)} 枚。丹阵可选，随成功消耗。法宝与护法保留。</p>
 ${
   s.level < 5

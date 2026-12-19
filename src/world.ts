@@ -1,3 +1,4 @@
+import { ordeal, begin, resolveTrial } from "./ordeal.ts";
 import { rites, crystals } from "./rites.ts";
 import { cultivation, need, gate, insight } from "./realms.ts";
 import { amplify, deflect, arrays } from "./arrays.ts";
@@ -114,6 +115,7 @@ export function fresh() {
     ...arrays(),
     ...cultivation(),
     ...rites(),
+    ...ordeal(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -225,10 +227,21 @@ export function rearLimit(s: State) {
     : 0;
 }
 export { need, gate };
-export function breakthrough(s: State) {
+export function breakthrough(s: State, replay = false) {
   const n = need(s);
+  if (s.trial) return false;
+  if (s.level === 8) return replay && begin(s, stats(s));
   if (!n || s.xp < n || s.unlocked < gate(s) || s.jade < crystals(s))
     return false;
+  if (s.level >= 5) return begin(s, stats(s));
+  promote(s);
+  return true;
+}
+function promote(s: State) {
+  if (s.level === 8) return;
+  s.pill = false;
+  s.sigil = 0;
+  const n = need(s);
   s.jade -= crystals(s);
   s.xp -= n;
   if (s.level === 7 && s.late < 4) s.late++;
@@ -408,6 +421,11 @@ function reward(s: State): Event {
 // 一个逻辑步长为 100 毫秒。接敌、命中、反击与下一次起手在相同时间线上，离线也走同样的规则。
 export function tick(s: State): Event | undefined {
   if (s.paused) return;
+  if (s.trial) {
+    s.elapsedTicks++;
+    if (resolveTrial(s)) promote(s);
+    return;
+  }
   if (!has(s, 2)) return step(s);
   const hp = s.hp,
     wounds = s.wounds.slice(),

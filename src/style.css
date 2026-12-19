@@ -927,3 +927,6 @@ dialog summary{color:#f4d592;cursor:pointer;margin:10px 0}
  #field:has(#enemyMods:not(:empty)) #toast{bottom:24%}
  #combat #battleInfo{font-size:10px}
 }
+#trialBar,.trial #combat,.trial .trail,.trial .location,.trial #enemyMods,.trial #activity{display:none}
+.trial #trialBar{display:flex;align-items:center;justify-content:space-between;color:#ffe5ae;gap:8px;margin:10px 0;font-size:14px}
+#counter{flex:none;color:#94ffe2}
