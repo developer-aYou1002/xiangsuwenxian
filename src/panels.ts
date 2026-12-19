@@ -38,6 +38,8 @@ import {
 import { story, tales, visible } from "./legends.ts";
 import { mission, routes, prizes, minutes, goal } from "./missions.ts";
 import {
+  forgeable,
+  sources,
   treasuresList,
   description,
   refine,
@@ -281,8 +283,9 @@ export function panel(s: State, key: string, i: number) {
       s.spirit = s.spirit === i + 1 ? 0 : i + 1;
     return beastPanel(s);
   }
-  if (["treasures", "refine", "bind"].includes(key)) {
+  if (["treasures", "refine", "bind", "bindNew"].includes(key)) {
     if (key === "refine") refine(s, i);
+    if (key === "bindNew") bind(s, Math.floor(i / 4), 8 + (i % 4));
     if (key === "bind") bind(s, Math.floor(i / 8), i % 8);
     return (
       `<h2>本命法宝</h2><p>${s.gold} 铜 · ${s.ore} 玄铁。每人可绑定一件，点其他成员转交，原法宝归库。功效随炼化提升。</p>` +
@@ -291,9 +294,9 @@ export function panel(s: State, key: string, i: number) {
           const r = s.refined[n],
             cost = refineCost(r),
             id = s.destiny.indexOf(n + 1);
-          return `<article><b style="color:#${tints[n].toString(16)}">${name} · ${r ? r + " 阶" : "未铸"}</b>　${members[id] || ""}<p>${description(n, r || 1)}</p>
- <div class="actions">${button("refine", n, r === 5 ? "圆满" : (r ? "炼化" : "铸造") + " · " + cost.gold + " 铜 " + cost.ore + " 铁", r < 5 && s.gold >= cost.gold && s.ore >= cost.ore)}</div>
- ${r ? '<div class="actions">' + members.map((v, j) => (!j || s.bond[j - 1] ? button("bind", 8 * j + n, (id === j ? "卸下 · " : "") + v) : "")).join("") + "</div>" : ""}</article>`;
+          return `<article><b style="color:#${tints[n].toString(16)}">${name} · ${r ? r + " 阶" : "未铸"}</b>　${members[id] || ""}<p>${description(n, r || 1)}${n >= 8 ? " · " + lands[sources[n - 8]] + (forgeable(s, n) ? "已平定" : "首胜解锁") : ""}</p>
+ <div class="actions">${button("refine", n, r === 5 ? "圆满" : (r ? "炼化" : "铸造") + " · " + cost.gold + " 铜 " + cost.ore + " 铁", forgeable(s, n) && r < 5 && s.gold >= cost.gold && s.ore >= cost.ore)}</div>
+ ${r ? '<div class="actions">' + members.map((v, j) => (!j || s.bond[j - 1] ? button(n < 8 ? "bind" : "bindNew", n < 8 ? 8 * j + n : 4 * j + n - 8, (id === j ? "卸下 · " : "") + v) : "")).join("") + "</div>" : ""}</article>`;
         })
         .join("")
     );

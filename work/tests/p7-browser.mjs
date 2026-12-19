@@ -119,6 +119,17 @@ try {
     assert.equal((await read(p)).blade, blade);
     await p.waitForTimeout(300);
     await view(p, "sword" + width);
+    await key(p, "team");
+    await key(p, "treasures");
+    await key(p, "refine", 8);
+    await key(p, "bindNew", 8);
+    assert.equal((await read(p)).destiny[2], 9);
+    await view(p, "forge" + width);
+    await click(p, ".close");
+    await click(p, "#pause");
+    await skip(p, 5);
+    await click(p, "#pause");
+    assert.equal((await read(p)).destiny[2], 9);
     await p.close();
   }
   assert.deepEqual(errors, []);

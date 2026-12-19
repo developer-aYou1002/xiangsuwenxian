@@ -187,6 +187,15 @@ export function restore(text: string): State {
           !!s.collected[(i - 5) * 3],
       ),
     );
+  if (
+    Array.isArray(s.refined) &&
+    Array.isArray(s.pulseCount) &&
+    s.refined.length === 8 &&
+    s.pulseCount.length === 8
+  ) {
+    s.refined.push(0, 0, 0, 0);
+    s.pulseCount.push(0, 0, 0, 0);
+  }
   const schema = fresh();
   if (s.bond?.length === 12) expand(schema);
   const fields = Object.entries(schema);
