@@ -1,3 +1,4 @@
+import { table } from "./metrics.ts";
 import { configure, styles, spells } from "./tactics.ts";
 import {
   health,
@@ -97,6 +98,15 @@ let owner = 0,
   category = 0;
 const members = ["主角", ...companions.map((c) => c[0])];
 export function panel(s: State, key: string, i: number) {
+  if (key === "summary") {
+    const label = (mode: number, stage: number) =>
+      mode === 2
+        ? "试炼塔"
+        : ["主线", "秘境"][mode] + " · 第 " + (stage + 1) + " 关";
+    return `<h2>队伍战报</h2><p>本场 · ${label(s.mode, s.stage)} · ${s.duration / 10} 秒</p>${table(members, s.totals, s.duration)}
+ ${s.result ? `<p>上场${["", "胜利", "败退", "撤离"][s.result]} · ${label(s.lastMode, s.lastStage)} · ${s.lastDuration / 10} 秒</p>${table(members, s.previous, s.lastDuration)}` : "<p>结束一关后保留上一场战报。</p>"}
+ <p>按整关统计，含所有波次。贡献为实际输出、有效治疗和承伤之和占全队比例。回营与过波恢复不计入治疗。</p>`;
+  }
   if (["tactics", "brew", "plan", "drink", "rule", "first"].includes(key)) {
     configure(s, key, i);
     return tacticsPanel(s);
@@ -183,7 +193,7 @@ export function panel(s: State, key: string, i: number) {
 }
 function team(s: State) {
   return (
-    `<h2>结伴同行</h2><div class="actions">${link("tactics", "自动战斗")}</div>${lineup(s)}<p>主角倒下全队回营，道友阵亡后过关或回营复活。上阵历练自动升级，每五级可突破。双好感 ≥ 3 时合击 +50%。余额 ` +
+    `<h2>结伴同行</h2><div class="actions">${link("tactics", "自动战斗")}${link("summary", "队伍战报")}</div>${lineup(s)}<p>主角倒下全队回营，道友阵亡后过关或回营复活。上阵历练自动升级，每五级可突破。双好感 ≥ 3 时合击 +50%。余额 ` +
     s.gold +
     " 铜</p>" +
     companions

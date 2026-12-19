@@ -1,3 +1,4 @@
+import { enemyLife, teamLifeDelta } from "./metrics.ts";
 import { cast } from "./tactics.ts";
 import { provoke } from "./formation.ts";
 import { allyStats, alive, fallen, four } from "./followers.ts";
@@ -37,6 +38,7 @@ export function injure(
   const i = id - 1,
     stats = allyStats(s, i);
   const damage = afterDefense ? raw : Math.max(1, raw - stats.def);
+  s.totals[10 + id] += Math.min(stats.hp - s.wounds[i], damage);
   s.wounds[i] += damage;
   if (s.wounds[i] >= stats.hp) s.wounds[i] = fallen;
   return { type: "hurt", target: id, amount: damage };
@@ -71,6 +73,8 @@ export function act(
     (frost && count % Math.max(3, 7 - frost) === 0)
   )
     s.sealNext = true;
+  const before = enemyLife(s),
+    life = teamLifeDelta(s);
   const bonus = cast(s, i, heroMax(), enemyMax(), deer, stats.atk);
   const base =
     bonus +
@@ -104,6 +108,8 @@ export function act(
     ),
   );
   s.enemy = Math.max(0, s.enemy - amount);
+  s.totals[id] += before - enemyLife(s);
+  s.totals[5 + id] += teamLifeDelta(s) - life;
   if (boss) transition(s, deer, enemyMax());
   if (!s.enemy && !s.flank.some(Boolean) && s.phase < 12) s.phase = 12;
   return { type: "hit", amount, actor: id, critical };

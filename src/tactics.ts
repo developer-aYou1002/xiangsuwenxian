@@ -75,6 +75,7 @@ export function prepare(s: State, max: () => number) {
     s.drinkAt &&
     s.hp * 10 <= max() * s.drinkAt
   ) {
+    s.totals[5] += Math.min(max() - s.hp, Math.ceil(max() * 0.35));
     s.hp = Math.min(max(), s.hp + Math.ceil(max() * 0.35));
     s.medicine--;
     s.drinkCD = 80;

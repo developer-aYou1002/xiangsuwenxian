@@ -1,3 +1,4 @@
+import { metrics, validMetrics } from "./metrics.ts";
 import { tactics, validTactics } from "./tactics.ts";
 import { formation, validFormation } from "./formation.ts";
 import { fightState, validFight } from "./squad.ts";
@@ -66,6 +67,7 @@ export function restore(text: string): State {
     { skin },
     party,
     tactics(),
+    metrics(),
     growth(),
     formation(),
     fightState(),
@@ -100,6 +102,8 @@ export function restore(text: string): State {
     if (Array.isArray(sample)) {
       const cap = [
         "spellCD",
+        "totals",
+        "previous",
         "threat",
         "wounds",
         "cooldown",
@@ -135,6 +139,7 @@ export function restore(text: string): State {
   }
   if (
     !validTactics(s) ||
+    !validMetrics(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

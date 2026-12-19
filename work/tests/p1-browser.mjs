@@ -85,6 +85,12 @@ try {
     await p.reload();
     await p.waitForSelector("canvas");
     assert.equal((await read(p)).strategy, 4);
+    await key("team");
+    await key("summary");
+    assert.ok((await read(p)).previous.some(Boolean));
+    assert.equal(await p.locator(".metrics tbody tr").count(), 10);
+    await view(p, "report" + width);
+    await close();
     await p.close();
   }
   assert.deepEqual(errors, []);

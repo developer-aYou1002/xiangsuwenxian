@@ -1,3 +1,4 @@
+import { closeBattle, enemyLife, metrics } from "./metrics.ts";
 import { prepare } from "./tactics.ts";
 import { tactics } from "./tactics.ts";
 import { formation, focus, provoke } from "./formation.ts";
@@ -73,6 +74,7 @@ export function fresh() {
     wins: 0,
     ...journey(),
     ...tactics(),
+    ...metrics(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -202,8 +204,9 @@ export function equip(s: State, i: number, tier: number) {
   s.hp = Math.min(s.hp, stats(s).hp);
   return true;
 }
-export function travel(s: State, to: number) {
+export function travel(s: State, to: number, result = 3) {
   if (!Number.isInteger(to) || to < 0 || to > s.unlocked) return false;
+  closeBattle(s, result);
   s.mode = 0;
   s.stage = to;
   s.wave = 0;
@@ -287,7 +290,7 @@ function reward(s: State): Event {
           " 玄铁 +" +
           s.tower;
       }
-      travel(s, s.stage);
+      travel(s, s.stage, 1);
       return msg;
     }
     if (s.stage === last) {
@@ -295,9 +298,10 @@ function reward(s: State): Event {
       msg.type = "finish";
     }
     s.unlocked = Math.min(last, Math.max(s.unlocked, s.stage + 1));
-    travel(s, s.auto ? Math.min(s.stage + 1, last) : s.stage);
+    travel(s, s.auto ? Math.min(s.stage + 1, last) : s.stage, 1);
   } else {
     s.wave++;
+    s.totals[0] += s.pierced;
     s.enemy = danger(s).hp - s.pierced;
     spawn(s);
     s.pierced = 0;
@@ -308,6 +312,7 @@ function reward(s: State): Event {
 // 一个逻辑步长为 100 毫秒。接敌、命中、反击与下一次起手在相同时间线上，离线也走同样的规则。
 export function tick(s: State): Event | undefined {
   if (s.paused) return;
+  s.duration++;
   s.phase++;
   prepare(s, () => stats(s).hp);
 
@@ -321,6 +326,8 @@ export function tick(s: State): Event | undefined {
     if (ally) return ally;
   }
   if (s.phase === 12) {
+    const before = enemyLife(s),
+      life = s.hp;
     const hero = stats(s);
     const critical = (++s.turn * 37) % 100 < hero.crit;
     const kit = loadout(s);
@@ -352,6 +359,8 @@ export function tick(s: State): Event | undefined {
     });
     provoke(s, 0, amount);
     s.enemy = Math.max(0, s.enemy - amount);
+    s.totals[0] += before - enemyLife(s);
+    s.totals[5] += s.hp - life;
     if (chief) transition(s, deer, danger(s).hp);
     return { type: "hit", amount, critical };
   }
@@ -378,6 +387,7 @@ export function tick(s: State): Event | undefined {
     s.sealNext = false;
     if (defender) return injure(s, defender, hit, true);
     const amount = (s.turn * 53) % 100 < traits(s).dodge ? 0 : mitigate(s, hit);
+    s.totals[10] += Math.min(amount, s.hp);
     if (amount >= s.hp) {
       s.lostTo = monster(s) + 1;
       s.finalHit = amount;
@@ -390,7 +400,7 @@ export function tick(s: State): Event | undefined {
   if (s.phase === 19) {
     if (s.hp === 0) {
       s.deaths++;
-      travel(s, s.stage);
+      travel(s, s.stage, 2);
       return { type: "lose", amount: 0 };
     }
     s.phase = 6;

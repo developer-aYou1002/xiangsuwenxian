@@ -907,3 +907,7 @@ dialog .actions {
     font-size: 12px;
   }
 }
+.metrics {width:100%;font-size:clamp(11px,3.3vw,14px);text-align:right;font-variant-numeric:tabular-nums;border-collapse:collapse}
+.metrics th:first-child{text-align:left;white-space:nowrap}
+.metrics th,.metrics td{padding:6px 1px;border-bottom:1px solid #ffffff20;overflow-wrap:anywhere}
+.metrics td:last-child{color:#f1cc80}

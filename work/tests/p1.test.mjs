@@ -47,3 +47,36 @@ test("旧档补齐策略、自动用丹与离线重放", () => {
   s.time = b.time;
   assert.deepEqual(s, b);
 });
+test("整关战报不含溢伤、召唤或过波回春，撤离留档", () => {
+  const s = fresh();
+  s.hp = 60;
+  s.enemy = 1;
+  s.flank = [1, 1, 0, 0];
+  s.phase = 11;
+  tick(s);
+  assert.equal(s.totals[0], 3);
+  for (let n = 0; n < 4; n++) tick(s);
+  assert.equal(s.totals[5], 0);
+  travel(s, 0);
+  assert.equal(s.previous[0], 3);
+  assert.equal(s.lastDuration, 5);
+  assert.ok(!s.totals.some(Boolean));
+  assert.deepEqual(restore(backup(s)), s);
+});
+test("医修有效群疗和主角致死承伤", () => {
+  const s = party();
+  s.hp = 40;
+  s.wounds[0] = 1;
+  s.cooldown[0] = 5;
+  s.phase = 5;
+  tick(s);
+  assert.equal(s.totals[7], 13);
+  const b = fresh();
+  b.phase = 15;
+  b.hp = 1;
+  tick(b);
+  assert.equal(b.totals[10], 1);
+  for (let i = 0; i < 3; i++) tick(b);
+  assert.equal(b.result, 2);
+  assert.equal(b.previous[10], 1);
+});
