@@ -125,6 +125,13 @@ try {
     await view(p, "array" + width);
     await close();
     assert.equal((await read(p)).array, 2);
+    await key("war");
+    assert.match(await p.locator("dialog").innerText(), /裂空飞剑/);
+    await close();
+    await click(p, "#pause");
+    await skip(p, 9);
+    await p.waitForTimeout(2600);
+    await view(p, "duet" + width);
     await p.close();
   }
   assert.deepEqual(errors, []);

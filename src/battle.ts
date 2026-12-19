@@ -1,3 +1,4 @@
+import { drawTechnique } from "./skillArt.ts";
 import { drawArray } from "./arrays.ts";
 import { drawDuet, joint } from "./comboArt.ts";
 import { twinLimit } from "./twins.ts";
@@ -332,6 +333,10 @@ export class Battle extends Phaser.Scene {
     floatTreasures(g, s, this.clock);
     if (s.paused) return;
     drawDuet(g, s, t);
+    const targetX =
+      s.twin && (s.focusTwin || !s.enemy) ? this.twin.x : this.mob.x;
+    drawTechnique(g, s, this.hero.x, targetX, t % 1);
+    const swing = s.elapsedTicks - s.lastSwing + (t % 1);
     const target = t >= 16 ? s.focused : focus(s, f, stats(s).hp);
     const spot = position(s, target);
     const heroX = spot.x;
@@ -363,8 +368,8 @@ export class Battle extends Phaser.Scene {
       s.usingArt &&
       s.turn &&
       s.turn === s.lastInvocation &&
-      t >= 12 &&
-      t < 15
+      swing >= 0 &&
+      swing < 3
     ) {
       const hue = [0xff914f, 0x78e6ff, 0x8bffaf][
         Math.floor((s.scrolls[s.usingArt - 1] - 1) / 9)
@@ -373,7 +378,7 @@ export class Battle extends Phaser.Scene {
         g.lineStyle(3, hue, (15 - t) / 3).strokeEllipse(
           this.mob.x,
           210,
-          36 + (t - 12) * 32 + n * 25,
+          36 + swing * 32 + n * 25,
           80 - n * 17,
         );
     }
@@ -426,16 +431,16 @@ export class Battle extends Phaser.Scene {
         3,
       );
     }
-    if (t >= 11 && t < 13) {
+    if (s.lastSwing && swing < 2) {
       const x =
         tier < 3
           ? this.hero.x + 79
           : this.hero.x +
             62 +
-            ((this.rear.visible ? 685 : this.mob.x) - this.hero.x - 76) *
-              Math.min(1, (t - 11) / (this.rear.visible ? 1.5 : 1));
+            ((this.rear.visible ? 685 : targetX) - this.hero.x - 76) *
+              Math.min(1, swing / (this.rear.visible ? 1.5 : 1));
       for (let i = 0; i < 1 + Math.min(2, Math.floor(tier / 3)); i++) {
-        g.lineStyle(4, colors[weapon], Math.min(1, 13 - t)).beginPath();
+        g.lineStyle(4, colors[weapon], Math.min(1, 2 - swing)).beginPath();
         g.arc(x - i * 15, 216, 32 + tier * 2, -1.2, 1.2).strokePath();
       }
     }

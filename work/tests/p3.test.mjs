@@ -182,3 +182,33 @@ test("阵法按存活站位激活，换排与阵亡实时失效", () => {
   s.array = 3;
   assert.equal(amplify(s, 2, 100), 120);
 });
+import { drawTechnique, evolution } from "../../src/skillArt.ts";
+test("三招随功法每三层演化，五档绘制量递增且冷却后消散", () => {
+  const s = w.fresh();
+  let calls = 0;
+  const g = new Proxy(
+    {},
+    {
+      get: () => () => {
+        calls++;
+        return g;
+      },
+    },
+  );
+  for (let i = 0; i < 3; i++) {
+    s.lastCast = i + 1;
+    let prev = 0;
+    for (let n = 0; n <= 12; n += 3) {
+      s.skill[i] = n;
+      assert.equal(evolution(n), 1 + n / 3);
+      calls = 0;
+      drawTechnique(g, s, 300, 550, 0.5);
+      assert.ok(calls > prev);
+      prev = calls;
+    }
+  }
+  s.elapsedTicks = 10;
+  calls = 0;
+  drawTechnique(g, s, 300, 550, 0);
+  assert.equal(calls, 0);
+});
