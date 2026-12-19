@@ -104,6 +104,12 @@ try {
     assert.notEqual(changed.mods[0], item.mods[0]);
     assert.deepEqual(changed.mods.slice(1), item.mods.slice(1));
     await click(p, ".close");
+    await key(p, "stash");
+    await key(p, "autoLock", 0);
+    assert.equal((await read(p)).autoLock, 1);
+    await key(p, "category", 12);
+    await view(p, "locked" + width);
+    await click(p, ".close");
     await p.close();
   }
   assert.deepEqual(errors, []);

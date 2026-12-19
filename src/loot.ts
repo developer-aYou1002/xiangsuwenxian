@@ -7,6 +7,7 @@ import {
   slotAt,
   slots,
 } from "./relicBook.ts";
+import { keep } from "./protection.ts";
 import { price } from "./fragments.ts";
 import { terrain } from "./atlas.ts";
 import { resonanceStat, resonanceValue, markFor, wornBy } from "./wardrobe.ts";
@@ -204,7 +205,10 @@ function storeItem(
     family,
     grade,
     gem: 0,
-    locked: exchange || (index >= 0 && s.target === index + 1),
+    locked:
+      keep(s, grade, index) ||
+      exchange ||
+      (index >= 0 && s.target === index + 1),
     mods: [],
     mark: 0,
     durability: 100,
@@ -259,6 +263,10 @@ export function manage(s: State, key: string, id: number, owner = 0) {
       }
       assign(s, owner, slot, best);
     }
+    return true;
+  }
+  if (key === "autoLock") {
+    s.autoLock = (s.autoLock + 1) % 4;
     return true;
   }
   if (key === "filter") {

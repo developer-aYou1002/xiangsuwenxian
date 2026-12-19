@@ -125,3 +125,17 @@ test("洗炼可指定首条或中间词条，其余不变，失败不扣砂", ()
   assert.equal(s.dust, 0);
   assert.ok(!manage(s, "wash0", g.id));
 });
+test("自动锁定只影响新入囊装备，满包替换与手动分解均受保护", () => {
+  const s = fresh();
+  s.seed = 733;
+  s.region = 1;
+  manage(s, "autoLock", 0);
+  for (let i = 0; i < 60; i++) drop(s, true, 3);
+  const g = s.bag.find((x) => x.family >= 5);
+  assert.ok(g.locked);
+  assert.ok(!manage(s, "scrap", g.id));
+  manage(s, "autoLock", 0);
+  for (let i = 0; i < 250; i++) drop(s, true, 3);
+  assert.ok(restore(backup(s)).bag.find((x) => x.id === g.id)?.locked);
+  assert.ok(manage(s, "lock", g.id) && manage(s, "scrap", g.id));
+});

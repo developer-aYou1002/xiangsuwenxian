@@ -1,3 +1,4 @@
+import { protection, validProtection } from "./protection.ts";
 import { fragments, validFragments } from "./fragments.ts";
 import { tracking, relicBook, validBook } from "./relicBook.ts";
 import { settlement, validSettlement } from "./settlement.ts";
@@ -147,6 +148,7 @@ export function restore(text: string): State {
     relicBook(),
     tracking(),
     fragments(),
+    protection(),
     growth(),
     formation(),
     fightState(),
@@ -273,6 +275,7 @@ export function restore(text: string): State {
     !validSettlement(s) ||
     !validBook(s) ||
     !validFragments(s) ||
+    !validProtection(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

@@ -1,3 +1,4 @@
+import { protection } from "./protection.ts";
 import { fragments } from "./fragments.ts";
 import { tracking, relicBook } from "./relicBook.ts";
 import { settlement } from "./settlement.ts";
@@ -148,6 +149,7 @@ export function fresh() {
     ...relicBook(),
     ...tracking(),
     ...fragments(),
+    ...protection(),
     ...growth(),
     ...formation(),
     ...fightState(),
