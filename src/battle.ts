@@ -1,3 +1,4 @@
+import { alive, health, allyStats } from "./followers.ts";
 import cast0 from "./art/cast0.webp";
 import cast1 from "./art/cast1.webp";
 import { look } from "./journey.ts";
@@ -141,21 +142,40 @@ export class Battle extends Phaser.Scene {
       const id = s.team[k];
       a.setVisible(!!id);
       if (!id) return;
-      const attack = t >= 8 && t < 14 && !s.paused;
-      const frame = attack
-        ? t < 10
-          ? 2
-          : 3
-        : t < 6 && Math.floor(t) % 4 < 2
-          ? 1
-          : 0;
+      const i = id - 1,
+        aStats = allyStats(s, i);
+      const ready = alive(s, id),
+        elapsed = aStats.interval - s.cooldown[i];
+      const attack = ready && elapsed < 4;
+      const frame = !ready
+        ? 0
+        : attack
+          ? 3
+          : s.cooldown[i] > 0 && s.cooldown[i] < 3
+            ? 2
+            : t < 6 && Math.floor(t) % 4 < 2
+              ? 1
+              : 0;
       const x = 283 - k * 62 + (attack ? 6 : 0);
-      a.setFrame(id - 1 + frame * 4)
+      a.setFrame(i + frame * 4)
+        .setAlpha(ready ? 1 : 0.38)
+        .setAngle(ready ? 0 : -50)
         .setDisplaySize(94, 94)
         .setPosition(x, 248 + 20 * k);
-      if (t < 10 || t > 12.5 || s.paused) return;
-      const u = Math.min(1, (t - 10) / 2),
-        end = id === 2 ? heroX : this.mob.x;
+      this.meter(x, a.y - 79, [health(s, i) / aStats.hp, 0x99ffc5, 54]);
+      if (!attack || s.paused) return;
+      const u = Math.min(1, (elapsed + (t % 1)) / 2),
+        end = this.mob.x;
+      if (id === 2) {
+        const healed = this.allies[s.team.indexOf(s.healed)];
+        this.magic
+          .lineStyle(3, 0x6affb3)
+          .strokeCircle(
+            s.healed && healed ? healed.x : this.hero.x,
+            210,
+            18 + u * 22,
+          );
+      }
       const color = [0xff754b, 0x66ffbd, 0xe4ff67, 0xdc98ff][id - 1];
       this.magic
         .lineStyle(4, color)
@@ -464,14 +484,23 @@ export class Battle extends Phaser.Scene {
     )
       this.spark(this.mob.x, 190, 0xff842c);
     if (e.type === "hit") this.spark(this.mob.x - 32, 209, 0x9ffff2);
-    if (e.type === "hurt") this.spark(heroX + 20, 217, 0xffb759);
+    const victim = e.target
+      ? this.allies[this.state.team.indexOf(e.target)]?.x
+      : undefined;
+    if (e.type === "hurt")
+      this.spark(victim ?? this.hero.x + 20, 217, 0xffb759);
     if (e.type === "finish" || e.type === "win") this.reward();
     if (!this.state.numbers || !["hit", "hurt"].includes(e.type)) return;
-    const x = e.type === "hit" ? this.mob.x : heroX;
+    const x = e.type === "hit" ? this.mob.x : (victim ?? this.hero.x);
     const text = this.add.text(
       x - 24,
       175,
-      e.amount ? (e.critical ? "暴击 " : "") + "−" + e.amount : "化解",
+      e.amount
+        ? (e.actor ? "协击 " : "") +
+            (e.critical ? "暴击 " : "") +
+            "−" +
+            e.amount
+        : "化解",
       {
         fontFamily: "sans-serif",
         fontSize: e.critical ? "30px" : "22px",

@@ -1,3 +1,4 @@
+import { alive } from "./followers.ts";
 import type { State } from "./world.ts";
 import { active } from "./training.ts";
 import { loadout } from "./loot.ts";
@@ -56,7 +57,7 @@ export function resonance(s: State, id: number, sets = loadout(s).sets) {
   const [book, friend, family, root] = links[id];
   return (
     Number(!!active(s, book)) +
-    Number(s.team.includes(friend)) +
+    Number(alive(s, friend)) +
     Number(sets[family] > 0) +
     Number(s.root === root)
   );
@@ -125,7 +126,8 @@ export function pathHit(
       break;
     case 8:
       amount += Math.ceil(
-        power * (4 + 3 * s.pet + 3 * s.team.filter(Boolean).length),
+        power *
+          (4 + 3 * s.pet + 3 * s.team.filter((id) => alive(s, id)).length),
       );
       break;
   }

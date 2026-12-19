@@ -46,7 +46,7 @@ function levelUp(s: State, i: number) {
 }
 export function earn(s: State, xp: number) {
   for (const id of s.team)
-    if (id) {
+    if (alive(s, id)) {
       s.allyXP[id - 1] += xp;
       levelUp(s, id - 1);
     }
@@ -62,4 +62,25 @@ export function advanceAlly(s: State, i: number) {
   s.allyLevel[i]++;
   levelUp(s, i);
   return true;
+}
+export const fallen = 9999;
+export function alive(s: State, id: number) {
+  return id > 0 && s.team.includes(id) && s.wounds[id - 1] !== fallen;
+}
+export const health = (s: State, i: number) =>
+  Math.max(0, allyStats(s, i).hp - s.wounds[i]);
+export function healLowest(s: State, max: number, power: number) {
+  let lowest = s.hp / max,
+    target = 0;
+  for (const id of s.team) {
+    if (!alive(s, id)) continue;
+    const ratio = health(s, id - 1) / allyStats(s, id - 1).hp;
+    if (ratio < lowest) {
+      lowest = ratio;
+      target = id;
+    }
+  }
+  if (target) s.wounds[target - 1] = Math.max(0, s.wounds[target - 1] - power);
+  else if (s.hp > 0) s.hp = Math.min(max, s.hp + power);
+  s.healed = target;
 }

@@ -1,4 +1,5 @@
 import {
+  health,
   allyStats,
   advanceAlly,
   threshold,
@@ -142,7 +143,7 @@ export function panel(s: State, key: string, i: number) {
 }
 function team(s: State) {
   return (
-    "<h2>结伴同行</h2><p>上阵历练自动升级，每五级可突破。双好感 ≥ 3 时合击 +50%。余额 " +
+    "<h2>结伴同行</h2><p>主角倒下全队回营，道友阵亡后过关或回营复活。上阵历练自动升级，每五级可突破。双好感 ≥ 3 时合击 +50%。余额 " +
     s.gold +
     " 铜</p>" +
     companions
@@ -260,6 +261,6 @@ function profile(s: State, i: number) {
     level = s.allyLevel[i] + 1,
     ready = level === limitLevel(r);
   return `<div class="allyStats"><b>${professions[i]} · ${realms[r]}　Lv.${level}</b>
-<p>灵装 ${equipped(s, i + 1).filter(Boolean).length}/10 · 行囊中配装<br>气血 ${hp}　攻击 ${atk}　防御 ${def}<br>暴击 ${crit}%　攻击间隔 ${(interval / 10).toFixed(1)} 秒</p>
+<p>灵装 ${equipped(s, i + 1).filter(Boolean).length}/10 · 行囊中配装<br>气血 ${health(s, i)}/${hp}　攻击 ${atk}　防御 ${def}<br>暴击 ${crit}%　攻击间隔 ${(interval / 10).toFixed(1)} 秒</p>
 ${level === 45 ? "已飞升" : ready ? button("promote", i, "突破 · " + realmPrice(r) + " 铜", s.gold >= realmPrice(r)) : "历练 " + s.allyXP[i] + " / " + threshold(level - 1)}</div>`;
 }

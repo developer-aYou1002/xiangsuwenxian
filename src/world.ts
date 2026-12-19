@@ -1,5 +1,6 @@
-import { growth, earn } from "./followers.ts";
-import { journey, assist } from "./journey.ts";
+import { alive, growth, earn } from "./followers.ts";
+import { fightState, rest, act, injure } from "./squad.ts";
+import { journey } from "./journey.ts";
 import { traits, training, strike } from "./training.ts";
 import { town } from "./town.ts";
 import { racks, inventory, drop, loadout } from "./loot.ts";
@@ -69,6 +70,7 @@ export function fresh() {
     wins: 0,
     ...journey(),
     ...growth(),
+    ...fightState(),
     ...training(),
     ...town(),
     time: Date.now(),
@@ -143,6 +145,7 @@ export function guardHP(s: State) {
 }
 export function spawn(s: State) {
   Object.assign(s, encounter());
+  s.sealNext = false;
   s.charges = 0;
   s.rebound = 0;
   s.groupSize = 1 + guardCount(s);
@@ -202,6 +205,7 @@ export function travel(s: State, to: number) {
   s.phase = 0;
   s.enemy = danger(s).hp;
   spawn(s);
+  rest(s);
   s.hp = stats(s).hp;
   return true;
 }
@@ -221,6 +225,8 @@ export function challenge(s: State, mode: number) {
   return true;
 }
 export type Event = {
+  actor?: number;
+  target?: number;
   type: "hit" | "hurt" | "win" | "lose" | "finish";
   amount: number;
   critical?: boolean;
@@ -296,6 +302,16 @@ function reward(s: State): Event {
 export function tick(s: State): Event | undefined {
   if (s.paused) return;
   s.phase++;
+
+  if (s.hp && s.team.some(Boolean)) {
+    const ally = act(
+      s,
+      () => stats(s).hp,
+      () => danger(s).hp,
+      monster(s) === 3,
+    );
+    if (ally) return ally;
+  }
   if (s.phase === 12) {
     const hero = stats(s);
     const critical = (++s.turn * 37) % 100 < hero.crit;
@@ -305,10 +321,7 @@ export function tick(s: State): Event | undefined {
       (critical ? storm * 9 : 0) +
       (s.turn % 5 === 0 ? fire * 18 : 0) +
       (boss(s) ? general * 6 + kit.pierce : 0);
-    const base =
-      extra +
-      strike(s, hero.atk * (critical ? 2 : 1), hero.hp) +
-      assist(s, hero.hp);
+    const base = extra + strike(s, hero.atk * (critical ? 2 : 1), hero.hp);
     const { amount: raw, area } = pathHit(s, base, critical, hero.hp, kit.sets);
     const chief = boss(s),
       deer = monster(s) === 3;
@@ -349,6 +362,9 @@ export function tick(s: State): Event | undefined {
       : sealed(s, frost)
         ? 0
         : incoming;
+    s.sealNext = false;
+    const defender = s.team.find((id) => alive(s, id) && s.turn % 3 === id % 3);
+    if (defender && hit > 0) return injure(s, defender, hit + stats(s).def);
     const amount = (s.turn * 53) % 100 < traits(s).dodge ? 0 : mitigate(s, hit);
     if (amount >= s.hp) {
       s.lostTo = monster(s) + 1;

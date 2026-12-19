@@ -1,4 +1,4 @@
-import { allyStats } from "./followers.ts";
+import { allyStats, alive, healLowest } from "./followers.ts";
 import type { State } from "./world.ts";
 export const skins = [
   "逐风剑客",
@@ -93,16 +93,16 @@ export function party(s: State, key: string, i: number) {
   list[i]++;
   return true;
 }
-export function assist(s: State, max: number) {
-  let damage = 0,
-    bond = 0;
-  for (const id of s.team) {
-    if (!id) continue;
-    const rank = s.bond[id - 1],
-      power = allyStats(s, id - 1).atk;
-    if (rank >= 3) bond++;
-    if (id === 2) s.hp = Math.min(max, s.hp + power);
+export function assist(s: State, max: number, actors = s.team) {
+  const bond = s.team.filter(
+    (id) => alive(s, id) && s.bond[id - 1] >= 3,
+  ).length;
+  let damage = 0;
+  for (const id of actors) {
+    if (!alive(s, id)) continue;
+    const power = allyStats(s, id - 1).atk;
+    if (id === 2) healLowest(s, max, power);
     damage += power * (id === 1 ? 2 : id === 3 && s.wave === 3 ? 3 : 1);
   }
-  return bond === 2 ? Math.floor(damage * 1.5) : damage;
+  return bond >= 2 ? Math.floor(damage * 1.5) : damage;
 }

@@ -28,14 +28,16 @@ export function validEncounter(s: State, limit: number) {
 export function sealed(s: State, freeze: number) {
   return (
     stunned(s) ||
-    (s.team.includes(4) && s.turn % 4 === 0) ||
+    s.sealNext ||
     (freeze > 0 && s.turn % Math.max(3, 7 - freeze) === 0)
   );
 }
-export function absorb(s: State, damage: number, pierce: number) {
-  s.round++;
-  s.casting = false;
-  s.interrupted = false;
+export function absorb(s: State, damage: number, pierce: number, ally = false) {
+  if (!ally) {
+    s.round++;
+    s.casting = false;
+    s.interrupted = false;
+  }
   if (!s.ward) return damage;
   const force = s.path === 6 ? 2 : 1;
   const blocked = Math.min(

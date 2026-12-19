@@ -1,0 +1,100 @@
+import { allyStats, alive, fallen, four } from "./followers.ts";
+import { assist } from "./journey.ts";
+import { loadout } from "./loot.ts";
+import { absorb, transition } from "./chiefs.ts";
+import type { State, Event } from "./world.ts";
+export const fightState = () => ({
+  wounds: four(),
+  cooldown: four(),
+  attacks: four(),
+  healed: 0,
+  sealNext: false,
+});
+export function validFight(s: State) {
+  return (
+    s.healed <= 4 &&
+    s.wounds.every(
+      (v, i) =>
+        (v === fallen || v < allyStats(s, i).hp) &&
+        s.cooldown[i] <= 20 &&
+        (s.bond[i] || !(v || s.cooldown[i] || s.attacks[i])),
+    )
+  );
+}
+export function rest(s: State) {
+  s.wounds.fill(0);
+  s.cooldown.fill(0);
+  s.healed = 0;
+}
+export function injure(s: State, id: number, raw: number): Event {
+  const i = id - 1,
+    stats = allyStats(s, i);
+  const damage = Math.max(1, raw - stats.def);
+  s.wounds[i] += damage;
+  if (s.wounds[i] >= stats.hp) s.wounds[i] = fallen;
+  return { type: "hurt", target: id, amount: damage };
+}
+// 计时器以 100 毫秒为单位。进场和结算时继续冷却，错开出手以便逐次反馈。
+export function act(
+  s: State,
+  heroMax: () => number,
+  enemyMax: () => number,
+  deer: boolean,
+): Event | undefined {
+  for (const id of s.team)
+    if (alive(s, id) && s.cooldown[id - 1]) s.cooldown[id - 1]--;
+  if (
+    s.phase < 6 ||
+    s.phase >= 16 ||
+    s.phase === 12 ||
+    (!s.enemy && !s.flank.some(Boolean))
+  )
+    return;
+  const id = s.team.find((id) => alive(s, id) && !s.cooldown[id - 1]);
+  if (!id) return;
+  const i = id - 1,
+    stats = allyStats(s, i),
+    kit = loadout(s, id);
+  s.cooldown[i] = stats.interval;
+  const count = ++s.attacks[i],
+    critical = (count * 37 + id * 17) % 100 < stats.crit;
+  const [fire, frost, storm, deerSet, general] = kit.special;
+  if (
+    (id === 4 && count % 4 === 0) ||
+    (frost && count % Math.max(3, 7 - frost) === 0)
+  )
+    s.sealNext = true;
+  const base =
+    assist(s, heroMax(), [id]) * (critical ? 2 : 1) +
+    (critical ? storm * 9 : 0) +
+    (count % 5 === 0 ? fire * 18 : 0);
+  const boss = s.wave === 3;
+  const amount = boss
+    ? absorb(
+        s,
+        Math.max(
+          1,
+          base + general * 6 + kit.pierce - (deer ? 0 : Math.ceil(base * 0.1)),
+        ),
+        kit.pierce,
+        true,
+      )
+    : base;
+  s.wounds[i] = Math.max(
+    0,
+    s.wounds[i] -
+      deerSet * 2 -
+      Math.floor((amount * Math.min(25, kit.drain)) / 100),
+  );
+  const target = s.enemy ? -1 : s.flank.findIndex(Boolean);
+  s.flank = s.flank.map((hp, n) =>
+    Math.max(
+      0,
+      hp - (n === target ? amount : Math.floor((amount * kit.splash) / 100)),
+    ),
+  );
+  s.enemy = Math.max(0, s.enemy - amount);
+  if (boss) transition(s, deer, enemyMax());
+  if (!s.enemy && !s.flank.some(Boolean) && s.phase < 12) s.phase = 12;
+  return { type: "hit", amount, actor: id, critical };
+}

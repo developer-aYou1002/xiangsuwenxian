@@ -61,3 +61,32 @@ test("共享装备唯一归属、转交、套装、满包保护和旧版三槽�
   manage(s, "strip", 0, 1);
   assert.equal(wearer(s, g.id), -1);
 });
+import { injure } from "../../src/squad.ts";
+import { health, alive } from "../../src/followers.ts";
+test("独立冷却、治疗优先级、阵亡停手、跨关复活与离线一致", () => {
+  const s = recruit();
+  party(s, "swap", 1);
+  injure(s, 1, 85);
+  const before = health(s, 0);
+  for (let n = 0; n < 7; n++) w.tick(s);
+  assert.deepEqual(s.attacks, [1, 1, 0, 0]);
+  assert.equal(s.turn, 0);
+  assert.ok(health(s, 0) > before);
+  assert.equal(s.healed, 1);
+  assert.notEqual(s.cooldown[0], s.cooldown[1]);
+  injure(s, 1, 999);
+  assert.ok(!alive(s, 1));
+  for (let n = 0; n < 30; n++) w.tick(s);
+  assert.equal(s.attacks[0], 1);
+  assert.equal(health(s, 0), 0);
+  w.travel(s, 0);
+  assert.ok(alive(s, 1));
+  const a = restore(backup(s));
+  for (let n = 0; n < 1200; n++) {
+    w.tick(s);
+    assert.deepEqual(restore(backup(s)), s);
+  }
+  advance(a, a.time + 120000);
+  s.time = a.time;
+  assert.deepEqual(s, a);
+});

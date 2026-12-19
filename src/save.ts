@@ -1,3 +1,4 @@
+import { fightState, validFight } from "./squad.ts";
 import { growth, validGrowth } from "./followers.ts";
 import { records, validEncounter } from "./chiefs.ts";
 import { paths } from "./paths.ts";
@@ -63,6 +64,7 @@ export function restore(text: string): State {
     { skin },
     party,
     growth(),
+    fightState(),
     { pierced },
     training(),
     town(),
@@ -91,7 +93,15 @@ export function restore(text: string): State {
     const v = s[k];
     if (k === "bag") continue;
     if (Array.isArray(sample)) {
-      const cap = ["racks", "allyXP", "allyLevel", "outfit"].includes(k)
+      const cap = [
+        "wounds",
+        "cooldown",
+        "attacks",
+        "racks",
+        "allyXP",
+        "allyLevel",
+        "outfit",
+      ].includes(k)
         ? 1e14
         : k === "flank"
           ? 100000
@@ -120,6 +130,7 @@ export function restore(text: string): State {
     !validTraining(s) ||
     !validGrowth(s) ||
     !validJourney(s) ||
+    !validFight(s) ||
     !validNumbers(s) ||
     s.worn.some((v: number, i: number) => v > s.found[i])
   )
