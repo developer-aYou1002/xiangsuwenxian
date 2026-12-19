@@ -65,3 +65,35 @@ test("无尽失守保留战果，护送、限时及禁术分别结算", () => {
   for (let j = 0; j < 100 && s.venture; j++) w.tick(s);
   assert.equal(s.outcome, 2);
 });
+import { depart, chooseNode } from "../../src/labyrinth.ts";
+test("浮屿分支、商人、祝福、宝箱结算、等待存档及撤离", () => {
+  for (const route of [
+    [1, 4, 3],
+    [2, 3, 1],
+  ]) {
+    const s = veteran(),
+      a = w.stats(s).atk,
+      ore = s.ore;
+    depart(s);
+    for (const [j, i] of route.entries()) {
+      const before = backup(s);
+      w.tick(s);
+      assert.equal(s.fork, 1);
+      restore(before);
+      assert.ok(chooseNode(s, "node", i));
+      assert.ok(!chooseNode(s, "node", i));
+      if (i === 1) {
+        const n = s.purse;
+        assert.ok(chooseNode(s, "barter", 1));
+        assert.equal(s.purse, n - 35);
+      }
+      assert.ok(chooseNode(s, "boon", j));
+      restore(backup(s));
+      for (let k = 0; k < 500 && s.venture && !s.fork; k++) w.tick(s);
+    }
+    assert.equal(s.delves, 1);
+    assert.equal(s.ore, ore + (route[0] === 2 ? 3 : 0));
+    assert.equal(w.stats(s).atk, a + 2);
+    assert.equal(s.force, 0);
+  }
+});

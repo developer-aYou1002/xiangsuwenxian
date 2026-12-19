@@ -945,3 +945,8 @@ dialog summary{color:#f4d592;cursor:pointer;margin:10px 0}
 #situ{flex:1;font-size:14px}
 #command button{min-width:76px}
 @media(max-width:650px){#situ{flex-basis:100%;font-size:12px}#command button{flex:1;font-size:12px;padding:6px 2px}}
+#routes,.choosing #burst,.choosing #frost{display:none}
+.choosing #routes{display:inline-block}
+.fork{display:grid;width:100%;gap:6px;text-align:left;padding:14px;margin:8px 0;background:linear-gradient(115deg,#254845,#142d36);white-space:normal}
+.fork b{color:#ffda94}
+.fork small{font-size:13px;line-height:1.6;color:#b5d0c3}

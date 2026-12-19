@@ -196,7 +196,18 @@ ${["诛魔阵 +18% 攻", "御雷阵 +20% 血"].map((n, j) => button("rite", j + 
 }`;
 }
 export function panel(s: State, key: string, i: number) {
-  if (["adventures", "surge", "front", "orders"].includes(key))
+  if (
+    [
+      "adventures",
+      "delve",
+      "node",
+      "barter",
+      "boon",
+      "surge",
+      "front",
+      "orders",
+    ].includes(key)
+  )
     return adventures(s, key, i);
   if (
     [

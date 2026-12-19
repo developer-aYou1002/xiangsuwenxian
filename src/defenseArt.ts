@@ -14,7 +14,9 @@ export function defenseArt(scene: Phaser.Scene) {
   return (s: State, actor: Phaser.GameObjects.Sprite) => {
     stage.setVisible(!!s.venture);
     if (!s.venture) return;
-    bg.setFrame([0, 2, 4, 1, 7, 3][s.venture]);
+    bg.setFrame(
+      s.venture === 6 ? [0, 6, 9][s.leg] : [0, 2, 4, 1, 7, 3][s.venture],
+    );
     g.clear().fillStyle(0x0c203b, 0.35).fillRect(0, 0, 960, 320);
     const t = s.clockwise;
     if (s.venture === 3) {

@@ -1,3 +1,4 @@
+import { labyrinth } from "./labyrinth.ts";
 import { fronts } from "./fronts.ts";
 import { siege, siegeTick } from "./surge.ts";
 import { lordHit } from "./landlords.ts";
@@ -131,6 +132,7 @@ export function fresh() {
     ...errands(),
     ...siege(),
     ...fronts(),
+    ...labyrinth(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -177,6 +179,7 @@ export function stats(s: State) {
       traits(s).power +
       s.level * 6 +
       insight(s) +
+      Math.min(20, s.inscriptions) +
       weapon * 3 +
       s.skill[0] * 4,
     hp:

@@ -1,3 +1,4 @@
+import { clearPath, nextLeg } from "./labyrinth.ts";
 import { condition, passed } from "./fronts.ts";
 import { stats, type State } from "./world.ts";
 import { allyStats } from "./followers.ts";
@@ -33,6 +34,7 @@ export const missions = [
   "云关护送",
   "疾风限时",
   "禁术铁牢",
+  "浮屿秘境",
 ];
 export const sizes = [20, 30, 40, 50];
 export const remaining = (s: State) => s.swarm.filter(Boolean).length;
@@ -56,13 +58,13 @@ export function validSiege(s: State) {
     !s.trial &&
     !!s.unlocked &&
     s.venture < missions.length &&
-    sizes.includes(s.army) &&
+    (s.fork ? s.army === 0 : sizes.includes(s.army)) &&
     s.fort > 0 &&
     s.fort <= s.fortMax &&
     s.force > 0 &&
     s.blast <= 65 &&
     s.freeze <= 80 &&
-    s.swarm.some(Boolean) &&
+    (s.fork ? !s.swarm.some(Boolean) : s.swarm.some(Boolean)) &&
     s.swarm.every(
       (n, i) =>
         n <= s.mobMax &&
@@ -107,6 +109,7 @@ export function surge(s: State, n: number) {
   return true;
 }
 export function finish(s: State, result: number, prize = 0) {
+  if (s.venture === 6) clearPath(s);
   s.depth = 0;
   s.wagon = 0;
   s.lastQuest = s.venture;
@@ -116,7 +119,7 @@ export function finish(s: State, result: number, prize = 0) {
   Object.assign(s, session());
 }
 export function castOrder(s: State, ice: boolean) {
-  if (!s.venture || s.venture === 5 || s.paused) return false;
+  if (s.fork || !s.venture || s.venture === 5 || s.paused) return false;
   if (ice) {
     if (s.freeze) return false;
     s.freeze = 80;
@@ -139,6 +142,7 @@ function strike(s: State) {
   }
 }
 export function siegeTick(s: State) {
+  if (s.fork) return;
   s.clockwise++;
   if (s.assist && s.clockwise % 10 === 0) {
     if (!s.blast) castOrder(s, false);
@@ -148,6 +152,10 @@ export function siegeTick(s: State) {
   if (s.blast) s.blast--;
   if (s.freeze) s.freeze--;
   if (!s.swarm.some(Boolean)) {
+    if (s.venture === 6) {
+      nextLeg(s);
+      return;
+    }
     if (s.venture !== 1) {
       passed(s);
       return;
@@ -188,14 +196,16 @@ export const summary = (s: State) =>
       s.prize
     : "";
 export const progress = (s: State) =>
-  missions[s.venture] +
-  " " +
-  condition(s) +
-  " · 剩 " +
-  remaining(s) +
-  "/" +
-  s.army +
-  " · 防线 " +
-  s.fort +
-  "/" +
-  s.fortMax;
+  s.fork
+    ? "浮屿秘境 · 请点「择路」继续"
+    : missions[s.venture] +
+      " " +
+      condition(s) +
+      " · 剩 " +
+      remaining(s) +
+      "/" +
+      s.army +
+      " · 防线 " +
+      s.fort +
+      "/" +
+      s.fortMax;

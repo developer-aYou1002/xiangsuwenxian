@@ -144,8 +144,13 @@ function run() {
     line = route(s, w.stages);
   const won = s.victories,
     active = s.trial;
-  const activeQuest = s.venture;
+  const activeQuest = s.venture,
+    waiting = s.fork;
   const res = advance(s, now, away ? undefined : receive);
+  if (!waiting && s.fork) {
+    save();
+    if (!dialog.open) popup(panel(s, "adventures", NaN), "adventures");
+  }
   if (activeQuest && !s.venture) {
     log(summary(s));
     notify(summary(s));
@@ -339,6 +344,7 @@ function hint() {
   return "每三波掉落装备，重复品自动换成铜钱。";
 }
 function render() {
+  document.body.classList.toggle("choosing", !!s.fork);
   document.body.classList.toggle("adventuring", !!s.venture);
   if (s.venture) {
     text("situ", (s.paused ? "已暂停 · " : "") + progress(s));
@@ -552,6 +558,9 @@ function chooseTab(i: number) {
 function action(b: HTMLButtonElement) {
   const i = Number(b.dataset.i);
   switch (b.dataset.do || b.id) {
+    case "routes":
+      if (s.fork) popup(panel(s, "adventures", NaN), "adventures");
+      break;
     case "burst":
     case "frost":
       castOrder(s, b.id === "frost");
@@ -576,7 +585,13 @@ function action(b: HTMLButtonElement) {
                   ? currentPanel
                   : b.dataset.key!),
           );
-          if (next || b.dataset.section || b.dataset.key === "atlas")
+          if (
+            next ||
+            b.dataset.section ||
+            b.dataset.key === "atlas" ||
+            s.fork ||
+            b.dataset.key === "adventures"
+          )
             dialog.scrollTop = 0;
         } else {
           dialog.close();

@@ -91,6 +91,23 @@ try {
     await skip(p, 100);
     await click(p, "#pause");
     assert.equal((await read(p)).runs[1], 1);
+    await key(p, "adventures");
+    await key(p, "delve");
+    await view(p, "fork" + width);
+    for (const i of [2, 3, 1]) {
+      await key(p, "node", i);
+      if (i === 1) await key(p, "barter", 1);
+      await key(p, "boon", 0);
+      await click(p, "#pause");
+      await skip(p, 60);
+      if (i !== 1) {
+        await p.waitForSelector("dialog[open]");
+        await click(p, "dialog .close");
+      }
+      await click(p, "#pause");
+      if (i !== 1) await click(p, "#routes");
+    }
+    assert.equal((await read(p)).inscriptions, 2);
     await p.close();
   }
   assert.deepEqual(errors, []);

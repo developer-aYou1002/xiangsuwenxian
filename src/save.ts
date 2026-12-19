@@ -1,3 +1,4 @@
+import { labyrinth, validLabyrinth } from "./labyrinth.ts";
 import { fronts, validFronts } from "./fronts.ts";
 import { siege, validSiege } from "./surge.ts";
 import { errands, validErrands } from "./errands.ts";
@@ -130,6 +131,7 @@ export function restore(text: string): State {
     errands(),
     siege(),
     fronts(),
+    labyrinth(),
     growth(),
     formation(),
     fightState(),
@@ -240,6 +242,7 @@ export function restore(text: string): State {
     !validErrands(s) ||
     !validSiege(s) ||
     !validFronts(s) ||
+    !validLabyrinth(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||
