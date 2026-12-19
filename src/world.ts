@@ -2,7 +2,7 @@ import { growth, earn } from "./followers.ts";
 import { journey, assist } from "./journey.ts";
 import { traits, training, strike } from "./training.ts";
 import { town } from "./town.ts";
-import { inventory, drop, loadout } from "./loot.ts";
+import { racks, inventory, drop, loadout } from "./loot.ts";
 import { pathHit, mitigate, paths } from "./paths.ts";
 import {
   encounter,
@@ -63,6 +63,7 @@ export function fresh() {
     ...records(),
     ...paths(),
     ...inventory(Date.now()),
+    ...racks(),
     flank: [9, 9, 0, 0],
     groupSize: 3,
     wins: 0,

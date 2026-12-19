@@ -844,3 +844,15 @@ body.compact #compact {
 .allyStats p {
   line-height: 1.75;
 }
+dialog .actions button[data-key="category"],
+dialog .actions button[data-key="owner"] {
+  font-size: 13px;
+  padding: 6px 9px;
+}
+dialog .actions button[data-key="owner"]:disabled {
+  color: #ffda92;
+  border-color: #ae9056;
+}
+dialog .actions {
+  flex-wrap: wrap;
+}

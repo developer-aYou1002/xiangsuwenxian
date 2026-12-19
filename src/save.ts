@@ -1,7 +1,7 @@
 import { growth, validGrowth } from "./followers.ts";
 import { records, validEncounter } from "./chiefs.ts";
 import { paths } from "./paths.ts";
-import { inventory, validBag } from "./loot.ts";
+import { parts, racks, inventory, validBag } from "./loot.ts";
 import { town, validTown } from "./town.ts";
 import { training, validTraining } from "./training.ts";
 import { journey, validJourney } from "./journey.ts";
@@ -68,6 +68,7 @@ export function restore(text: string): State {
     town(),
     { matchGear },
     inventory(s.time),
+    racks(),
     paths(),
     records(),
   ]) {
@@ -78,13 +79,19 @@ export function restore(text: string): State {
     s.flank = [0, 0, 0, 0];
     s.wins = s.kills;
   }
+  if (
+    Array.isArray(s.outfit) &&
+    s.outfit.length === 3 &&
+    s.racks?.every?.((n: number) => !n)
+  )
+    s.outfit.push(...Array(parts.length - 3).fill(0));
   const fields = Object.entries(fresh());
   if (Object.keys(s).length !== fields.length) throw Error("存档版本不匹配");
   for (const [k, sample] of fields) {
     const v = s[k];
     if (k === "bag") continue;
     if (Array.isArray(sample)) {
-      const cap = ["allyXP", "allyLevel", "outfit"].includes(k)
+      const cap = ["racks", "allyXP", "allyLevel", "outfit"].includes(k)
         ? 1e14
         : k === "flank"
           ? 100000

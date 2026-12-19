@@ -1,3 +1,4 @@
+import { loadout } from "./loot.ts";
 import type { State } from "./world.ts";
 export const professions = ["枪卫", "医修", "弓手", "符师"];
 export const four = () => [0, 0, 0, 0];
@@ -19,13 +20,19 @@ export function validGrowth(s: State) {
   );
 }
 export function allyStats(s: State, i: number) {
+  const kit = loadout(s, i + 1);
   const level = s.allyLevel[i],
     realm = s.allyRealm[i];
   return {
-    atk: s.bond[i] * 2 + s.relic[i] * 3 + Math.floor(level / 2) + realm * 3,
+    atk:
+      kit.atk +
+      s.bond[i] * 2 +
+      s.relic[i] * 3 +
+      Math.floor(level / 2) +
+      realm * 3,
     hp: [136, 96, 105, 110][i] + level * 9 + realm * 28 + s.bond[i] * 6,
-    def: [5, 2, 3, 3][i] + Math.floor(level / 3) + realm * 2,
-    crit: [7, 4, 14, 6][i] + realm * 2,
+    def: kit.def + [5, 2, 3, 3][i] + Math.floor(level / 3) + realm * 2,
+    crit: kit.crit + [7, 4, 14, 6][i] + realm * 2,
     interval: [14, 19, 12, 16][i] - Math.floor(realm / 3),
   };
 }

@@ -157,7 +157,7 @@ async function extras(p) {
   assert.equal(saved.outfit[item.slot], item.id);
   assert.ok(saved.bag.find((g) => g.id === item.id).locked);
   assert.equal(saved.bag.find((g) => g.id === item.id).grade, item.grade + 1);
-  await key("category", 4);
+  await p.getByRole("button", { name: "已穿", exact: true }).click();
   assert.equal(await p.locator(".treasure").count(), 1);
   await view(p, "treasure");
   await close();

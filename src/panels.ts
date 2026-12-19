@@ -9,6 +9,10 @@ import {
 import { realms } from "./world.ts";
 import { pathsInfo, resonance, switchPath } from "./paths.ts";
 import {
+  mainStat,
+  wearer,
+  equipped,
+  score,
   intrinsic,
   grades,
   families,
@@ -56,19 +60,31 @@ function wardrobe(s: State) {
     "</div>"
   );
 }
-let category = 0;
+let owner = 0,
+  category = 0;
+const members = ["主角", ...companions.map((c) => c[0])];
 export function panel(s: State, key: string, i: number) {
   if (key === "category") {
     category = i;
     return stash(s);
   }
-  if (key === "stash" && i === 0) category = 0;
+  if (key === "stash" && i === 0) {
+    category = 0;
+    owner = 0;
+  }
+  if (key === "owner") {
+    owner = i;
+    category = 0;
+    return stash(s);
+  }
   if (key === "paths" || key === "path") {
     if (key === "path") switchPath(s, i);
     return pathPanel(s);
   }
   if (
     [
+      "recommend",
+      "strip",
       "stash",
       "don",
       "lock",
@@ -79,7 +95,7 @@ export function panel(s: State, key: string, i: number) {
       "recast",
     ].includes(key)
   ) {
-    manage(s, key, i);
+    manage(s, key, i, owner);
     return stash(s);
   }
   if (
@@ -200,25 +216,30 @@ ${q < quests.length ? button("claim", q, "领 " + (q + 1) * 100 + " 铜与 " + (
 <article><b>山门试炼</b><p>过首关开放。秘境比当前关高两级，奖励 12 草与 4 铁。塔中单挑首领，逐层变强。胜败均回到原关起点。</p><div class="actions">${button("challenge", 1, "青竹秘境 · 已破 " + s.ruins, !s.mode && s.unlocked > 0)}${button("challenge", 2, "登塔 " + s.tower + "/10", !s.mode && s.unlocked > 0 && s.tower < 10)}</div></article>`;
 }
 function stash(s: State) {
-  const kit = loadout(s);
-  return `<h2>行囊 <small>${s.bag.length}/${capacity}</small></h2><p>灵砂 ${s.dust}　攻击 +${kit.atk} · 防御 +${kit.def} · 暴击 +${kit.crit}%<br>剑、镜、印可叠加在基础装备上。法器起激活专效。同系两件攻击 +3，三件再触发两重专效。满包时高阶替换未锁定、未镶嵌、未穿戴的最低阶，其余化砂。加工自动锁定。</p>
-${button("filter", 0, s.salvage ? "自动分解 ≤ " + grades[s.salvage - 1] : "自动分解 · 关")}
+  const kit = loadout(s, owner);
+  return `<h2>行囊 <small>${s.bag.length}/${capacity}</small></h2><div class="actions">${members.map((v, i) => (!i || s.bond[i - 1] ? button("owner", i, v, owner !== i) : "")).join("")}</div><p><b>${members[owner]} · ${equipped(s, owner).filter(Boolean).length}/10 件</b>　灵砂 ${s.dust}　攻击 +${kit.atk} · 防御 +${kit.def} · 暴击 +${kit.crit}%<br>每件仅供一人使用。转交会卸下原持有者的装备。推荐仅从闲置和本人装备中选择。法器起激活专效。同系两件攻击 +3，三件再触发两重专效。满包时高阶替换未锁定、未镶嵌、未穿戴的最低阶，其余化砂。加工自动锁定。</p>
+<div class="actions">${button("recommend", 0, "一键推荐")}${button("strip", 0, "全部卸下")}${button("filter", 0, s.salvage ? "自动分解 ≤ " + grades[s.salvage - 1] : "自动分解 · 关")}</div>
 <p>洗练更换末条属性，重铸升一品，镶嵌每级 +1 基础属性。破甲按首领额外伤害计算。</p>
 ${s.bag.length ? "" : "<p>击败普通敌群有机会掉落，首领必掉。</p>"}
-${kit.sets.map((count, i) => (count >= 2 ? "<p>✦ " + families[i] + " " + count + " 件 · 攻击 +3" + (count === 3 ? " · " + gearEffects[i] + " ×2" : "") + "</p>" : "")).join("")}
+${kit.sets.map((count, i) => (count >= 2 ? "<p>✦ " + families[i] + " " + count + " 件 · 攻击 +3" + (count >= 3 ? " · " + gearEffects[i] + " ×2" : "") + "</p>" : "")).join("")}
 <div class="actions">${["全部", ...parts, "已穿"].map((v, i) => button("category", i, v, category !== i)).join("")}</div>
 ${s.bag
   .filter(
     (g) =>
       !category ||
-      (category === 4 ? s.outfit.includes(g.id) : g.slot === category - 1),
+      (category === parts.length + 1
+        ? wearer(s, g.id) === owner
+        : g.slot === category - 1),
   )
   .sort((a, b) => b.grade - a.grade || b.id - a.id)
   .map((g) => {
-    const on = s.outfit.includes(g.id);
-    return `<article class="treasure ${on ? "worn" : ""}"><b style="color:${["#ddd", "#9bfa93", "#85cdff", "#d7abff", "#ffc362", "#ff9595", "#ffdf87"][g.grade]}">${title(g)} ${g.locked ? "◆" : ""} #${g.id}</b><p>${parts[g.slot]} · ${bonuses[g.slot]} +${intrinsic(g)}　${g.mods.map((m) => bonuses[Math.floor(m / 10)] + " +" + (m % 10)).join(" · ")}</p>
+    const holder = wearer(s, g.id),
+      on = holder === owner;
+    const old = s.bag.find((x) => x.id === equipped(s, owner)[g.slot]);
+    const delta = score(g, owner) - (old ? score(old, owner) : 0);
+    return `<article class="treasure ${on ? "worn" : ""}"><b style="color:${["#ddd", "#9bfa93", "#85cdff", "#d7abff", "#ffc362", "#ff9595", "#ffdf87"][g.grade]}">${title(g)} ${g.locked ? "◆" : ""} #${g.id}</b><p>${holder >= 0 ? members[holder] + "持有" : "闲置"} · 评分差 ${delta > 0 ? "+" : ""}${delta}<br>${parts[g.slot]} · ${bonuses[mainStat[g.slot]]} +${intrinsic(g)}　${g.mods.map((m) => bonuses[Math.floor(m / 10)] + " +" + (m % 10)).join(" · ")}</p>
 ${g.grade >= 3 ? "<p>✦ " + gearEffects[g.family] + (g.grade === 6 ? " ×2" : "") + "</p>" : ""}
-<div class="actions">${button("don", g.id, on ? "卸下" : "佩戴")}${button("lock", g.id, g.locked ? "解锁" : "锁定")}${button("scrap", g.id, "分解", !on && !g.locked)}${button("reroll", g.id, "洗练 3", !!g.mods.length && s.dust >= 3)}${button("recast", g.id, "重铸 8", g.grade < 6 && s.dust >= 8)}${button("gem", g.id, "镶嵌 " + g.gem + "/3 · 5", g.gem < 3 && s.dust >= 5)}</div></article>`;
+<div class="actions">${button("don", g.id, on ? "卸下" : holder >= 0 ? "转交" : "佩戴")}${button("lock", g.id, g.locked ? "解锁" : "锁定")}${button("scrap", g.id, "分解", holder < 0 && !g.locked)}${button("reroll", g.id, "洗练 3", !!g.mods.length && s.dust >= 3)}${button("recast", g.id, "重铸 8", g.grade < 6 && s.dust >= 8)}${button("gem", g.id, "镶嵌 " + g.gem + "/3 · 5", g.gem < 3 && s.dust >= 5)}</div></article>`;
   })
   .join("")}`;
 }
@@ -239,6 +260,6 @@ function profile(s: State, i: number) {
     level = s.allyLevel[i] + 1,
     ready = level === limitLevel(r);
   return `<div class="allyStats"><b>${professions[i]} · ${realms[r]}　Lv.${level}</b>
-<p>气血 ${hp}　攻击 ${atk}　防御 ${def}<br>暴击 ${crit}%　攻击间隔 ${(interval / 10).toFixed(1)} 秒</p>
+<p>灵装 ${equipped(s, i + 1).filter(Boolean).length}/10 · 行囊中配装<br>气血 ${hp}　攻击 ${atk}　防御 ${def}<br>暴击 ${crit}%　攻击间隔 ${(interval / 10).toFixed(1)} 秒</p>
 ${level === 45 ? "已飞升" : ready ? button("promote", i, "突破 · " + realmPrice(r) + " 铜", s.gold >= realmPrice(r)) : "历练 " + s.allyXP[i] + " / " + threshold(level - 1)}</div>`;
 }

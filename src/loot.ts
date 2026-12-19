@@ -9,7 +9,19 @@ export const grades = [
   "太古神器",
 ];
 export const families = ["赤霄", "寒霜", "苍雷", "鹿鸣", "玄将"];
-export const parts = ["剑", "镜", "印"];
+export const parts = [
+  "剑",
+  "镜",
+  "印",
+  "头冠",
+  "衣甲",
+  "护腕",
+  "腰带",
+  "鞋子",
+  "项链",
+  "戒指",
+];
+export const mainStat = [0, 1, 2, 1, 1, 5, 3, 4, 4, 2];
 export const bonuses = ["攻击", "防御", "暴击%", "吸血%", "群伤%", "破甲"];
 export const effects = [
   "每五击陨火 +18",
@@ -27,13 +39,13 @@ export type Gear = {
   locked: boolean;
   mods: number[];
 };
-export const capacity = 36;
+export const capacity = 72;
 export function inventory(seed: number) {
   return {
     seed: seed >>> 0,
     serial: 0,
     bag: [] as Gear[],
-    outfit: [0, 0, 0],
+    outfit: Array<number>(parts.length).fill(0),
     salvage: 0,
     dust: 0,
   };
@@ -57,7 +69,7 @@ export function validBag(s: State) {
       !within(g.id, s.serial) ||
       !g.id ||
       ids.has(g.id) ||
-      !within(g.slot, 2) ||
+      !within(g.slot, parts.length - 1) ||
       !within(g.grade, 6) ||
       !within(g.family, 4) ||
       !within(g.gem, 3) ||
@@ -70,9 +82,37 @@ export function validBag(s: State) {
       return false;
     ids.add(g.id);
   }
-  return s.outfit.every(
-    (id, i) => !id || s.bag.some((g) => g.id === id && g.slot === i),
-  );
+  const used = new Set<number>();
+  for (let owner = 0; owner <= 4; owner++) {
+    for (const [slot, id] of equipped(s, owner).entries()) {
+      if (!id) continue;
+      if (
+        used.has(id) ||
+        (owner && !s.bond[owner - 1]) ||
+        !s.bag.some((g) => g.id === id && g.slot === slot)
+      )
+        return false;
+      used.add(id);
+    }
+  }
+  return true;
+}
+export function racks() {
+  return { racks: Array<number>(4 * parts.length).fill(0) };
+}
+export function equipped(s: State, owner = 0) {
+  return owner
+    ? s.racks.slice((owner - 1) * parts.length, owner * parts.length)
+    : s.outfit;
+}
+export function wearer(s: State, id: number) {
+  if (s.outfit.includes(id)) return 0;
+  const index = s.racks.indexOf(id);
+  return index < 0 ? -1 : 1 + Math.floor(index / parts.length);
+}
+function assign(s: State, owner: number, slot: number, id: number) {
+  if (!owner) s.outfit[slot] = id;
+  else s.racks[(owner - 1) * parts.length + slot] = id;
 }
 // 保存随机序列位置，离线补算和逐帧运行产生相同的掉落。
 function roll(s: State, n: number) {
@@ -96,7 +136,7 @@ export function drop(s: State, chief: boolean, foe: number) {
   const family = chief && roll(s, 100) < 40 ? (foe === 3 ? 3 : 4) : roll(s, 3);
   const g: Gear = {
     id: ++s.serial,
-    slot: roll(s, 3),
+    slot: roll(s, parts.length),
     family,
     grade,
     gem: 0,
@@ -115,7 +155,7 @@ export function drop(s: State, chief: boolean, foe: number) {
       if (
         !old.locked &&
         !old.gem &&
-        !s.outfit.includes(old.id) &&
+        wearer(s, old.id) < 0 &&
         old.grade < (weakest?.grade ?? grade)
       )
         weakest = old;
@@ -127,16 +167,41 @@ export function drop(s: State, chief: boolean, foe: number) {
   }
   s.dust += grade + 1;
 }
-export function manage(s: State, key: string, id: number) {
+export function manage(s: State, key: string, id: number, owner = 0) {
+  if (
+    !Number.isInteger(owner) ||
+    owner < 0 ||
+    owner > 4 ||
+    (owner && !s.bond[owner - 1])
+  )
+    return false;
+  if (key === "strip" || key === "recommend") {
+    for (let slot = 0; slot < parts.length; slot++) {
+      let best = 0;
+      if (key === "recommend") {
+        const current = equipped(s, owner)[slot];
+        const available = s.bag.filter(
+          (g) => g.slot === slot && (g.id === current || wearer(s, g.id) < 0),
+        );
+        best =
+          available.sort((a, b) => score(b, owner) - score(a, owner))[0]?.id ??
+          0;
+      }
+      assign(s, owner, slot, best);
+    }
+    return true;
+  }
   if (key === "filter") {
     s.salvage = (s.salvage + 1) % 4;
     return true;
   }
   const g = s.bag.find((x) => x.id === id);
   if (!g) return false;
-  const worn = s.outfit[g.slot] === id;
+  const previous = wearer(s, id),
+    worn = previous >= 0;
   if (key === "don") {
-    s.outfit[g.slot] = worn ? 0 : id;
+    if (worn) assign(s, previous, g.slot, 0);
+    assign(s, owner, g.slot, previous === owner ? 0 : id);
     return true;
   }
   if (key === "lock") {
@@ -170,21 +235,35 @@ export function manage(s: State, key: string, id: number) {
   return false;
 }
 export const intrinsic = (g: Gear) => 1 + Math.floor(g.grade / 2) + g.gem;
-export function loadout(s: State) {
+export function score(g: Gear, owner: number) {
+  const weights = [
+    [3, 2, 2, 2, 1, 1],
+    [2, 4, 1, 3, 1, 1],
+    [4, 3, 1, 2, 1, 1],
+    [3, 1, 4, 1, 1, 3],
+    [2, 2, 1, 1, 4, 1],
+  ][owner];
+  return (
+    intrinsic(g) * weights[mainStat[g.slot]] +
+    g.grade * 3 +
+    g.mods.reduce((sum, v) => sum + (v % 10) * weights[Math.floor(v / 10)], 0)
+  );
+}
+export function loadout(s: State, owner = 0) {
   const values = [0, 0, 0, 0, 0, 0],
     sets = [0, 0, 0, 0, 0],
     special = [0, 0, 0, 0, 0];
-  for (const id of s.outfit) {
+  for (const id of equipped(s, owner)) {
     if (!id) continue;
     const g = s.bag.find((x) => x.id === id)!;
-    values[g.slot] += intrinsic(g);
+    values[mainStat[g.slot]] += intrinsic(g);
     for (const m of g.mods) values[Math.floor(m / 10)] += m % 10;
     sets[g.family]++;
     if (g.grade >= 3) special[g.family] += g.grade === 6 ? 2 : 1;
   }
   sets.forEach((n, i) => {
     if (n >= 2) values[0] += 3;
-    if (n === 3) special[i] += 2;
+    if (n >= 3) special[i] += 2;
   });
   const [atk, def, crit, drain, splash, pierce] = values;
   return { atk, def, crit, drain, splash, pierce, special, sets };
