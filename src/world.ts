@@ -1,4 +1,5 @@
-import { alive, growth, earn } from "./followers.ts";
+import { formation, focus, provoke } from "./formation.ts";
+import { allyStats, growth, earn } from "./followers.ts";
 import { fightState, rest, act, injure } from "./squad.ts";
 import { journey } from "./journey.ts";
 import { traits, training, strike } from "./training.ts";
@@ -70,6 +71,7 @@ export function fresh() {
     wins: 0,
     ...journey(),
     ...growth(),
+    ...formation(),
     ...fightState(),
     ...training(),
     ...town(),
@@ -145,6 +147,8 @@ export function guardHP(s: State) {
 }
 export function spawn(s: State) {
   Object.assign(s, encounter());
+  s.threat.fill(0);
+  s.focused = 0;
   s.sealNext = false;
   s.charges = 0;
   s.rebound = 0;
@@ -342,19 +346,24 @@ export function tick(s: State): Event | undefined {
     s.flank.forEach((hp, i) => {
       s.flank[i] = Math.max(0, hp - (i === target ? amount : sweep));
     });
+    provoke(s, 0, amount);
     s.enemy = Math.max(0, s.enemy - amount);
     if (chief) transition(s, deer, danger(s).hp);
     return { type: "hit", amount, critical };
   }
   if (s.phase === 16) {
     if (!s.enemy && !s.flank.some(Boolean)) return reward(s);
+    const defender = focus(s, monster(s), stats(s).hp);
+    s.focused = defender;
+    const defense = defender ? allyStats(s, defender - 1).def : stats(s).def;
+    s.threat[defender] = Math.floor(s.threat[defender] / 2);
     const guards = s.flank.filter((_, i) => volley(s, i)).length;
     const incoming =
-      (s.enemy ? Math.max(1, danger(s).atk - stats(s).def) : 0) +
+      (s.enemy ? Math.max(1, danger(s).atk - defense) : 0) +
       guards *
         Math.max(
           1,
-          Math.ceil(danger(s).atk * 0.32) - Math.floor(stats(s).def * 0.3),
+          Math.ceil(danger(s).atk * 0.32) - Math.floor(defense * 0.3),
         );
     const frost = loadout(s).special[1];
     const hit = boss(s)
@@ -363,8 +372,7 @@ export function tick(s: State): Event | undefined {
         ? 0
         : incoming;
     s.sealNext = false;
-    const defender = s.team.find((id) => alive(s, id) && s.turn % 3 === id % 3);
-    if (defender && hit > 0) return injure(s, defender, hit + stats(s).def);
+    if (defender) return injure(s, defender, hit, true);
     const amount = (s.turn * 53) % 100 < traits(s).dodge ? 0 : mitigate(s, hit);
     if (amount >= s.hp) {
       s.lostTo = monster(s) + 1;

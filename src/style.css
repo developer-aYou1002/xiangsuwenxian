@@ -856,3 +856,54 @@ dialog .actions button[data-key="owner"]:disabled {
 dialog .actions {
   flex-wrap: wrap;
 }
+.lineup {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.lineup section {
+  background: #0e2629;
+  padding: 6px;
+  text-align: center;
+  color: #e8d29d;
+}
+.lineup button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+  padding: 5px;
+  margin: 6px 0;
+  min-height: 48px;
+}
+.lineup i.face {
+  float: left;
+  height: 40px;
+  width: 40px;
+}
+.lineup small {
+  display: block;
+}
+@media (max-width: 700px) {
+  #field.squad #game {
+    aspect-ratio: 2.68;
+  }
+  #field.squad #game canvas {
+    transform: translateX(4%);
+  }
+}
+@media (max-width: 700px) {
+  #field.squad #toast {
+    padding: 2px 6px;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #field.squad .location {
+    padding: 2px 4px;
+  }
+  #field.squad .location strong {
+    font-size: 12px;
+  }
+}

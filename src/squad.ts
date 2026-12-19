@@ -1,3 +1,4 @@
+import { provoke } from "./formation.ts";
 import { allyStats, alive, fallen, four } from "./followers.ts";
 import { assist } from "./journey.ts";
 import { loadout } from "./loot.ts";
@@ -26,10 +27,15 @@ export function rest(s: State) {
   s.cooldown.fill(0);
   s.healed = 0;
 }
-export function injure(s: State, id: number, raw: number): Event {
+export function injure(
+  s: State,
+  id: number,
+  raw: number,
+  afterDefense = false,
+): Event {
   const i = id - 1,
     stats = allyStats(s, i);
-  const damage = Math.max(1, raw - stats.def);
+  const damage = afterDefense ? raw : Math.max(1, raw - stats.def);
   s.wounds[i] += damage;
   if (s.wounds[i] >= stats.hp) s.wounds[i] = fallen;
   return { type: "hurt", target: id, amount: damage };
@@ -86,6 +92,7 @@ export function act(
       deerSet * 2 -
       Math.floor((amount * Math.min(25, kit.drain)) / 100),
   );
+  provoke(s, id, amount);
   const target = s.enemy ? -1 : s.flank.findIndex(Boolean);
   s.flank = s.flank.map((hp, n) =>
     Math.max(

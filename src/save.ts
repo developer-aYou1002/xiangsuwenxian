@@ -1,3 +1,4 @@
+import { formation, validFormation } from "./formation.ts";
 import { fightState, validFight } from "./squad.ts";
 import { growth, validGrowth } from "./followers.ts";
 import { records, validEncounter } from "./chiefs.ts";
@@ -64,6 +65,7 @@ export function restore(text: string): State {
     { skin },
     party,
     growth(),
+    formation(),
     fightState(),
     { pierced },
     training(),
@@ -84,7 +86,8 @@ export function restore(text: string): State {
   if (
     Array.isArray(s.outfit) &&
     s.outfit.length === 3 &&
-    s.racks?.every?.((n: number) => !n)
+    Array.isArray(s.racks) &&
+    s.racks.every((n: number) => !n)
   )
     s.outfit.push(...Array(parts.length - 3).fill(0));
   const fields = Object.entries(fresh());
@@ -94,6 +97,7 @@ export function restore(text: string): State {
     if (k === "bag") continue;
     if (Array.isArray(sample)) {
       const cap = [
+        "threat",
         "wounds",
         "cooldown",
         "attacks",
@@ -114,7 +118,9 @@ export function restore(text: string): State {
                 : 12;
       if (
         !Array.isArray(v) ||
-        v.length !== sample.length ||
+        (k === "team"
+          ? v.length < 2 || v.length > 4
+          : v.length !== sample.length) ||
         !v.every((n) => Number.isInteger(n) && n >= 0 && n <= cap)
       )
         throw Error("装备或功法数据异常");
@@ -130,6 +136,7 @@ export function restore(text: string): State {
     !validTraining(s) ||
     !validGrowth(s) ||
     !validJourney(s) ||
+    !validFormation(s) ||
     !validFight(s) ||
     !validNumbers(s) ||
     s.worn.some((v: number, i: number) => v > s.found[i])

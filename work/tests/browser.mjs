@@ -202,6 +202,42 @@ async function extras(p) {
   await key("challenge", 2);
   await skip(p, 30);
   assert.equal((await read(p)).tower, 1);
+  await key("team");
+  for (const i of [2, 3]) {
+    await key("invite", i);
+    await key("swap", i);
+  }
+  assert.deepEqual((await read(p)).team, [1, 2, 3, 4]);
+  await key("row", 0);
+  assert.equal((await read(p)).front[0], 0);
+  await close();
+  await skip(p, 180);
+  await key("team");
+  await key("promote", 0);
+  assert.equal((await read(p)).allyRealm[0], 1);
+  await key("outfit", 1);
+  assert.ok(await p.locator('[data-key="owner"][data-i="1"]').isDisabled());
+  await key("don", item.id);
+  assert.equal((await read(p)).outfit[item.slot], 0);
+  assert.equal((await read(p)).racks[item.slot], item.id);
+  await key("owner", 2);
+  await key("recommend", 0);
+  assert.ok((await read(p)).racks.slice(10, 20).some(Boolean));
+  await close();
+  await click(p, "#pause");
+  await key("team");
+  await view(p, "lineup");
+  await close();
+  await p.setViewportSize({ width: 320, height: 820 });
+  await view(p, "squad320");
+  await key("team");
+  await view(p, "lineup320");
+  assert.ok(
+    await p.locator("dialog").evaluate((d) => d.scrollWidth <= d.clientWidth),
+  );
+  await close();
+  await p.setViewportSize({ width: 1280, height: 900 });
+  await click(p, "#pause");
   await click(p, "#settings");
   await click(p, '[data-do="music"]');
   assert.ok((await read(p)).music);

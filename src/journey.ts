@@ -1,3 +1,4 @@
+import { maxAllies, normalize } from "./formation.ts";
 import { allyStats, alive, healLowest } from "./followers.ts";
 import type { State } from "./world.ts";
 export const skins = [
@@ -59,7 +60,8 @@ export function validJourney(s: State) {
   return (
     (!s.skin || unlocked(s, s.skin - 1)) &&
     s.team.every((id) => !id || s.bond[id - 1] > 0) &&
-    (!s.team[0] || s.team[0] !== s.team[1]) &&
+    s.team.length <= maxAllies(s) &&
+    new Set(s.team.filter(Boolean)).size === s.team.filter(Boolean).length &&
     s.relic.every((n, i) => !n || s.bond[i] > 0)
   );
 }
@@ -77,7 +79,9 @@ export function party(s: State, key: string, i: number) {
     const slot = s.team.indexOf(i + 1);
     if (slot >= 0) s.team[slot] = 0;
     else if (s.team.includes(0)) s.team[s.team.indexOf(0)] = i + 1;
+    else if (s.team.length < maxAllies(s)) s.team.push(i + 1);
     else return false;
+    normalize(s);
     return true;
   }
   if (

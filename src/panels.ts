@@ -8,6 +8,7 @@ import {
   professions,
 } from "./followers.ts";
 import { realms } from "./world.ts";
+import { membersOnField, moveRow, maxAllies } from "./formation.ts";
 import { pathsInfo, resonance, switchPath } from "./paths.ts";
 import {
   mainStat,
@@ -126,6 +127,10 @@ export function panel(s: State, key: string, i: number) {
       ? home(s)
       : library(s);
   }
+  if (key === "row") {
+    moveRow(s, i);
+    return team(s);
+  }
   if (key === "promote") {
     advanceAlly(s, i);
     return team(s);
@@ -143,7 +148,7 @@ export function panel(s: State, key: string, i: number) {
 }
 function team(s: State) {
   return (
-    "<h2>结伴同行</h2><p>主角倒下全队回营，道友阵亡后过关或回营复活。上阵历练自动升级，每五级可突破。双好感 ≥ 3 时合击 +50%。余额 " +
+    `<h2>结伴同行</h2>${lineup(s)}<p>主角倒下全队回营，道友阵亡后过关或回营复活。上阵历练自动升级，每五级可突破。双好感 ≥ 3 时合击 +50%。余额 ` +
     s.gold +
     " 铜</p>" +
     companions
@@ -151,7 +156,7 @@ function team(s: State) {
         const rank = s.bond[i],
           gear = s.relic[i],
           active = s.team.includes(i + 1);
-        return `<article><i class="${portrait(i + 4)}"></i><b>${name} · 好感 ${rank}</b><p>${skill}</p>${rank ? profile(s, i) : ""}${rank >= 3 ? "<p>「" + story + "」</p>" : ""}<div class="actions">${button("invite", i, s.unlocked < i ? "通关第 " + i + " 关" : rank === 5 ? "知己" : (rank ? "赠礼 " : "结识 ") + price(rank), s.unlocked >= i && rank < 5 && s.gold >= price(rank))}${rank ? button("swap", i, active ? "离队" : "上阵", active || s.team.includes(0)) + button("gift", i, "法器 +" + gear + (gear < 5 ? " ↑ " + price(gear) : ""), gear < 5 && s.gold >= price(gear)) : ""}</div></article>`;
+        return `<article><i class="${portrait(i + 4)}"></i><b>${name} · 好感 ${rank}</b><p>${skill}</p>${rank ? profile(s, i) : ""}${rank >= 3 ? "<p>「" + story + "」</p>" : ""}<div class="actions">${button("invite", i, s.unlocked < i ? "通关第 " + i + " 关" : rank === 5 ? "知己" : (rank ? "赠礼 " : "结识 ") + price(rank), s.unlocked >= i && rank < 5 && s.gold >= price(rank))}${rank ? button("swap", i, active ? "离队" : "上阵", active || s.team.includes(0) || s.team.length < maxAllies(s)) + button("gift", i, "法器 +" + gear + (gear < 5 ? " ↑ " + price(gear) : ""), gear < 5 && s.gold >= price(gear)) : ""}</div></article>`;
       })
       .join("")
   );
@@ -261,6 +266,39 @@ function profile(s: State, i: number) {
     level = s.allyLevel[i] + 1,
     ready = level === limitLevel(r);
   return `<div class="allyStats"><b>${professions[i]} · ${realms[r]}　Lv.${level}</b>
-<p>灵装 ${equipped(s, i + 1).filter(Boolean).length}/10 · 行囊中配装<br>气血 ${health(s, i)}/${hp}　攻击 ${atk}　防御 ${def}<br>暴击 ${crit}%　攻击间隔 ${(interval / 10).toFixed(1)} 秒</p>
+<p>${button("outfit", i + 1, "配装 · " + equipped(s, i + 1).filter(Boolean).length + "/10")}<br>气血 ${health(s, i)}/${hp}　攻击 ${atk}　防御 ${def}<br>暴击 ${crit}%　攻击间隔 ${(interval / 10).toFixed(1)} 秒</p>
 ${level === 45 ? "已飞升" : ready ? button("promote", i, "突破 · " + realmPrice(r) + " 铜", s.gold >= realmPrice(r)) : "历练 " + s.allyXP[i] + " / " + threshold(level - 1)}</div>`;
+}
+function lineup(s: State) {
+  const ids = membersOnField(s);
+  return `<p>道友 ${ids.length - 1}/${maxAllies(s)} · 筑基、金丹各增一位。点头像换排，满排自动交换。</p><div class="lineup">${[
+    0, 1,
+  ]
+    .map(
+      (row) =>
+        "<section><b>" +
+        ["后排", "前排"][row] +
+        "</b>" +
+        ids
+          .filter((id) => s.front[id] === row)
+          .map((id) =>
+            button(
+              "row",
+              id,
+              '<i class="' +
+                portrait(id ? id + 3 : look(s) - 1) +
+                '"></i>' +
+                members[id] +
+                "<small>" +
+                (id && !health(s, id - 1) ? "已阵亡" : "仇恨 " + s.threat[id]) +
+                "</small>",
+              ids.length > 1,
+            ),
+          )
+          .join("") +
+        "</section>",
+    )
+    .join(
+      "",
+    )}</div><p>近战优先前排高仇恨，红绫在前排可吸引火力。灯、剑灵优先后排，赤羽鹤追击残血。</p>`;
 }

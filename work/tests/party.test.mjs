@@ -90,3 +90,55 @@ test("独立冷却、治疗优先级、阵亡停手、跨关复活与离线一�
   s.time = a.time;
   assert.deepEqual(s, a);
 });
+import {
+  focus,
+  moveRow,
+  provoke,
+  validFormation,
+} from "../../src/formation.ts";
+test("扩编、换排、仇恨、切后排、追残血、倒地后重选目标", () => {
+  const s = recruit();
+  party(s, "swap", 1);
+  assert.ok(!party(s, "swap", 2));
+  s.level = 4;
+  assert.ok(party(s, "swap", 2));
+  assert.ok(!party(s, "swap", 3));
+  s.level = 5;
+  assert.ok(party(s, "swap", 3));
+  assert.equal(s.team.length, 4);
+  assert.ok(validFormation(s));
+  assert.equal(focus(s, 1, 100), 1);
+  provoke(s, 0, 300);
+  assert.equal(focus(s, 1, 100), 0);
+  provoke(s, 3, 400);
+  assert.equal(focus(s, 6, 100), 3);
+  injure(s, 2, 65);
+  assert.equal(focus(s, 5, 100), 2);
+  injure(s, 3, 900);
+  assert.notEqual(focus(s, 6, 100), 3);
+  for (const id of [0, 2, 1, 4, 3, 0]) {
+    assert.ok(moveRow(s, id));
+    assert.ok(validFormation(s));
+  }
+  assert.deepEqual(restore(backup(s)), s);
+  assert.throws(() => restore(backup({ ...s, team: [1, 2, 3, 1] })));
+  assert.throws(() => restore(backup({ ...s, front: [1, 1, 1, 1, 1] })));
+});
+test("前排实际承伤，队伍战斗离线与在线等价", () => {
+  const s = recruit();
+  s.level = 5;
+  for (let i = 1; i < 4; i++) party(s, "swap", i);
+  w.travel(s, 3);
+  s.wave = 3;
+  w.spawn(s);
+  s.enemy = w.danger(s).hp;
+  s.hp = w.stats(s).hp;
+  const a = restore(backup(s));
+  for (let i = 0; i < 16; i++) w.tick(s);
+  assert.ok(s.wounds[0] > 0);
+  assert.equal(s.hp, w.stats(s).hp);
+  for (let i = 16; i < 1800; i++) w.tick(s);
+  advance(a, a.time + 180000);
+  s.time = a.time;
+  assert.deepEqual(a, s);
+});

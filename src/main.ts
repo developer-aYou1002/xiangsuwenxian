@@ -64,7 +64,8 @@ function log(msg: string) {
   logs.unshift(msg);
   logs.splice(20);
 }
-let currentPanel = "";
+let currentPanel = "",
+  teamRefresh = 0;
 function popup(html: string, section = "") {
   currentPanel = section;
   el("dialogContent").innerHTML = html;
@@ -129,7 +130,11 @@ function run() {
       (s.serial - serial) +
       " 件（含分解）";
     log(msg);
-    notify(msg);
+    notify(
+      window.innerWidth <= 700
+        ? "离线击败 " + res.kills + " · 详情见行记"
+        : msg,
+    );
     if (!clears && s.clears) celebrate();
   } else if (kills < s.kills) {
     log(
@@ -144,7 +149,13 @@ function run() {
   }
   if (stage !== s.stage)
     log("进入 " + w.areas[w.zone(s)] + " · 第 " + (s.stage + 1) + " 关");
-  if (dialog.open && currentPanel && s.kills !== kills) {
+  if (
+    dialog.open &&
+    currentPanel &&
+    (s.kills !== kills ||
+      (currentPanel === "team" && s.phase === 16 && s.time !== teamRefresh))
+  ) {
+    teamRefresh = s.time;
     const pos = dialog.scrollTop;
     popup(panel(s, currentPanel, NaN), currentPanel);
     dialog.scrollTop = pos;
@@ -269,6 +280,7 @@ function hint() {
 function render() {
   const hero = w.stats(s),
     n = w.need(s);
+  el("field").classList.toggle("squad", s.team.some(Boolean));
   const skin = look(s) - 1;
   text("skin", skins[skin]);
   text("pathChoice", s.path ? pathsInfo[s.path][0] : "流派");
@@ -411,10 +423,19 @@ function action(b: HTMLButtonElement) {
   switch (b.dataset.do || b.id) {
     case "extra":
       {
-        const html = panel(s, b.dataset.key!, i);
-        if (html)
-          popup(html, b.closest("dialog") ? currentPanel : b.dataset.key!);
-        else dialog.close();
+        const next = b.dataset.key === "outfit";
+        const html = panel(s, next ? "owner" : b.dataset.key!, i);
+        if (html) {
+          popup(
+            html,
+            next
+              ? "stash"
+              : b.closest("dialog")
+                ? currentPanel
+                : b.dataset.key!,
+          );
+          if (next) dialog.scrollTop = 0;
+        } else dialog.close();
       }
       break;
     case "compact":

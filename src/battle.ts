@@ -1,4 +1,5 @@
 import { alive, health, allyStats } from "./followers.ts";
+import { position, focus } from "./formation.ts";
 import cast0 from "./art/cast0.webp";
 import cast1 from "./art/cast1.webp";
 import { look } from "./journey.ts";
@@ -76,7 +77,7 @@ export class Battle extends Phaser.Scene {
     this.back = this.add.image(480, 160, "sky").setDisplaySize(996, 332);
     this.skyShade = this.add.rectangle(480, 160, 960, 320);
     this.bars = this.add.graphics();
-    this.allies = [0, 1].map(() =>
+    this.allies = [0, 1, 2, 3].map(() =>
       this.add.sprite(0, 0, "cast1", 0).setOrigin(0.5, 0.88),
     );
     this.hero = this.add.sprite(heroX, ground, "idle", 0).setOrigin(0.5, 0.9);
@@ -156,12 +157,13 @@ export class Battle extends Phaser.Scene {
             : t < 6 && Math.floor(t) % 4 < 2
               ? 1
               : 0;
-      const x = 283 - k * 62 + (attack ? 6 : 0);
+      const spot = position(s, id);
+      const x = spot.x + (attack ? 6 : 0);
       a.setFrame(i + frame * 4)
         .setAlpha(ready ? 1 : 0.38)
         .setAngle(ready ? 0 : -50)
         .setDisplaySize(94, 94)
-        .setPosition(x, 248 + 20 * k);
+        .setPosition(x, spot.y);
       this.meter(x, a.y - 79, [health(s, i) / aStats.hp, 0x99ffc5, 54]);
       if (!attack || s.paused) return;
       const u = Math.min(1, (elapsed + (t % 1)) / 2),
@@ -207,13 +209,16 @@ export class Battle extends Phaser.Scene {
         .setTexture("cast" + Math.floor(skin / 4), (skin % 4) + pose * 4)
         .setDisplaySize(137, 137);
     }
+    const spot = position(s, 0);
+    this.hero.y = spot.y;
     this.hero.x =
-      heroX + (attack ? Math.sin(((p - 7 + t / 100) * Math.PI) / 9) * 30 : 0);
+      spot.x + (attack ? Math.sin(((p - 7 + t / 100) * Math.PI) / 9) * 30 : 0);
     this.hero.angle = s.hp ? 0 : -50;
     if (!waiting && p < 6)
       this.hero.x -=
         Math.max(0, 60 - p * 10 - t / 10) * (s.team.some(Boolean) ? 0.2 : 1);
-    if (p === 16 && s.hp && !s.paused) this.hero.setTint(0xff9285);
+    if (p === 16 && !s.focused && s.hp && !s.paused)
+      this.hero.setTint(0xff9285);
     else this.hero.clearTint();
   }
   enemyPose(f: number, p: number, t: number) {
@@ -299,6 +304,11 @@ export class Battle extends Phaser.Scene {
     const g = this.magic.clear(),
       s = this.state;
     if (s.paused) return;
+    const target = t >= 16 ? s.focused : focus(s, f, stats(s).hp);
+    const spot = position(s, target);
+    const heroX = spot.x;
+    if (t >= 12 && t < 16 && s.enemy && s.team.some(Boolean))
+      g.lineStyle(3, 0xff9061).strokeEllipse(spot.x, spot.y, 68, 15);
     this.guards.forEach((a, i) => {
       if (!a.visible) return;
       if (t >= 11 && t < 13)
@@ -327,7 +337,7 @@ export class Battle extends Phaser.Scene {
     const [weapon, armor, jewel] = s.worn;
     const colors = [0xb4ffed, 0x79ffa8, 0x89d5ff, 0xffd479];
     if (s.pet) {
-      const x = heroX - 48 + Math.max(0, 1 - Math.abs(t - 11) / 2) * 150,
+      const x = this.hero.x - 48 + Math.max(0, 1 - Math.abs(t - 11) / 2) * 150,
         y = 136 + Math.sin(this.clock / 300) * 8;
       g.fillStyle(0xcffffb)
         .fillCircle(x, y, 12)
@@ -366,10 +376,10 @@ export class Battle extends Phaser.Scene {
     if (t >= 11 && t < 13) {
       const x =
         tier < 3
-          ? heroX + 79
-          : heroX +
+          ? this.hero.x + 79
+          : this.hero.x +
             62 +
-            ((this.rear.visible ? 685 : this.mob.x) - heroX - 76) *
+            ((this.rear.visible ? 685 : this.mob.x) - this.hero.x - 76) *
               Math.min(1, (t - 11) / (this.rear.visible ? 1.5 : 1));
       for (let i = 0; i < 1 + Math.min(2, Math.floor(tier / 3)); i++) {
         g.lineStyle(4, colors[weapon], Math.min(1, 13 - t)).beginPath();
@@ -417,7 +427,7 @@ export class Battle extends Phaser.Scene {
           heroX - 29 + j * 10,
           226,
         );
-    } else if (f === 2 || f === 0 || f === 5) {
+    } else if (f === 6 || f === 2 || f === 0 || f === 5) {
       const px = x + (heroX - x) * progress;
       if (f === 5 || f === 0) {
         for (let j = -1; j <= 1; j++)
@@ -429,7 +439,9 @@ export class Battle extends Phaser.Scene {
           );
         return;
       }
-      g.fillStyle(f === 2 ? 0xff7939 : 0xffdb62).fillCircle(px, 209, 10);
+      g.fillStyle(
+        f === 6 ? 0x86ffee : f === 2 ? 0xff7939 : 0xffdb62,
+      ).fillCircle(px, 209, 10);
       g.fillStyle(0xfff2b1).fillCircle(px, 209, 5);
     }
   }
@@ -479,6 +491,7 @@ export class Battle extends Phaser.Scene {
     if (!this.mob) return;
     if (
       e.type === "hit" &&
+      !e.actor &&
       this.state.path === 6 &&
       this.state.charges % 4 === 0
     )
@@ -492,26 +505,28 @@ export class Battle extends Phaser.Scene {
     if (e.type === "finish" || e.type === "win") this.reward();
     if (!this.state.numbers || !["hit", "hurt"].includes(e.type)) return;
     const x = e.type === "hit" ? this.mob.x : (victim ?? this.hero.x);
+    const offset = e.actor ? (e.actor - 1) * 56 - 76 : -24;
+    const y = e.actor ? 134 - (e.actor % 2) * 26 : 175;
     const text = this.add.text(
-      x - 24,
-      175,
+      x + offset,
+      y,
       e.amount
-        ? (e.actor ? "协击 " : "") +
-            (e.critical ? "暴击 " : "") +
+        ? (e.actor ? ["", "枪", "伞", "弓", "符"][e.actor] : "") +
+            (e.critical ? (e.actor ? "✦" : "暴击 ") : "") +
             "−" +
             e.amount
         : "化解",
       {
         fontFamily: "sans-serif",
-        fontSize: e.critical ? "30px" : "22px",
-        color: e.type === "hurt" ? "#ff9577" : "#fff2a8",
+        fontSize: e.actor ? "17px" : e.critical ? "27px" : "22px",
+        color: e.type === "hurt" ? "#ff9577" : e.actor ? "#acfff0" : "#fff2a8",
         stroke: "#351e24",
         strokeThickness: 4,
       },
     );
     this.tweens.add({
       targets: text,
-      y: 108,
+      y: y - (e.actor ? 40 : 60),
       alpha: 0,
       duration: 720,
       onComplete: () => text.destroy(),
