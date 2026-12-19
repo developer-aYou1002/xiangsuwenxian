@@ -120,6 +120,16 @@ try {
       await view(p, "land" + i + "-" + width);
       if (i < 9) await key(p, "atlas");
     }
+    assert.match(await p.innerText("#path"), /天枢帝/);
+    await click(p, "#pause");
+    await p.waitForFunction(
+      () =>
+        document.querySelector("#path .now")?.textContent.includes("天枢帝"),
+      null,
+      { timeout: 30000 },
+    );
+    await p.waitForTimeout(800);
+    await view(p, "lord" + width);
     await p.close();
   }
   assert.deepEqual(errors, []);

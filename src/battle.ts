@@ -1,3 +1,5 @@
+import guardians from "./art/atlas/guardians.png";
+import { lords, localAttack } from "./landlords.ts";
 import scenery from "./art/atlas/scenery.png";
 import { route } from "./atlas.ts";
 import { robe, ascendArt } from "./ascensionArt.ts";
@@ -74,6 +76,10 @@ export class Battle extends Phaser.Scene {
   magic!: Phaser.GameObjects.Graphics;
   skyShade!: Phaser.GameObjects.Rectangle;
   preload() {
+    this.load.spritesheet("lords", guardians, {
+      frameWidth: 64,
+      frameHeight: 64,
+    });
     [cast0, cast1, allies0, allies1].forEach((url, i) =>
       this.load.spritesheet("cast" + i, url, {
         frameWidth: 224,
@@ -311,6 +317,17 @@ export class Battle extends Phaser.Scene {
         f,
       )
       .setDisplaySize(size, size);
+    if (s.region && boss(s)) {
+      const pose =
+        swinging && p >= 12 && p <= 16
+          ? p < 15
+            ? 2
+            : 3
+          : Math.floor(this.clock / 380) % 2;
+      this.mob
+        .setTexture("lords", (s.region - 1) * 4 + pose)
+        .setDisplaySize(size, size);
+    }
     this.guards.forEach((sprite, i) => {
       const id = elite(s)
         ? [5, 2, 4, 6][i]
@@ -500,6 +517,10 @@ export class Battle extends Phaser.Scene {
       return;
     const x = this.mob.x,
       progress = Math.min(1, (t - 13) / 3);
+    if (s.region && boss(s)) {
+      localAttack(g, s, x, heroX, progress);
+      return;
+    }
     if (f === 3 || f === 7) {
       const c = f === 3 ? 0xffe177 : 0xff833e;
       g.lineStyle(3, c).strokeEllipse(heroX, ground, 93 * progress, 18);
@@ -592,7 +613,7 @@ export class Battle extends Phaser.Scene {
     this.label
       .setText(
         (boss(s) ? "首领 · " : elite(s) ? "精英 · " : "") +
-          foes[f] +
+          (s.region && boss(s) ? lords[s.region - 1][0] : foes[f]) +
           "  " +
           s.enemy +
           "/" +

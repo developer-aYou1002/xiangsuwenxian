@@ -1,3 +1,4 @@
+import { lords, foretold } from "./landlords.ts";
 import { lands, route } from "./atlas.ts";
 import { parry, ready } from "./ordeal.ts";
 import { crystals } from "./rites.ts";
@@ -175,7 +176,9 @@ function run() {
   } else if (kills < s.kills) {
     log(
       "击败" +
-        w.foes[line[(s.wave + 3) % 4]] +
+        (region && !s.wave
+          ? lords[region - 1][0]
+          : w.foes[line[(s.wave + 3) % 4]]) +
         (s.kills - kills > 1 ? "等 " + (s.kills - kills) + " 敌" : "") +
         " · 铜钱 +" +
         (s.gold - gold) +
@@ -415,7 +418,9 @@ function render() {
     s.paused
       ? "已暂停"
       : w.boss(s)
-        ? bossWarning(s, w.monster(s) === 3)
+        ? foretold(s)
+          ? "将施 · " + lords[s.region - 1][1]
+          : bossWarning(s, w.monster(s) === 3)
         : roleSummary(s) || "自动战斗",
   );
   text("auto", s.auto ? "自动推进  ✓" : "本关循环  ↻");
@@ -433,7 +438,7 @@ function render() {
   const path = route(s, w.stages)
     .map(
       (n, i) =>
-        `<span class="${i === step ? "now" : i < step ? "done" : ""}">${i < step ? "✓ " : i === 3 ? "✦ " : "◆ "}${w.foes[n]}</span>`,
+        `<span class="${i === step ? "now" : i < step ? "done" : ""}">${i < step ? "✓ " : i === 3 ? "✦ " : "◆ "}${i === 3 && s.region ? lords[s.region - 1][0] : w.foes[n]}</span>`,
     )
     .join("<em></em>");
   if (el("path").innerHTML !== path) el("path").innerHTML = path;

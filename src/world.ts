@@ -1,3 +1,4 @@
+import { lordHit } from "./landlords.ts";
 import { errands, track } from "./errands.ts";
 import { secrets, omen, weaken } from "./secrets.ts";
 import { tribute, sealBonus, collectLocal } from "./tribute.ts";
@@ -382,7 +383,7 @@ function reward(s: State): Event {
   }
   s.kills += s.groupSize + Number(dual(s));
   s.wins++;
-  hunt(s, monster(s));
+  if (!s.region || !chief) hunt(s, monster(s));
   s.xp += value * (s.clears && s.level === 7 ? 3 : 1);
   earn(s, value);
   s.gold += value * 2;
@@ -403,7 +404,7 @@ function reward(s: State): Event {
       : {}),
     amount: value,
     gear: drop(s, chief, monster(s)),
-    beast: capture(s, monster(s)),
+    beast: s.region && chief ? undefined : capture(s, monster(s)),
   };
   track(s);
   const local = collectLocal(s);
@@ -600,7 +601,11 @@ function step(s: State): Event | undefined {
     const frost = loadout(s).special[1];
     const rawHit = boss(s)
       ? (s.enemy
-          ? retaliation(s, monster(s) === 3, danger(s).hp, incoming, frost)
+          ? lordHit(
+              s,
+              retaliation(s, monster(s) === 3, danger(s).hp, incoming, frost),
+              danger(s),
+            )
           : 0) + twinBlow(s, danger(s).atk, defense, sealed(s, frost))
       : sealed(s, frost)
         ? 0
@@ -628,7 +633,7 @@ function step(s: State): Event | undefined {
     const amount = (s.turn * 53) % 100 < traits(s).dodge ? 0 : mitigate(s, hit);
     s.totals[2 * s.front.length] += Math.min(amount, s.hp);
     if (amount >= s.hp) {
-      s.lostTo = monster(s) + 1;
+      s.lostTo = s.region && boss(s) ? 8 + s.region : monster(s) + 1;
       s.finalHit = amount;
       s.lossRound = s.round;
       s.leftPct = Math.ceil((100 * s.enemy) / danger(s).hp);

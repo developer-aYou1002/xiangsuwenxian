@@ -1,3 +1,4 @@
+import { lords, foretold } from "./landlords.ts";
 import type { State } from "./world.ts";
 import { stunned } from "./paths.ts";
 export const encounter = () => ({
@@ -19,7 +20,7 @@ export function validEncounter(s: State, limit: number) {
   return (
     s.phaseBoss <= 3 &&
     s.ward <= Math.ceil(limit * 0.09) &&
-    s.lostTo <= 8 &&
+    s.lostTo <= 8 + lords.length &&
     s.leftPct <= 100 &&
     (s.wave === 3 ||
       (!s.ward && !s.round && !s.phaseBoss && !s.interrupted && !s.furious))
@@ -84,6 +85,9 @@ export function warning(s: State, deer: boolean) {
   if (n % 4 === 3) return rage + "重斩";
   return rage + (s.phaseBoss ? "破军横扫" : "玄甲");
 }
+function foretoldWithoutBlock(s: State) {
+  return s.region && foretold({ ...s, interrupted: false });
+}
 export function retaliation(
   s: State,
   deer: boolean,
@@ -94,7 +98,12 @@ export function retaliation(
   s.interrupted = sealed(s, freeze);
   if (s.interrupted) {
     // 转阶段后普通招式受到控制仍有余波，蓄力和重斩始终可以完全打断。
-    if (s.phaseBoss && !s.casting && (deer || s.round % 4 < 2)) {
+    if (
+      !foretoldWithoutBlock(s) &&
+      s.phaseBoss &&
+      !s.casting &&
+      (deer || s.round % 4 < 2)
+    ) {
       s.interrupted = false;
       return Math.floor(base * 0.5);
     }
@@ -117,14 +126,16 @@ export function retaliation(
 export function report(s: State, names: string[]) {
   if (!s.lostTo) return "";
   const tip =
-    s.lostTo === 4
-      ? "毒修压制治疗，火修破盾。"
-      : s.lostTo === 8
-        ? "冰修第三击可封重斩，体修可减伤。"
-        : "用雷修清理侧翼或强化防具。";
+    s.lostTo > 8
+      ? lords[s.lostTo - 9][2]
+      : s.lostTo === 4
+        ? "毒修压制治疗，火修破盾。"
+        : s.lostTo === 8
+          ? "冰修第三击可封重斩，体修可减伤。"
+          : "用雷修清理侧翼或强化防具。";
   return (
     "上次败于" +
-    names[s.lostTo - 1] +
+    (s.lostTo > 8 ? lords[s.lostTo - 9][0] : names[s.lostTo - 1]) +
     " · 剩余 " +
     s.leftPct +
     "% · 最后一击 " +

@@ -103,3 +103,39 @@ test("十位 NPC 只统计接取后的当地目标，交付扣料且不可重复
     restore(backup(s));
   }
 });
+import { lordHit, foretold } from "../../src/landlords.ts";
+test("十位首领的预警、独有招式和打断", () => {
+  const foe = { hp: 1000, atk: 100 };
+  for (let i = 1; i <= 10; i++) {
+    const s = Object.assign(old(), {
+      region: i,
+      phase: 7,
+      wave: 3,
+      round: 1,
+      inner: 50,
+      enemy: 500,
+      flank: [8, 8, 0, 0],
+      swing: 0,
+      ward: 0,
+      path: 0,
+      casting: false,
+      interrupted: true,
+      poison: 0,
+      blockHeal: 0,
+    });
+    assert.equal(lordHit(s, 100, foe), 100);
+    s.interrupted = false;
+    assert.ok(foretold(s));
+    const damage = lordHit(s, 100, foe);
+    assert.equal(
+      damage,
+      [100, 100, 145, 135, 100, 160, 100, 140, 100, 155][i - 1],
+    );
+    assert.equal(s.ward, [0, 50, 0, 0, 0, 0, 0, 0, 0, 70, 40][i]);
+    assert.equal(s.inner, i === 2 ? 30 : i === 9 ? 20 : 50);
+    assert.equal(s.swing, i === 7 ? 6 : 0);
+    assert.equal(s.enemy, i === 5 ? 550 : 500);
+    s.round = 2;
+    assert.ok(!foretold(s));
+  }
+});
