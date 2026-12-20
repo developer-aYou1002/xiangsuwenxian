@@ -35,3 +35,19 @@ test("无尽塔跨十层、独立连战与读档", () => {
     restore(backup(x));
   }
 });
+import { standings } from "../../src/boards.ts";
+test("三榜记录实战扣血、最高塔层、末关最快时间，撤退不记通关", () => {
+  const s = veteran();
+  w.travel(s, 11);
+  assert.ok(!s.timeBoard.some(Boolean));
+  advance(s, s.time + 60000);
+  assert.ok(s.hitBoard[0] > 0 && s.hitBoard.some((v, i) => i && v > 0));
+  assert.ok(s.timeBoard[0] > 0);
+  const best = s.timeBoard[0];
+  s.chainTower = true;
+  w.climb(s);
+  advance(s, s.time + 30000);
+  assert.equal(s.heightBoard[0], s.peak);
+  assert.equal(s.timeBoard[0], best);
+  assert.match(standings(restore(backup(s))), /第十二关/);
+});

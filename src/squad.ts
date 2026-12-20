@@ -1,3 +1,4 @@
+import { bestHit } from "./boards.ts";
 import { amplify } from "./arrays.ts";
 import { unite } from "./combos.ts";
 import { deal } from "./twins.ts";
@@ -139,6 +140,7 @@ export function act(
     ),
   );
   deal(s, amount);
+  bestHit(s, id, before - enemyLife(s));
   s.totals[id] += before - enemyLife(s);
   s.totals[s.front.length + id] += teamLifeDelta(s) - life;
   afterStrike(s, enemyMax(), before - enemyLife(s));

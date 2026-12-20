@@ -1,3 +1,4 @@
+import { boards, validBoards } from "./boards.ts";
 import { spire, validSpire } from "./spire.ts";
 import { blades, validBlades } from "./blades.ts";
 import { protection, validProtection } from "./protection.ts";
@@ -154,6 +155,7 @@ export function restore(text: string): State {
     protection(),
     blades(),
     spire(),
+    boards(),
     growth(),
     formation(),
     fightState(),
@@ -228,6 +230,9 @@ export function restore(text: string): State {
                 "assignUntil",
                 "ripe",
                 "shards",
+                "hitBoard",
+                "heightBoard",
+                "timeBoard",
                 "threat",
                 "wounds",
                 "cooldown",
@@ -299,6 +304,7 @@ export function restore(text: string): State {
     !validProtection(s) ||
     !validBlades(s) ||
     !validSpire(s) ||
+    !validBoards(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

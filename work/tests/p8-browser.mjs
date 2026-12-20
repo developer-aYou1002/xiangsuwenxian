@@ -92,6 +92,11 @@ try {
       await view(p, "spire" + width);
       if ((await read(p)).climbing) await key(p, "bookLeave");
       else await close();
+      await book();
+      await key(p, "bookP8Ranks");
+      assert.match(await p.locator("dialog").innerText(), /普通.*层/);
+      await view(p, "ranks" + width);
+      await close();
       await p.close();
     }),
   );

@@ -1,3 +1,4 @@
+import { bestHit, finishRank, boards } from "./boards.ts";
 import { spire, spiritIndex, towerTier, gateHit } from "./spire.ts";
 import { blades } from "./blades.ts";
 import { protection } from "./protection.ts";
@@ -154,6 +155,7 @@ export function fresh() {
     ...protection(),
     ...blades(),
     ...spire(),
+    ...boards(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -347,6 +349,7 @@ export function travel(s: State, to: number, result = 3, region = 0) {
   )
     return false;
   wearDown(s);
+  if (result === 1) finishRank(s);
   closeBattle(s, result);
   s.climbing = false;
   s.mode = 0;
@@ -640,6 +643,7 @@ function step(s: State): Event | undefined {
     });
     provoke(s, 0, amount);
     deal(s, amount);
+    bestHit(s, 0, before - enemyLife(s));
     s.totals[0] += before - enemyLife(s);
     s.totals[s.front.length] += teamLifeDelta(s) - life;
     afterStrike(s, danger(s).hp, before - enemyLife(s));
