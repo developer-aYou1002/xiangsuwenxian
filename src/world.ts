@@ -90,6 +90,7 @@ import { pulse, guard, treasures } from "./treasures.ts";
 import { teamLifeDelta, closeBattle, enemyLife, metrics } from "./metrics.ts";
 import { prepare } from "./tactics.ts";
 import { tactics } from "./tactics.ts";
+import { pincer } from "./rivals.ts";
 import { reachHit, formation, focus, provoke } from "./formation.ts";
 import { allyStats, growth, earn } from "./followers.ts";
 import { fightState, rest, act, injure } from "./squad.ts";
@@ -405,7 +406,10 @@ export function spawn(s: State) {
   s.flank = [0, 1, 2, 3].map((i) => (i < guardCount(s) ? hp : 0));
 }
 export function volley(s: State, i: number) {
-  return s.flank[i] > 0 && (s.turn + i) % 2 === 0;
+  return (
+    s.flank[i] > 0 &&
+    ((s.turn + i) % 2 === 0 || (pincer(s) && (i === 1 || i === 3)))
+  );
 }
 export function rearLimit(s: State) {
   return s.skill[0] >= 6 && s.wave < 2

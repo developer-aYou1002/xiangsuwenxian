@@ -10,17 +10,33 @@ export const elite = (s: State) =>
 export const roles = ["药师", "咒师", "盾卫", "游刺"];
 export function unitRole(s: State, i: number) {
   if (!elite(s)) return "随从";
-  if (i === 1 && (terrain(s) + s.rank + s.wave) % 3 === 0) return "唤灵师";
+  if (
+    i === 1 &&
+    (terrain(s) + s.rank + s.wave) % 4 !== 0 &&
+    (terrain(s) + s.rank + s.wave) % 3 === 0
+  )
+    return "唤灵师";
   if (i === 0 && (terrain(s) + s.rank + s.wave) % 4 === 0) return "还魂师";
   return roles[i];
 }
 export const raid = (s: State) =>
   elite(s) && !!s.flank[3] && s.rivalTurn % 2 === 1;
+export const pincer = (s: State) => raid(s) && !!s.flank[1];
 export const screen = (s: State, hit: number) =>
   Math.ceil(hit * (elite(s) && s.flank[2] ? 0.75 : 1) * (has(s, 7) ? 0.75 : 1));
 export function enemySupport(s: State, max: number, acting: boolean, cap = 0) {
   s.rivalTurn++;
   if (acting) {
+    const support = s.flank[0] && !s.blockHeal && !s.poison && s.path !== 5;
+    if (support && cap && s.rivalTurn === 2 && unitRole(s, 0) === "还魂师") {
+      const fallen = s.flank.findIndex((v, i) => !v && i < s.groupSize - 1);
+      if (fallen > 0) s.flank[fallen] = Math.ceil(cap * 0.35);
+    }
+    if (support && cap && unitRole(s, 0) === "药师") {
+      const weak = s.flank.findIndex((v) => v > 0 && v < cap);
+      if (weak >= 0)
+        s.flank[weak] = Math.min(cap, s.flank[weak] + Math.ceil(cap * 0.08));
+    }
     if (
       s.flank[0] &&
       unitRole(s, 0) === "药师" &&

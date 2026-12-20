@@ -35,3 +35,23 @@ test("唤灵师只补充编制内的空位，受封招时无法召唤", () => {
   enemySupport(s, 100, true, 50);
   assert.equal(s.flank[0], 23);
 });
+test("还魂仅一次，禁疗阻止复活，游刺联动二号位", () => {
+  const s = pack(10);
+  assert.equal(unitRole(s, 0), "还魂师");
+  s.rivalTurn = 1;
+  s.turn = 0;
+  assert.ok(w.volley(s, 1) && w.volley(s, 3));
+  s.flank[2] = 0;
+  const t = structuredClone(s);
+  t.blockHeal = 1;
+  for (const a of [s, t]) enemySupport(a, 100, true, 100);
+  assert.equal(s.flank[2], 35);
+  assert.equal(t.flank[2], 0);
+  s.flank[2] = 0;
+  enemySupport(s, 100, true, 100);
+  assert.equal(s.flank[2], 0);
+  const b = pack(9);
+  b.flank[2] = 2;
+  enemySupport(b, 100, true, 100);
+  assert.equal(b.flank[2], 10);
+});
