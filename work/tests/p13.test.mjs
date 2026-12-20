@@ -35,3 +35,37 @@ test("偏好提升、越级拦截与资源保护", () => {
   s.warmth[7] = 1;
   assert.throws(() => restore(backup(s)));
 });
+import { resolveLetter, accompany, letters } from "../../src/personal.ts";
+test("十二份委托与两条分支，阵亡不计进度且结局不重复领奖", () => {
+  for (const [i, l] of letters.entries())
+    for (const cmd of ["stay", "pursue"]) {
+      const s = veteran();
+      expand(s);
+      s.chapters.fill(2);
+      s.bond.fill(3);
+      s.team = [i + 1, 0, 0, 0];
+      assert.ok(resolveLetter(s, i, "accept"));
+      assert.ok(!resolveLetter(s, i, cmd));
+      s.wounds[i] = 9999;
+      accompany(s, true);
+      assert.equal(s.questWins[i], 0);
+      s.wounds[i] = 0;
+      accompany(s, false);
+      assert.equal(s.questWins[i], Number(!l[2]));
+      for (let k = 0; k < 12; k++) accompany(s, true);
+      assert.equal(s.questWins[i], l[1]);
+      assert.ok(resolveLetter(s, i, cmd));
+      assert.ok(!resolveLetter(s, i, "stay"));
+      assert.ok(book(s, "heart" + i).includes(cmd === "stay" ? l[7] : l[5]));
+    }
+});
+test("离线同行与分段推进相同", () => {
+  const s = veteran();
+  resolveLetter(s, 0, "accept");
+  s.paused = false;
+  const t = structuredClone(s);
+  for (let j = 0; j < 40; j++) advance(s, s.time + 1000);
+  advance(t, t.time + 40000);
+  assert.deepEqual(t, s);
+  assert.equal(restore(backup(s)).questWins[0], 6);
+});

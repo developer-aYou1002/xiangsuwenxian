@@ -1,3 +1,4 @@
+import { personal, accompany } from "./personal.ts";
 import { affection } from "./affection.ts";
 import { farm } from "./farm.ts";
 import { pickup } from "./pickup.ts";
@@ -205,6 +206,7 @@ export function fresh() {
     ...pickup(),
     ...farm(),
     ...affection(),
+    ...personal(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -559,6 +561,7 @@ function reward(s: State): Event {
   ]);
   if (!s.region || !chief) hunt(s, monster(s));
   s.xp += value * (s.clears && s.level === 7 ? 3 : 1);
+  accompany(s, chief);
   earn(s, value);
   s.gold += value * 2;
   const msg: Event = {

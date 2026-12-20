@@ -90,6 +90,14 @@ try {
       for (let j = 0; j < 4; j++) await key(p, "heart0-give0");
       assert.equal((await read(p)).warmth[0], 12);
       await view(p, "gift13-" + width);
+      await key(p, "heart0-accept");
+      await close();
+      await play(40);
+      await key(p, "team");
+      await key(p, "heart0");
+      await view(p, "letter13-" + width);
+      await key(p, "heart0-pursue");
+      assert.equal((await read(p)).questStep[0], 2);
       await p.close();
     }),
   );

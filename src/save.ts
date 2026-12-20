@@ -1,3 +1,4 @@
+import { personal, validPersonal } from "./personal.ts";
 import { affection, validAffection } from "./affection.ts";
 import { farm, validFarm } from "./farm.ts";
 import { pickup, validPickup } from "./pickup.ts";
@@ -199,6 +200,7 @@ export function restore(text: string): State {
     pickup(),
     farm(),
     affection(),
+    personal(),
     growth(),
     formation(),
     fightState(),
@@ -384,6 +386,7 @@ export function restore(text: string): State {
     !validPickup(s) ||
     !validFarm(s) ||
     !validAffection(s) ||
+    !validPersonal(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

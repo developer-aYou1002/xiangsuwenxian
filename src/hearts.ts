@@ -1,3 +1,4 @@
+import { resolveLetter, letterPage } from "./personal.ts";
 import { present, giftsPage } from "./affection.ts";
 import type { State } from "./world.ts";
 import { companions } from "./journey.ts";
@@ -109,8 +110,9 @@ export function book(s: State, key: string) {
         .join("")
     );
   if (/^give[0-3]$/.test(cmd)) present(s, i, Number(cmd.slice(4)));
+  resolveLetter(s, i, cmd);
   const [root, trait, history] = profiles[i];
   const [name, skill, line] = companions[i];
   return `<h2>情缘簿 · ${name}</h2><div class="actions">${leaf("List", "返回情缘簿")}</div>
-<article><i class="${portrait(i + 4)}"></i><b>${professions[i]} · ${root}灵根 · ${trait}</b><p>好感 ${s.bond[i]}/5 · ${skill}</p><p>${history}</p>${s.bond[i] >= 3 ? "「" + line + "」" : ""}</article>${giftsPage(s, i)}`;
+<article><i class="${portrait(i + 4)}"></i><b>${professions[i]} · ${root}灵根 · ${trait}</b><p>好感 ${s.bond[i]}/5 · ${skill}</p><p>${history}</p>${s.bond[i] >= 3 ? "「" + line + "」" : ""}</article>${letterPage(s, i)}${giftsPage(s, i)}`;
 }
