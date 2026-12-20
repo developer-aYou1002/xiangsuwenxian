@@ -115,6 +115,47 @@ try {
       await p.close();
     }),
   );
+  const p = await open(390, 844);
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.reload();
+  await p.waitForSelector("canvas");
+  await click(p, "#settings");
+  assert.match(await p.locator('[data-do="shake"]').innerText(), /关闭/);
+  await click(p, ".close");
+  await veteran(p);
+  for (const [width, height] of [
+    [320, 568],
+    [375, 812],
+    [390, 844],
+    [414, 896],
+    [600, 920],
+    [680, 900],
+    [768, 1024],
+    [970, 760],
+    [980, 640],
+    [1366, 768],
+    [1920, 1080],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await view(p, "range10-" + width);
+    const rect = await p
+      .locator("header")
+      .evaluate((h) => [h.scrollWidth, h.clientWidth]);
+    assert.ok(rect[0] <= rect[1] + 2, width + " header " + rect);
+  }
+  await p.setViewportSize({ width: 390, height: 844 });
+  await key(p, "adventures");
+  await key(p, "surge", 50);
+  await click(p, "#fullscreen");
+  await p.waitForSelector("body.theater");
+  await view(p, "army10");
+  assert.match(await p.locator("#battleReadout").innerText(), /防线/);
+  await p.setViewportSize({ width: 740, height: 360 });
+  await view(p, "armyWide10");
+  await p.keyboard.press("Escape");
+  await p.waitForSelector("body:not(.theater)");
+  assert.ok(await p.locator("#retreat").isVisible());
+  await p.close();
   assert.deepEqual(errors, []);
   console.log("P10 Chrome OK");
 } finally {
