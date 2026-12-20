@@ -1,3 +1,5 @@
+import { field, colors as zoneColors, forecast } from "./battlefield.ts";
+import { membersOnField } from "./formation.ts";
 import { gates } from "./beyond.ts";
 import { clash } from "./frontier.ts";
 import { mantle } from "./allyRobes.ts";
@@ -502,6 +504,23 @@ export class Battle extends Phaser.Scene {
     const g = this.magic.clear(),
       s = this.state;
     drawArray(g, s);
+    const zone = field(s);
+    if (zone && t < 16) {
+      for (const id of membersOnField(s)) {
+        if (s.front[id] !== zone.row || (id && !alive(s, id))) continue;
+        const spot = position(s, id),
+          color = zoneColors[zone.kind];
+        g.fillStyle(color, 0.21).fillEllipse(spot.x, spot.y, 83, 20);
+        g.lineStyle(2, color).strokeEllipse(spot.x, spot.y, 83, 20);
+        if (t >= 12)
+          g.strokeEllipse(
+            spot.x,
+            spot.y,
+            83 + (16 - t) * 14,
+            20 + (16 - t) * 4,
+          );
+      }
+    }
     floatTreasures(g, s, this.clock);
     if (s.paused) return;
     drawDuet(g, s, t);
@@ -732,6 +751,7 @@ export class Battle extends Phaser.Scene {
           : elite(s)
             ? "精英 · "
             : "") +
+          (forecast(s) && s.phase < 16 ? forecast(s) + " · " : "") +
           auraName(s) +
           (s.portal && boss(s)
             ? (s.palace ? "宫主 · " : "") + gates[s.portal - 1][1]

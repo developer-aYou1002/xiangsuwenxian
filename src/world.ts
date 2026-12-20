@@ -1,3 +1,4 @@
+import { resolveField } from "./battlefield.ts";
 import { divine, blessingOf, arrow, mirror } from "./divine.ts";
 import { court, palacePrize } from "./court.ts";
 import { union, serve } from "./union.ts";
@@ -953,6 +954,7 @@ function step(s: State, dummy = false): Event | undefined {
       return;
     }
     if (!s.twin && !s.enemy && !s.flank.some(Boolean)) return reward(s);
+    resolveField(s, stats(s).hp);
     const defender = focus(
       s,
       has(s, 8) ? 5 : raid(s) ? 2 : monster(s),

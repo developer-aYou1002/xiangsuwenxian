@@ -94,3 +94,29 @@ test("召兵、化影、击破后不再召回、残血狂暴", () => {
   assert.ok(s.furious);
   assert.ok(!s.flank.some(Boolean));
 });
+import { field, resolveField } from "../../src/battlefield.ts";
+test("前后排预警与四种场地结算，封雷、治疗、伤害保命", () => {
+  const s = pack();
+  for (let i = 0; i < 4; i++) {
+    s.rivalTurn = i;
+    s.hp = 60;
+    const z = field(s);
+    s.front[0] = 1 - z.row;
+    resolveField(s, 100);
+    assert.equal(s.hp, 60);
+    s.front[0] = z.row;
+    resolveField(s, 100);
+    assert.equal(s.hp, [56, 57, 58, 66][z.kind]);
+    if (!z.kind) {
+      s.sealNext = true;
+      resolveField(s, 100);
+      assert.equal(s.hp, 56);
+      s.sealNext = false;
+    }
+    if (z.kind === 2) {
+      s.hp = 1;
+      resolveField(s, 100);
+      assert.equal(s.hp, 1);
+    }
+  }
+});

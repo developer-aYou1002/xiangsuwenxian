@@ -688,9 +688,10 @@ function war(s: State) {
 }
 
 import { roleSummary } from "./rivals.ts";
+import { forecast } from "./battlefield.ts";
 import { longReach } from "./formation.ts";
 function battleBoard(s: State) {
-  return `<article><b>战场布阵 · ${arrayNames[s.array]}</b><div class="actions">${membersOnField(
+  return `<article><b>${forecast(s) || "无地形"} · 战场布阵 · ${arrayNames[s.array]}</b><div class="actions">${membersOnField(
     s,
   )
     .map((id) =>
@@ -706,5 +707,5 @@ function battleBoard(s: State) {
     )
     .join("")}</div>
 <div class="actions">${["常距", "紧阵", "远阵"].map((name, i) => button("spacing", i, (s.spacing === i ? "✓ " : "") + name, s.spacing !== i)).join("")}</div>
-<p>点角色换排。紧阵后排近攻 +15%、远攻 −5%，远阵远攻 +15%、近攻 −15%。前排不变。</p></article>`;
+<p>点角色换排。紧阵后排近攻 +15%、远攻 −5%，远阵远攻 +15%、近攻 −15%。前排不变。第五关起或困难以上，第三波及首领反击前结算光圈。蓝雷扣上限 3.5%（封招可免），红火扣当前 5%，紫雾扣已损 6%，绿泉回复上限 6%。</p></article>`;
 }
