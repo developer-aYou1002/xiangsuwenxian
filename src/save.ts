@@ -1,3 +1,4 @@
+import { pact, validPact } from "./pact.ts";
 import { envoys, validEnvoys } from "./envoys.ts";
 import { campaign, validCampaign } from "./campaign.ts";
 import { fiefs, validFiefs } from "./fiefs.ts";
@@ -202,6 +203,7 @@ export function restore(text: string): State {
     labyrinth(),
     layout(),
     guild(),
+    pact(),
     envoys(),
     campaign(),
     fiefs(),
@@ -404,6 +406,7 @@ export function restore(text: string): State {
     !validFiefs(s) ||
     !validCampaign(s) ||
     !validEnvoys(s) ||
+    !validPact(s) ||
     !validQuality(s) ||
     !validMix(s) ||
     !validAbsence(s) ||

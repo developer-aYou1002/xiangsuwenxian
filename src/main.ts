@@ -736,6 +736,11 @@ function action(b: HTMLButtonElement) {
       }
       break;
     case "hall": {
+      if (
+        b.dataset.act === "leavePact" &&
+        !confirm("解盟会使关系降至交恶，并放弃未领取的物资。确定解盟？")
+      )
+        return;
       const name = (
         document.querySelector<HTMLInputElement>("#houseName")?.value || ""
       ).trim();

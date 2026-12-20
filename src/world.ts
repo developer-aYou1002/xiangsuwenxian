@@ -1,3 +1,4 @@
+import { pact } from "./pact.ts";
 import { envoys } from "./envoys.ts";
 import { campaign, retaliate } from "./campaign.ts";
 import { fiefs } from "./fiefs.ts";
@@ -210,6 +211,7 @@ export function fresh() {
     ...labyrinth(),
     ...layout(),
     ...guild(),
+    ...pact(),
     ...envoys(),
     ...campaign(),
     ...fiefs(),

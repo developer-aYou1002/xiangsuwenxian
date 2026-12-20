@@ -157,3 +157,34 @@ test("反攻到点时足额结算失城税，暂停冻结军情", () => {
   assert.equal(s.gold, gold + 300);
   assert.equal(s.lords[2], 1);
 });
+import { forecastOrder, defense } from "../../src/campaign.ts";
+test("结盟唯一、借道、攻防增援、领取上限与解盟代价", () => {
+  const s = ready(),
+    before = defense(s, 2);
+  assert.ok(!act(s, "joinPact", 0));
+  for (let i = 0; i < 2; i++)
+    for (let j = 0; j < 3; j++) act(s, "giftHouse", i);
+  assert.ok(act(s, "joinPact", 0));
+  assert.ok(!act(s, "joinPact", 1));
+  assert.ok(!act(s, "marchOn", 2));
+  assert.equal(defense(s, 2), before + 4);
+  assert.ok(act(s, "marchOn", 4));
+  const t = restore(backup(s));
+  assert.equal(t.allyHouse, 1);
+  assert.equal(
+    forecastOrder(t, 1).hit,
+    forecastOrder({ ...t, allyHouse: 0 }, 1).hit + 4,
+  );
+  assert.ok(!act(t, "leavePact", 0));
+  act(t, "withdrawArmy", 0);
+  t.elapsedTicks += 8400;
+  const ore = t.ore;
+  assert.ok(act(t, "takeAid", 0));
+  assert.equal(t.ore, ore + 12);
+  assert.ok(!act(t, "takeAid", 0));
+  assert.ok(act(t, "leavePact", 0));
+  assert.equal(t.relations[0], 1);
+  assert.ok(!act(t, "marchOn", 4));
+  t.allyHouse = 1;
+  assert.throws(() => restore(backup(t)));
+});

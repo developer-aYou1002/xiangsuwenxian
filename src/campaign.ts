@@ -1,4 +1,5 @@
 import { truce } from "./envoys.ts";
+import { aid } from "./pact.ts";
 import type { State } from "./world.ts";
 import { guildButton as button } from "./guild.ts";
 import { army } from "./regiment.ts";
@@ -56,7 +57,7 @@ export function validCampaign(s: State) {
 const pressure = (i: number) => 12 + origin[i] * 6;
 export function defense(s: State, i: number) {
   const a = army(s);
-  return 8 * s.walls[i] + 4 * s.rampart + 3 * a.count + a.armor;
+  return aid(s)[1] + 8 * s.walls[i] + 4 * s.rampart + 3 * a.count + a.armor;
 }
 export function retaliate(s: State, now = s.elapsedTicks) {
   s.counterAt.forEach((deadline, i) => {
@@ -82,7 +83,12 @@ export function forecastOrder(s: State, k: number) {
     match = k === intent(s);
   const specialty = [a.blade, a.shield, a.engineer][k];
   const hit =
-    4 + a.count * 2 + Math.floor(a.attack / 3) + specialty + (match ? 8 : 0);
+    aid(s)[0] +
+    4 +
+    a.count * 2 +
+    Math.floor(a.attack / 3) +
+    specialty +
+    (match ? 8 : 0);
   const harm = Math.max(
     4,
     14 + origin[s.marchOn] * 6 - a.armor - (match ? 10 : 0) - (k === 1 ? 5 : 0),
@@ -108,9 +114,10 @@ export function canMarch(s: State, i: number) {
     i >= 2 &&
     i < 6 &&
     !s.marchOn &&
+    s.allyHouse !== i - 1 &&
     !truce(s, i - 2) &&
     s.lords[i] === origin[i] &&
-    !s.lords[i - 2] &&
+    (!s.lords[i - 2] || s.allyHouse === s.lords[i - 2]) &&
     s.venture !== 7 &&
     army(s).count > 0 &&
     s.gold >= price(i)
@@ -153,11 +160,13 @@ export function front(s: State, i: number) {
     button(
       "marchOn",
       i,
-      truce(s, i - 2)
-        ? "停战中"
-        : s.lords[i - 2]
-          ? "先占" + towns[i - 2]
-          : "出征 · " + price(i) + " 铜",
+      s.allyHouse === i - 1
+        ? "盟友据点"
+        : truce(s, i - 2)
+          ? "停战中"
+          : s.lords[i - 2] && s.allyHouse !== s.lords[i - 2]
+            ? "先占" + towns[i - 2]
+            : "出征 · " + price(i) + " 铜",
       canMarch(s, i),
     )
   );
@@ -166,7 +175,7 @@ export function campaignView(s: State) {
   const i = s.marchOn;
   if (!i)
     return `<p>攻城 ${s.warWins} 胜 ${s.warLosses} 败 · ${s.lastTarget ? towns[s.lastTarget] + ["", " 夺城，声望 +" + origin[s.lastTarget] * 3, " 败退", " 撤军"][s.lastOutcome] : "尚未出征"}</p>
- <p>空闲弟子沿两路进军，夺城 120 秒后原主反攻一次。城防每级 8、护山阵每阶 4、留守每人 3，另加兵种护甲。失守收取到期税，守住获得 2 声望。</p>`;
+ <p>${s.allyHouse ? "盟军破城 +" + aid(s)[0] + "，守备 +" + aid(s)[1] + "。" : ""}空闲弟子沿两路进军，夺城 120 秒后原主反攻一次。城防每级 8、护山阵每阶 4、留守每人 3，另加兵种护甲。失守收取到期税，守住获得 2 声望。</p>`;
   return `<article class="assault"><h3>${towns[i]} · 余 ${s.roundsLeft} 回合</h3>
  <div class="ramparts" aria-hidden="true"><i></i><i></i><i></i></div>
  <label>我方士气 ${s.morale}<progress max="100" value="${s.morale}"></progress></label>
