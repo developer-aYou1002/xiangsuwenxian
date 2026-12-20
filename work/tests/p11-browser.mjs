@@ -93,6 +93,14 @@ try {
       assert.equal((await read(p)).nodes[0], 0);
       await key(p, "studyAdd", 1);
       await view(p, "talents" + width);
+      await key(p, "studyMix");
+      await key(p, "studyMix", 2);
+      await view(p, "mix" + width);
+      await close();
+      await play(12);
+      assert.ok((await read(p)).bursts > 0);
+      await paths();
+      await key(p, "study");
       await p.close();
     }),
   );

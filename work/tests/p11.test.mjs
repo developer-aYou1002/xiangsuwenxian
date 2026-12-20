@@ -58,3 +58,23 @@ test("天赋独立、进度授点、封顶、洗点和非法存档", () => {
   for (let i = 0; i < 3; i++) assert.ok(invest(t, 2));
   assert.ok(!invest(t, 2));
 });
+import { prime, fuse } from "../../src/infusion.ts";
+test("元素附着、持续、冷却及清场", () => {
+  for (let k = 1; k <= 8; k++) {
+    const s = w.fresh();
+    s.formula = k;
+    s.hp = 50;
+    prime(s);
+    s.elapsedTicks = 41;
+    fuse(s, 100, 100);
+    assert.equal(s.bursts, 0);
+    const r = fuse(s, 100, 100);
+    assert.equal(s.bursts, 1);
+    assert.ok(r.area || r.hit || s.sealNext || s.hp > 50);
+    fuse(s, 100, 100);
+    assert.equal(s.bursts, 1);
+    w.spawn(s);
+    assert.equal(s.reacted, 0);
+    restore(backup(s));
+  }
+});

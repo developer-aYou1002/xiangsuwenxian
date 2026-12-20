@@ -1,3 +1,4 @@
+import { infusion, fuse } from "./infusion.ts";
 import { branches } from "./branches.ts";
 import { peddler } from "./peddler.ts";
 import { moon, moonStart, canHunt, moonLoot } from "./moon.ts";
@@ -176,6 +177,7 @@ export function fresh() {
     ...moon(),
     ...peddler(),
     ...branches(),
+    ...infusion(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -290,6 +292,8 @@ export function guardHP(s: State) {
 }
 export function spawn(s: State) {
   Object.assign(s, encounter());
+  s.coat = 0;
+  s.reacted = 0;
   s.swing = 0;
   s.lastSwing = 0;
   s.delayed = false;
@@ -711,6 +715,9 @@ function step(s: State): Event | undefined {
       strike(s, hero.atk * (critical ? 2 : 1), hero.hp);
     const { amount: raw, area } = pathHit(s, base, critical, hero.hp, kit.sets);
     const art = perform(s, critical, hero.hp);
+    const reaction = fuse(s, hero.hp, hero.atk);
+    art.hit += reaction.hit;
+    art.area += reaction.area;
     const chief = boss(s),
       deer = monster(s) === 3;
     const armor =

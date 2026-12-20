@@ -1,3 +1,4 @@
+import { paintReaction, auraName } from "./infusion.ts";
 import { paintSky, weather } from "./climate.ts";
 import { paintDepth } from "./depth.ts";
 import { spiritIndex, gateName } from "./spire.ts";
@@ -670,6 +671,7 @@ export class Battle extends Phaser.Scene {
       this.meter(806, 102, [s.twin / twinLimit(s), 0xffbd60, 122]);
     }
     this.label.setVisible(!!s.enemy);
+    paintReaction(s, g, this.mob.x);
     if (this.rear.visible)
       this.meter(this.rear.x, this.rear.y - 48, [
         1 - s.pierced / danger({ ...s, wave: s.wave + 1 }).hp,
@@ -686,6 +688,7 @@ export class Battle extends Phaser.Scene {
           : elite(s)
             ? "精英 · "
             : "") +
+          auraName(s) +
           (s.nightRun
             ? "月蚀夜魇"
             : s.raidTicks

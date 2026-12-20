@@ -1,3 +1,4 @@
+import { prime } from "./infusion.ts";
 import { bestHit } from "./boards.ts";
 import { amplify } from "./arrays.ts";
 import { unite } from "./combos.ts";
@@ -139,6 +140,7 @@ export function act(
           : blessing.area + Math.floor((amount * kit.splash) / 100)),
     ),
   );
+  prime(s);
   deal(s, amount);
   bestHit(s, id, before - enemyLife(s));
   s.totals[id] += before - enemyLife(s);

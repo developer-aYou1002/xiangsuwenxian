@@ -1,3 +1,4 @@
+import { formulaPage } from "./infusion.ts";
 import type { State } from "./world.ts";
 export const branches = () => ({ nodes: Array<number>(24).fill(0) });
 export const points = (s: State) =>
@@ -114,12 +115,17 @@ export function develop(s: State, base: number, crit: boolean, max: number) {
 }
 export const control = (key: string, i: number, label: string, on = true) =>
   `<button data-do="extra" data-key="${key}" data-i="${i}" ${on ? "" : "disabled"}>${label}</button>`;
+const sections = [
+  ["study", "天赋"],
+  ["studyMix", "元素"],
+];
 export function studio(s: State, key: string, i: number) {
   if (key === "studyAdd") invest(s, i);
   if (key === "studyWash") wash(s);
+  const body = key === "studyMix" ? formulaPage(s, i) : tree(s);
   return (
-    `<h2>流派研修</h2><div class="actions"><button data-do="extra" data-key="paths" data-section="paths">返回流派</button></div>` +
-    tree(s)
+    `<h2>流派研修</h2><div class="actions">${sections.map(([k, n]) => `<button data-do="extra" data-key="${k}" data-section="${k}">${n}</button>`).join("")}<button data-do="extra" data-key="paths" data-section="paths">返回流派</button></div>` +
+    body
   );
 }
 function tree(s: State) {

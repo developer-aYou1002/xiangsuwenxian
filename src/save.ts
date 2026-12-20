@@ -1,3 +1,4 @@
+import { infusion, validInfusion } from "./infusion.ts";
 import { branches, validBranches } from "./branches.ts";
 import { peddler, validPeddler } from "./peddler.ts";
 import { moon, validMoon } from "./moon.ts";
@@ -177,6 +178,7 @@ export function restore(text: string): State {
     moon(),
     peddler(),
     branches(),
+    infusion(),
     growth(),
     formation(),
     fightState(),
@@ -340,6 +342,7 @@ export function restore(text: string): State {
     !validMoon(s) ||
     !validPeddler(s) ||
     !validBranches(s) ||
+    !validInfusion(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||
