@@ -1,8 +1,9 @@
+import { raidPage } from "./invasion.ts";
 import { notices, collectBounty } from "./bounties.ts";
 import { badges, wearHonor } from "./honors.ts";
 import { gallery, award } from "./merits.ts";
 import { standings } from "./boards.ts";
-import { climb, travel, type State } from "./world.ts";
+import { raidGate, climb, travel, type State } from "./world.ts";
 import { gateName } from "./spire.ts";
 import { lords } from "./landlords.ts";
 export function control(key: string, i: number, label: string, on = true) {
@@ -14,6 +15,7 @@ const pages = [
   ["bookP8Goals", "成就"],
   ["bookP8Honors", "称号"],
   ["bookP8Daily", "每日悬赏"],
+  ["bookP8Raid", "世界首领"],
 ];
 function tabs(key: string) {
   return (
@@ -28,6 +30,9 @@ function tabs(key: string) {
   );
 }
 export function chronicle(s: State, key: string, i: number) {
+  if (key === "bookP8RaidGo" && raidGate(s)) return "";
+  if (key === "bookP8Raid" || key === "bookP8RaidGo")
+    return tabs("bookP8Raid") + raidPage(s);
   if (key === "bookP8Daily" || key === "bookP8Pay") {
     if (key === "bookP8Pay") collectBounty(s, i);
     return tabs("bookP8Daily") + notices(s);

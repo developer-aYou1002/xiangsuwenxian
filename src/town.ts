@@ -73,6 +73,6 @@ export function validTown(s: State) {
     s.tower <= 10 &&
     s.encounter <= Math.floor(s.kills / 10) &&
     (!s.mode || s.unlocked >= 1) &&
-    (s.mode !== 2 || s.climbing || s.tower < 10)
+    (s.mode !== 2 || s.raidTicks > 0 || s.climbing || s.tower < 10)
   );
 }

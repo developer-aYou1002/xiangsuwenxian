@@ -115,6 +115,18 @@ try {
       assert.equal((await read(p)).paid[0], 1);
       await view(p, "daily" + width);
       await close();
+      await book();
+      await key(p, "bookP8Raid");
+      await key(p, "bookP8RaidGo");
+      await play(8);
+      assert.ok((await read(p)).raidTicks);
+      await view(p, "raid" + width);
+      await play(25);
+      assert.ok((await read(p)).raidLast > 0);
+      await book();
+      await key(p, "bookP8Raid");
+      await view(p, "raidPay" + width);
+      await close();
       await p.close();
     }),
   );

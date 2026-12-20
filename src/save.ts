@@ -1,3 +1,4 @@
+import { invasion, validInvasion } from "./invasion.ts";
 import { rotate, bounties, validBounties } from "./bounties.ts";
 import { honors, validHonors } from "./honors.ts";
 import { merits, validMerits } from "./merits.ts";
@@ -162,6 +163,7 @@ export function restore(text: string): State {
     merits(),
     honors(),
     bounties(),
+    invasion(),
     growth(),
     formation(),
     fightState(),
@@ -315,6 +317,7 @@ export function restore(text: string): State {
     !validMerits(s) ||
     !validHonors(s) ||
     !validBounties(s) ||
+    !validInvasion(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

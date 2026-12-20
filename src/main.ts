@@ -1,4 +1,5 @@
-import { rotate, dayAt } from "./bounties.ts";
+import { raidDamage, receipt } from "./invasion.ts";
+import { rotate } from "./bounties.ts";
 import { epithet } from "./honors.ts";
 import { manageGuild, hallPanel } from "./guild.ts";
 import { progress, summary, castOrder, finish } from "./surge.ts";
@@ -156,9 +157,15 @@ function run() {
     active = s.trial;
   const activeQuest = s.venture,
     waiting = s.fork;
+  const previousRaid = s.raidTicks;
   const oldDay = s.calendar;
   if (!oldDay) rotate(s, s.time);
   const res = advance(s, now, away ? undefined : receive);
+  if (previousRaid && !s.raidTicks) {
+    log(receipt(s));
+    notify(receipt(s));
+    save();
+  }
   if (!waiting && s.fork) {
     save();
     if (!dialog.open) popup(panel(s, "adventures", NaN), "adventures");
@@ -463,10 +470,12 @@ function render() {
     s.region
       ? lands[s.region - 1]
       : s.mode
-        ? s.climbing
-          ? "无尽塔 " + (s.peak + 1) + "层"
-          : challenges[s.mode] +
-            (s.mode === 2 ? " " + (s.tower + 1) + "层" : "")
+        ? s.raidTicks
+          ? "世界首领"
+          : s.climbing
+            ? "无尽塔 " + (s.peak + 1) + "层"
+            : challenges[s.mode] +
+              (s.mode === 2 ? " " + (s.tower + 1) + "层" : "")
         : w.areas[w.zone(s)],
   );
   document.body.classList.toggle("compact", s.compact);
@@ -475,11 +484,13 @@ function render() {
     "activity",
     s.paused
       ? "已暂停"
-      : w.boss(s)
-        ? foretold(s)
-          ? "将施 · " + lords[s.region - 1][1]
-          : bossWarning(s, w.monster(s) === 3)
-        : roleSummary(s) || "自动战斗",
+      : s.raidTicks
+        ? (s.raidTicks / 10).toFixed(1) + " 秒 · " + raidDamage(s) + " 伤害"
+        : w.boss(s)
+          ? foretold(s)
+            ? "将施 · " + lords[s.region - 1][1]
+            : bossWarning(s, w.monster(s) === 3)
+          : roleSummary(s) || "自动战斗",
   );
   text("auto", s.target ? "停止追踪" : s.auto ? "自动推进  ✓" : "本关循环  ↻");
   text(

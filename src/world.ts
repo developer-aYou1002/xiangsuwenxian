@@ -1,3 +1,4 @@
+import { raidEnd, raidStart, invasion } from "./invasion.ts";
 import { tally, bounties } from "./bounties.ts";
 import { boon, honors } from "./honors.ts";
 import { merits } from "./merits.ts";
@@ -162,6 +163,7 @@ export function fresh() {
     ...merits(),
     ...honors(),
     ...bounties(),
+    ...invasion(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -194,7 +196,8 @@ export function fresh() {
 export type State = ReturnType<typeof fresh>;
 export const zone = (s: State) => Math.floor(terrain(s) / 4);
 export const boss = (s: State) => s.wave === 3;
-export const monster = (s: State) => route(s, stages)[s.wave];
+export const monster = (s: State) =>
+  s.raidTicks ? 7 : route(s, stages)[s.wave];
 export function stats(s: State) {
   const kit = loadout(s),
     seals = sealBonus(s);
@@ -236,6 +239,8 @@ export function stats(s: State) {
   };
 }
 export function danger(s: State) {
+  if (s.raidTicks)
+    return { hp: 150000, atk: Math.round(68 * atkScale[s.rank]) };
   const rank =
     s.mode === 2
       ? towerTier(s)
@@ -295,7 +300,7 @@ export function rearLimit(s: State) {
 export { need, gate };
 export function breakthrough(s: State, replay = false) {
   const n = need(s);
-  if (s.venture || s.trial) return false;
+  if (s.venture || s.trial || s.raidTicks) return false;
   if (s.level === 8) return replay && begin(s, stats(s));
   if (!n || s.xp < n || s.unlocked < gate(s) || s.jade < crystals(s))
     return false;
@@ -359,7 +364,9 @@ export function travel(s: State, to: number, result = 3, region = 0) {
     to > s.unlocked
   )
     return false;
+  if (s.raidTicks && result !== 3) raidEnd(s);
   wearDown(s);
+  s.raidTicks = 0;
   if (result === 1) finishRank(s);
   closeBattle(s, result);
   s.climbing = false;
@@ -376,6 +383,24 @@ export function travel(s: State, to: number, result = 3, region = 0) {
   rest(s);
   s.barrier = s.bastion = 0;
   s.hp = stats(s).hp;
+  return true;
+}
+export function raidGate(s: State) {
+  if (s.raidTicks) return travel(s, s.stage);
+  if (
+    !s.unlocked ||
+    s.region ||
+    s.mode ||
+    s.venture ||
+    s.trial ||
+    !travel(s, s.stage)
+  )
+    return false;
+  raidStart(s);
+  s.mode = 2;
+  s.wave = 3;
+  spawn(s);
+  s.enemy = danger(s).hp;
   return true;
 }
 export function climb(s: State) {
@@ -578,6 +603,15 @@ export function tick(s: State): Event | undefined {
     if (resolveTrial(s)) promote(s);
     return;
   }
+  const event = combatStep(s);
+  if (s.raidTicks) {
+    if (s.raidTicks === 1 || !s.hp || !s.enemy)
+      travel(s, s.stage, s.hp ? 1 : 2);
+    else s.raidTicks--;
+  }
+  return event;
+}
+function combatStep(s: State) {
   if (!has(s, 2)) return step(s);
   const hp = s.hp,
     wounds = s.wounds.slice(),

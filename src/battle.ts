@@ -362,7 +362,7 @@ export class Battle extends Phaser.Scene {
         f,
       )
       .setDisplaySize(size, size);
-    if ((s.region && boss(s)) || spiritIndex(s) >= 0) {
+    if (s.raidTicks || (s.region && boss(s)) || spiritIndex(s) >= 0) {
       const pose =
         swinging && p >= 12 && p <= 16
           ? p < 15
@@ -372,7 +372,8 @@ export class Battle extends Phaser.Scene {
       this.mob
         .setTexture(
           "lords",
-          (s.region ? s.region - 1 : spiritIndex(s)) * 4 + pose,
+          (s.raidTicks ? 8 : s.region ? s.region - 1 : spiritIndex(s)) * 4 +
+            pose,
         )
         .setDisplaySize(size, size);
     }
@@ -667,11 +668,13 @@ export class Battle extends Phaser.Scene {
           : elite(s)
             ? "精英 · "
             : "") +
-          (spiritIndex(s) >= 0
-            ? lords[spiritIndex(s)][0] + " · " + gateName(s.peak)
-            : s.region && boss(s)
-              ? lords[s.region - 1][0]
-              : foes[f]) +
+          (s.raidTicks
+            ? "沧海龙尊"
+            : spiritIndex(s) >= 0
+              ? lords[spiritIndex(s)][0] + " · " + gateName(s.peak)
+              : s.region && boss(s)
+                ? lords[s.region - 1][0]
+                : foes[f]) +
           "  " +
           s.enemy +
           "/" +

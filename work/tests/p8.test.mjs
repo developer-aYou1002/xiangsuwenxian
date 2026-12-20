@@ -98,3 +98,38 @@ test("悬赏跨北京时间零点归零，暂停、回拨不可重复领，离�
   advance(s, mid + 86400000);
   assert.deepEqual(s.bountyProgress, [0, 0, 0]);
 });
+import { raidTier } from "../../src/invasion.ts";
+test("世界首领定时结算、断点续战、撤离及当日差额", () => {
+  const s = veteran();
+  s.tower = 10;
+  assert.ok(w.raidGate(s));
+  assert.ok(!w.breakthrough(s, true));
+  for (let i = 0; i < 100; i++) w.tick(s);
+  const copy = restore(backup(s));
+  const gold = s.gold;
+  for (let i = 0; i < 200; i++) w.tick(s);
+  advance(copy, copy.time + 20000);
+  s.time = copy.time;
+  assert.deepEqual(s, copy);
+  assert.equal(s.mode, 0);
+  assert.ok(s.raidLast > 0);
+  assert.equal(s.gold - gold, raidTier(s.raidLast) * 500);
+  w.raidGate(s);
+  w.tick(s);
+  w.raidGate(s);
+  const prior = s.raidBest;
+  w.raidGate(s);
+  advance(s, s.time + 30000);
+  assert.equal(s.gold - gold, raidTier(Math.max(prior, s.raidLast)) * 500);
+  restore(backup(s));
+});
+test("世界首领跨日开战可存档", () => {
+  const s = veteran();
+  w.raidGate(s);
+  advance(s, s.time + 30000);
+  assert.ok(s.raidPaid);
+  s.time += 86400000;
+  w.raidGate(s);
+  assert.equal(s.raidBest, 0);
+  restore(backup(s));
+});
