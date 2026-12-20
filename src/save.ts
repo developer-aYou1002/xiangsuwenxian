@@ -1,3 +1,4 @@
+import { furnishings, validFurnishings } from "./interior.ts";
 import { homestead, validHomestead } from "./yard.ts";
 import { journal, validJournal } from "./warJournal.ts";
 import { crests, validCrests } from "./crests.ts";
@@ -213,6 +214,7 @@ export function restore(text: string): State {
     labyrinth(),
     layout(),
     guild(),
+    furnishings(),
     homestead(),
     journal(),
     crests(),
@@ -440,6 +442,7 @@ export function restore(text: string): State {
     !validCrests(s) ||
     !validJournal(s) ||
     !validHomestead(s) ||
+    !validFurnishings(s) ||
     !validQuality(s) ||
     !validMix(s) ||
     !validAbsence(s) ||

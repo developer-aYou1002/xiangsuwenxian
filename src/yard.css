@@ -70,7 +70,7 @@ dialog:has(.yard) {
 .grounds .site:hover {
   background: #325248;
 }
-.grounds .site0 {
+.grounds .site1 {
   left: 50%;
   top: 13%;
 }
@@ -86,4 +86,75 @@ dialog:has(.yard) {
     padding: 3px 6px;
     min-height: 28px;
   }
+}
+.roomArt {
+  clear: both;
+  aspect-ratio: 192/120;
+  position: relative;
+  background: url("./art/yard/room.png") center/cover;
+  image-rendering: pixelated;
+}
+.floor {
+  position: absolute;
+  inset: 31% 6% 4%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+}
+.floor button {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  color: #fffad8;
+  border: 1px dashed #fedb8a9c;
+  background: #32201148;
+  font-size: 20px;
+}
+.floor button:has(.piece) {
+  background: transparent;
+  border-color: transparent;
+}
+.floor button:hover,
+.floor button.picked {
+  outline: 2px solid var(--gold);
+  background: #fff2;
+}
+.piece {
+  display: block;
+  aspect-ratio: 4/3;
+  background: url("./art/yard/furniture.png") 0 0/400% 200%;
+  image-rendering: pixelated;
+}
+.floor .piece {
+  height: 100%;
+  max-width: 100%;
+  position: absolute;
+  pointer-events: none;
+}
+.floor button {
+  position: relative;
+}
+.collection {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+.collection button {
+  padding: 6px 3px;
+  font-size: 14px;
+}
+.collection .piece {
+  width: 48px;
+  margin: auto;
+}
+.collection small {
+  display: block;
+  color: var(--dim);
+}
+.collection .chosen {
+  border-color: var(--gold);
+  color: var(--gold);
 }

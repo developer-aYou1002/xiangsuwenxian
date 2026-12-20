@@ -1,3 +1,4 @@
+import { room, floorSize } from "./interior.ts";
 import type { State } from "./world.ts";
 import { look } from "./journey.ts";
 import { portrait } from "./portrait.ts";
@@ -21,20 +22,26 @@ export function expandHouse(s: State) {
 function building(s: State) {
   const { gold, wood } = cost(s);
   return `<h3>${names[s.houseTier]} · ${s.houseTier}/3 阶</h3>
- <p>家园独立于洞府修炼。灵木可在山河志伐木获得，每轮需要 15 秒。</p>
+ <p>室内开放 ${floorSize(s)} 格，已备茶案与宫灯。灵木可在山河志伐木获得，每轮需要 15 秒。</p>
  <div class="actions">${command("yardBuild", 0, s.houseTier === 3 ? "扩建已满" : "扩建 · " + gold + " 铜 " + wood + " 灵木", s.houseTier < 3 && s.gold >= gold && s.timber >= wood)}${yardLink("life", "前往山河志")}${yardLink("home", "返回洞府")}</div>`;
 }
-const places = [["yard", "房屋"]];
+const places = [
+  ["yard", "庭院"],
+  ["yardRoom", "室内"],
+];
 export function yardPage(s: State, key: string, i: number) {
   if (key === "yardBuild") expandHouse(s);
   const page = places.findIndex(
     ([route]) => key.startsWith(route) && route !== "yard",
   );
   const selected = Math.max(0, page);
-  const content = building(s);
-  const scene = `<div class="grounds" style="background-position:0 ${(s.houseTier - 1) * 50}%">
+  const inside = selected === 1 ? room(s, key, i) : null;
+  const content = inside ? inside.controls : building(s);
+  const scene =
+    inside?.art ??
+    `<div class="grounds" style="background-position:0 ${(s.houseTier - 1) * 50}%">
  <i class="faceHero ${portrait(look(s) - 1)}"></i>
- ${places.map(([route, name], j) => yardLink(route, name, "site site" + j)).join("")}</div>`;
+ ${places.map(([route, name], j) => (j ? yardLink(route, j === 1 ? "入屋" : name, "site site" + j) : "")).join("")}</div>`;
   return `<section class="yard"><h2>溪山家园</h2>
  <p class="yardTotals">铜钱 ${s.gold}　灵木 ${s.timber}　药草 ${s.herbs}${s.paused ? " · 已暂停" : ""}</p>
  ${scene}
