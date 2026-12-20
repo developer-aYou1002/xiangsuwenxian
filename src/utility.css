@@ -7,3 +7,4 @@
 .destinations button:first-child{flex:1;border-radius:6px 0 0 6px}
 .destinations button+button{border-radius:0 6px 6px 0;border-left:none;min-width:40px}
 body.theater #quick{display:none}
+#transferText{display:block;width:100%;resize:vertical;margin:14px 0;height:9em;background:#081d20;color:#aee5d0;border:1px solid #557878;padding:9px;border-radius:6px;font-size:16px}

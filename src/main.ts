@@ -1,4 +1,11 @@
 import {
+  portable,
+  comparison,
+  decode,
+  transferPage,
+  maxTransfer,
+} from "./transfer.ts";
+import {
   activeKey,
   slotName,
   slot,
@@ -606,7 +613,7 @@ function bag(i: number) {
 }
 function settings() {
   popup(
-    `<h2>设置与存档</h2><button data-do='slots'>角色 ${activeSlot + 1} · 存档与恢复</button><p>击败三波敌群后挑战首领。败退会回到本关起点，保留战利品。点击「自动推进」可改为本关循环。</p><p>挂机时自动存档，离线最多结算 8 小时。暂停后停止收益。切换浏览器或打开另一版本前，请先导出。</p><button class="choice" data-do="shake">暴击震屏（本次）<b>${scene.shakeEnabled ? "开启" : "关闭"}</b></button><button class="choice" data-do="numbers">伤害数字<b>${s.numbers ? "开启" : "关闭"}</b></button><button class="choice" data-do="music">五音乐曲 · 随音效开关<b>${s.music ? "开启" : "关闭"}</b></button><div class="actions"><button data-do="export">导出存档</button><button data-do="import">导入存档</button><button data-do="reset">重新开始</button></div>`,
+    `<h2>设置与存档</h2><button data-do='slots'>角色 ${activeSlot + 1} · 存档与恢复</button><button data-do='transfer'>跨端迁移</button><p>击败三波敌群后挑战首领。败退会回到本关起点，保留战利品。点击「自动推进」可改为本关循环。</p><p>挂机时自动存档，离线最多结算 8 小时。暂停后停止收益。切换浏览器或打开另一版本前，请先导出。</p><button class="choice" data-do="shake">暴击震屏（本次）<b>${scene.shakeEnabled ? "开启" : "关闭"}</b></button><button class="choice" data-do="numbers">伤害数字<b>${s.numbers ? "开启" : "关闭"}</b></button><button class="choice" data-do="music">五音乐曲 · 随音效开关<b>${s.music ? "开启" : "关闭"}</b></button><div class="actions"><button data-do="export">导出存档</button><button data-do="import">导入存档</button><button data-do="reset">重新开始</button></div>`,
   );
 }
 function download(data = backup(s)) {
@@ -619,17 +626,19 @@ function download(data = backup(s)) {
 function replace(data: w.State) {
   if (locked) return alert("当前窗口只读，请先导出。");
   try {
+    const next = { ...data, time: Date.now() };
+    rotate(next, next.time);
     reserve(store(), s);
+    persist(store(), next);
+    Object.assign(s, next);
   } catch {
     return alert("备份失败，未替换角色。");
   }
-  Object.assign(s, data, { time: Date.now() });
-  rotate(s, s.time);
+  lastSave = Date.now();
   logs.length = 0;
   log("已载入 · " + title(s));
   notify("已载入 · " + title(s));
   dialog.close();
-  save();
   render();
 }
 const file = el("restore") as HTMLInputElement;
@@ -637,19 +646,12 @@ file.onchange = async () => {
   const f = file.files?.[0];
   file.value = "";
   if (!f) return;
+  const target = activeSlot;
   try {
-    if (f.size > 50000) throw Error();
-    const data = restore(await f.text());
-    if (
-      confirm(
-        "载入" +
-          title(data) +
-          " · 第" +
-          (data.stage + 1) +
-          "关的备份并替换当前进度？",
-      )
-    )
-      replace(data);
+    if (f.size > maxTransfer) throw Error();
+    const data = decode(await f.text());
+    if (target !== activeSlot) return alert("档位已切换，请重新选择文件。");
+    if (confirm(comparison(s, data, target))) replace(data);
   } catch {
     alert("无法识别这个存档。当前进度已保留。");
   }
@@ -882,6 +884,32 @@ function action(b: HTMLButtonElement) {
     case "sound":
       s.sound = !s.sound;
       break;
+    case "transfer":
+      popup(transferPage, "transfer");
+      return;
+    case "sendFile":
+      return download(portable(s));
+    case "copySave": {
+      const box = el("transferText") as HTMLTextAreaElement;
+      box.value = portable(s);
+      box.select();
+      const message = el("transferStatus");
+      message.textContent = "已选中，可手动复制。";
+      navigator.clipboard
+        ?.writeText(box.value)
+        .then(() => (message.textContent = "已复制当前角色。"))
+        .catch(() => {});
+      return;
+    }
+    case "fromText": {
+      try {
+        const data = decode((el("transferText") as HTMLTextAreaElement).value);
+        if (confirm(comparison(s, data, activeSlot))) replace(data);
+      } catch {
+        text("transferStatus", "文本不完整或版本不兼容，未改变本机进度。");
+      }
+      return;
+    }
     case "slots":
       if (locked) return alert("当前窗口只读，请先导出。");
       popup(saves(localStorage, activeSlot, s), "slots");

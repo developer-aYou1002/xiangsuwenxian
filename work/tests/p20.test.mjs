@@ -101,3 +101,12 @@ test("旧档留在一号，角色槽、自动备份和覆盖前备份相互隔�
   assert.equal(openSave(db).state.gold, 80);
   assert.throws(() => slot(db, 4));
 });
+import { portable, comparison, decode } from "../../src/transfer.ts";
+test("迁移兼容 JSON 与文本，提示回退风险，拒绝坏档和错误版本", () => {
+  const s = w.fresh();
+  assert.deepEqual(decode(portable(s)), s);
+  assert.deepEqual(decode(backup(s)), s);
+  assert.match(comparison({ ...s, kills: 2 }, s, 1), /注意.*\n本机角色 2/);
+  assert.throws(() => decode(portable(s).replace('"format":1', '"format":2')));
+  assert.throws(() => decode(portable(s).slice(1)));
+});
