@@ -1,3 +1,4 @@
+import { realmPulse, shell, edicts, decree } from "./season.ts";
 import { evacLoot, activeRun, clearRun, clearedRoad } from "./expedition.ts";
 import { fieldForce, injure } from "./casualties.ts";
 import { grant, details, type Rewards } from "./settlement.ts";
@@ -148,7 +149,7 @@ function strike(s: State) {
   const burst = s.blast === 65;
   if (!burst && s.clockwise % 6) return;
   for (const i of ids.slice(0, burst ? 14 : 4)) {
-    const hit = Math.ceil(fieldForce(s) * (burst ? 0.85 : 1));
+    const hit = Math.ceil(fieldForce(s) * shell(s) * (burst ? 0.85 : 1));
     s.swarm[i] = Math.max(
       0,
       s.swarm[i] - (s.packs[i % 5] === 2 ? Math.ceil(hit / 2) : hit),
@@ -162,6 +163,13 @@ export function siegeTick(s: State) {
   if (s.assist && s.clockwise % 10 === 0) {
     if (!s.blast) castOrder(s, false);
     if (s.march.some((n, i) => n < 100 && s.swarm[i])) castOrder(s, true);
+  }
+  if (activeRun(s)) {
+    s.fort -= realmPulse(s);
+    if (s.fort <= 0) {
+      finish(s, 2);
+      return;
+    }
   }
   strike(s);
   if (s.blast) s.blast--;
@@ -225,7 +233,7 @@ export const summary = (s: State) =>
 export const progress = (s: State) =>
   s.fork
     ? (activeRun(s) ? "周常远征" : "浮屿秘境") + " · 请点「择路」继续"
-    : missions[s.venture] +
+    : (activeRun(s) ? edicts[decree(s)][0] : missions[s.venture]) +
       " " +
       condition(s) +
       " · 剩 " +

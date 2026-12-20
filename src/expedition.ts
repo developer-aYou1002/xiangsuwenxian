@@ -2,7 +2,7 @@ import { casualties, fieldForce, injure, woundPanel } from "./casualties.ts";
 import { supplyPanel } from "./provisions.ts";
 import type { State } from "./world.ts";
 import { available, enlist, deploy, finish } from "./surge.ts";
-import { realmAt, weekOf, weekLabel } from "./season.ts";
+import { ruleText, realmAt, weekOf, weekLabel } from "./season.ts";
 export const expeditionId = 8;
 const emptyRun = () => ({
   runWeek: 0,
@@ -113,6 +113,7 @@ export function departButton(s: State) {
 }
 export function camp(s: State) {
   return `<h2>${realmAt(s.runWeek).name} · 第 ${s.crossed + 1}/5 关</h2>
+ <p>${ruleText(s.runWeek)}</p>
  <p>出发周 ${weekLabel(s.runWeek)}${s.paused ? " · 已暂停" : ""}</p>
  <article><b>防线 ${s.fort}/${s.fortMax} · 战功 ${bountyPoints(s)}</b><p>攻击 ${fieldForce(s)} · 护甲 ${s.armor}</p>
  ${s.routeSteps.map((k, n) => names[k] || (n === s.crossed ? "择路" : "？")).join(" → ")}${woundPanel(s)}</article>

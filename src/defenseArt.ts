@@ -1,4 +1,4 @@
-import { realmAt } from "./season.ts";
+import { decree, realmAt } from "./season.ts";
 import { paintTiles } from "./layout.ts";
 import type Phaser from "phaser";
 import type { State } from "./world.ts";
@@ -25,6 +25,19 @@ export function defenseArt(scene: Phaser.Scene) {
     );
     g.clear().fillStyle(0x0c203b, 0.35).fillRect(0, 0, 960, 320);
     paintTiles(g, s);
+    if (s.venture === 8) {
+      const k = decree(s);
+      if (k === 0)
+        for (const y of [66, 270])
+          g.fillStyle(0x69e0bd, 0.14).fillRect(225, y - 20, 720, 40);
+      if (k === 1 || k === 3) {
+        const pct = (s.clockwise % (k === 1 ? 30 : 20)) / (k === 1 ? 30 : 20);
+        g.fillStyle(0x122137, 0.9)
+          .fillRect(228, 15, 714, 5)
+          .fillStyle(k === 1 ? 0xff8547 : 0x85ffd9)
+          .fillRect(228, 15, 714 * pct, 5);
+      }
+    }
     const t = s.clockwise;
     if (s.rampart && [1, 7].includes(s.venture)) {
       const tint = [0, 0xffce64, 0xff795c, 0x70ffba][s.stanceMode];
@@ -102,6 +115,8 @@ export function defenseArt(scene: Phaser.Scene) {
           y + (s.freeze > 58 ? 0 : Math.sin(t * 0.68 + i) * 3),
         )
         .setDisplaySize(63, 63);
+      if (decree(s) === 2 && s.freeze <= 58)
+        fx.lineStyle(2, 0x9dedff, 0.8).strokeEllipse(x, y, 54, 49);
       if (s.freeze > 58) a.setTint(0x72d9ff);
       else a.clearTint();
       if (x < closest) {

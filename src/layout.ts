@@ -1,3 +1,4 @@
+import { wind } from "./season.ts";
 import type { State } from "./world.ts";
 import type Phaser from "phaser";
 export const layout = () => ({
@@ -39,7 +40,10 @@ export function marchEnemy(s: State, i: number) {
     tile = s.tiles[lane],
     distance = s.march[i];
   const speed =
-    (s.venture === 4 ? 10 : 5) + (i % 3) + (s.packs[lane] === 1 ? 4 : 0);
+    (s.venture === 4 ? 10 : 5) +
+    wind(s, lane) +
+    (i % 3) +
+    (s.packs[lane] === 1 ? 4 : 0);
   s.march[i] = Math.max(
     0,
     distance - (tile === 1 && distance <= 210 && distance > 50 ? 2 : speed),
