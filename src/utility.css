@@ -1,0 +1,9 @@
+#quick,.destinations,.destinations>div,#favorites{display:flex;gap:6px;flex-wrap:wrap}
+#quick{margin-top:8px;align-items:center}
+#quick button,.destinations button{padding:7px 10px;min-height:38px;font-size:14px}
+#quick #directory,.destinations [aria-pressed=true]{color:var(--gold);border-color:#b9975f}
+.destinations{margin-top:6px}
+.destinations>div{flex:1 0 155px;gap:0}
+.destinations button:first-child{flex:1;border-radius:6px 0 0 6px}
+.destinations button+button{border-radius:0 6px 6px 0;border-left:none;min-width:40px}
+body.theater #quick{display:none}

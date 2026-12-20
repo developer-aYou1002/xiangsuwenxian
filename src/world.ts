@@ -1,3 +1,4 @@
+import { shortcuts } from "./hub.ts";
 import { policy, marshal } from "./marshal.ts";
 import {
   commands,
@@ -253,6 +254,7 @@ export function fresh() {
     ...formation(),
     ...commands(),
     ...policy(),
+    ...shortcuts(),
     ...fightState(),
     ...training(),
     ...town(),

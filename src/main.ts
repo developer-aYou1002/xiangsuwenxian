@@ -23,6 +23,8 @@ import { recovery, techniques, queue, heroInterval } from "./heroSkills.ts";
 import "./style.css";
 import "./interface.css";
 import "./mobile.css";
+import "./utility.css";
+import { directory, pin, favoritesBar } from "./hub.ts";
 import { battleReadout } from "./mobile.ts";
 import { setupIcons } from "./icons.ts";
 import { setupFullScreen } from "./fullscreen.ts";
@@ -423,6 +425,11 @@ function render() {
     b.disabled = s.paused || s.counter || !ready(s);
     b.textContent = s.counter ? "已架招" : s.trial === 2 ? "御雷" : "反制重击";
   }
+  const bar = favoritesBar(s);
+  if (el("favorites").dataset.list !== bar) {
+    el("favorites").innerHTML = bar;
+    el("favorites").dataset.list = bar;
+  }
   const hero = w.stats(s),
     n = w.need(s);
   el("field").classList.toggle("squad", s.team.some(Boolean) || !!s.twin);
@@ -633,6 +640,13 @@ function chooseTab(i: number) {
 function action(b: HTMLButtonElement) {
   const i = Number(b.dataset.i);
   switch (b.dataset.do || b.id) {
+    case "directory":
+      popup(directory(s), "directory");
+      return;
+    case "pin":
+      pin(s, i);
+      popup(directory(s), "directory");
+      break;
     case "routes":
       if (s.fork) popup(panel(s, "adventures", NaN), "adventures");
       break;
