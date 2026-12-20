@@ -1,3 +1,4 @@
+import { guidance } from "./pressure.ts";
 import { recap } from "./review.ts";
 import { drillPage } from "./drills.ts";
 import { deckPage } from "./decks.ts";
@@ -34,7 +35,7 @@ export function wash(s: State) {
   return true;
 }
 export const routes = [
-  ["御剑", "三击追剑 +35%"],
+  ["御剑", "三击追剑 +30%"],
   ["暴击", "暴击追伤 +24%"],
   ["万剑", "剑气群伤 +15%"],
   ["反伤", "反震伤害 +60%"],
@@ -43,7 +44,7 @@ export const routes = [
   ["吸血", "每击回复基础伤害的 6%"],
   ["残血", "每损失一成血增伤 3%"],
   ["献祭", "献出剩余气血 2%，增伤 18%"],
-  ["连锁", "雷链群伤 +22%"],
+  ["连锁", "雷链群伤 +18%"],
   ["天雷", "每四击落雷 +70%"],
   ["麻痹", "麻痹时追加群伤 45%"],
   ["剧毒", "额外叠毒 3 层"],
@@ -56,8 +57,8 @@ export const routes = [
   ["碎冰", "碎冰时增伤 60%"],
   ["冰盾", "冻结时获得基础伤害 18% 的盾"],
   ["灵兽军团", "每名出战道友群伤 +5%"],
-  ["神兽", "每级灵狐增伤 3%，最高 18%"],
-  ["合体", "携灵兽时增伤 10%、回气 2"],
+  ["神兽", "基础增伤 7%，每级灵狐再加 2%，合计最高 19%"],
+  ["合体", "携灵兽时增伤 15%、回气 2"],
 ];
 export const branch = (s: State, k: number) =>
   s.nodes[(s.path - 1) * 3 + k] || 0;
@@ -74,7 +75,7 @@ export function develop(s: State, base: number, crit: boolean, max: number) {
   };
   switch (s.path) {
     case 1:
-      hit = bonus((n % 3 ? 0 : 35 * a) + (crit ? 24 * b : 0));
+      hit = bonus((n % 3 ? 0 : 30 * a) + (crit ? 24 * b : 0));
       area = bonus(15 * c);
       break;
     case 2:
@@ -87,7 +88,7 @@ export function develop(s: State, base: number, crit: boolean, max: number) {
       heal(base * a * 0.06);
       break;
     case 4:
-      area = bonus(22 * a + (n % 4 ? 0 : 45 * c));
+      area = bonus(18 * a + (n % 4 ? 0 : 45 * c));
       hit = bonus(n % 4 ? 0 : 70 * b);
       break;
     case 5:
@@ -111,7 +112,7 @@ export function develop(s: State, base: number, crit: boolean, max: number) {
       break;
     case 8:
       area = bonus(s.team.filter(Boolean).length * 5 * a);
-      hit = bonus(Math.min(18, s.pet * 3) * b + (s.spirit ? 10 * c : 0));
+      hit = bonus(Math.min(19, 7 + s.pet * 2) * b + (s.spirit ? 15 * c : 0));
       if (s.spirit) s.inner = Math.min(100, s.inner + 2 * c);
       break;
   }
@@ -141,7 +142,8 @@ export function studio(s: State, key: string, i: number) {
             ? orderPage(s, key, i)
             : key === "studyMix"
               ? formulaPage(s, i)
-              : tree(s);
+              : tree(s) +
+                `<article><b>高难破阵</b><p>${guidance}</p></article>`;
   return (
     `<h2>流派研修</h2><div class="actions">${sections.map(([k, n]) => `<button data-do="extra" data-key="${k}" data-section="${k}">${n}</button>`).join("")}<button data-do="extra" data-key="paths" data-section="paths">返回流派</button></div>` +
     body

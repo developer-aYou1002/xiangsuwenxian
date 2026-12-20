@@ -125,6 +125,10 @@ try {
       assert.match(await p.locator("dialog").innerText(), /主角余血/);
       await view(p, "review" + width);
       await close();
+      await paths();
+      await key(p, "study");
+      assert.match(await p.locator("dialog").innerText(), /高难破阵/);
+      await close();
       await p.close();
     }),
   );

@@ -1,3 +1,4 @@
+import { stance } from "./pressure.ts";
 import { skyName } from "./climate.ts";
 import { canCycle, gifts, cost } from "./cycles.ts";
 const beforeCycle = "wenxian.beforeCycle.1";
@@ -498,11 +499,12 @@ function render() {
       ? "已暂停"
       : s.raidTicks
         ? (s.raidTicks / 10).toFixed(1) + " 秒 · " + raidDamage(s) + " 伤害"
-        : w.boss(s)
-          ? foretold(s)
-            ? "将施 · " + lords[s.region - 1][1]
-            : bossWarning(s, w.monster(s) === 3)
-          : roleSummary(s) || "自动战斗",
+        : stance(s) ||
+          (w.boss(s)
+            ? foretold(s)
+              ? "将施 · " + lords[s.region - 1][1]
+              : bossWarning(s, w.monster(s) === 3)
+            : roleSummary(s) || "自动战斗"),
   );
   text("auto", s.target ? "停止追踪" : s.auto ? "自动推进  ✓" : "本关循环  ↻");
   text(

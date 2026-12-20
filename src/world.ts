@@ -1,3 +1,4 @@
+import { pressure, punish, exploit } from "./pressure.ts";
 import { review, archive, record } from "./review.ts";
 import { drills } from "./drills.ts";
 import { decks } from "./decks.ts";
@@ -186,6 +187,7 @@ export function fresh() {
     ...decks(),
     ...drills(),
     ...review(),
+    ...pressure(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -300,6 +302,7 @@ export function guardHP(s: State) {
 }
 export function spawn(s: State) {
   Object.assign(s, encounter());
+  s.breach = 0;
   s.coat = 0;
   s.reacted = 0;
   s.swing = 0;
@@ -680,6 +683,7 @@ export const trainingStep = (s: State) => step(s, true);
 function step(s: State, dummy = false): Event | undefined {
   s.elapsedTicks++;
   s.duration++;
+  if (s.breach) s.breach--;
   coolPairs(s);
   s.phase++;
   prepare(s, () => stats(s).hp);
@@ -733,7 +737,10 @@ function step(s: State, dummy = false): Event | undefined {
       deer = monster(s) === 3;
     const armor =
       chief && !deer ? Math.max(0, Math.ceil(raw * 0.1) - kit.pierce) : 0;
-    const damage = amplify(s, 0, attune(s, screen(s, raw + art.hit)));
+    const damage = exploit(
+      s,
+      amplify(s, 0, attune(s, screen(s, raw + art.hit))),
+    );
     const amount =
       chief && !(s.twin && (s.focusTwin || !s.enemy))
         ? absorb(s, damage - armor, kit.pierce, true)
@@ -824,7 +831,7 @@ function step(s: State, dummy = false): Event | undefined {
             s,
             affixHit(
               s,
-              shelter(s, weaken(s, gateHit(s, rawHit))),
+              shelter(s, weaken(s, gateHit(s, punish(s, rawHit)))),
               danger(s).hp,
             ),
             true,

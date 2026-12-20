@@ -1,3 +1,4 @@
+import { charged } from "./pressure.ts";
 import type { State } from "./world.ts";
 import { effect } from "./infusion.ts";
 export const orders = () => ({
@@ -40,7 +41,8 @@ export function decide(s: State, max: number, limit: number) {
     const ok = [
       true,
       s.hp * 10 <= n * max,
-      boss && (s.casting || s.round % 4 === 2 || s.round % 4 === 3),
+      boss &&
+        (charged(s) || s.casting || s.round % 4 === 2 || s.round % 4 === 3),
       Number(!!s.enemy) + Number(!!s.twin) + s.flank.filter(Boolean).length >=
         n,
       effect(s) === 2 || (s.path === 7 && s.charges > 0 && s.charges % 3 === 0),

@@ -1,3 +1,4 @@
+import { exploit } from "./pressure.ts";
 import { prime } from "./infusion.ts";
 import { bestHit } from "./boards.ts";
 import { amplify } from "./arrays.ts";
@@ -106,7 +107,7 @@ export function act(
     assist(s, heroMax(), [id]) * (critical ? 2 : 1) +
     (critical ? storm * 9 : 0) +
     (count % 5 === 0 ? fire * 18 : 0);
-  const base = amplify(s, id, attune(s, unscaled));
+  const base = exploit(s, amplify(s, id, attune(s, unscaled)));
   const boss = s.wave === 3;
   const amount =
     boss && !(s.twin && (s.focusTwin || !s.enemy))

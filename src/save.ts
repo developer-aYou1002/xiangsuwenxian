@@ -1,3 +1,4 @@
+import { pressure, validPressure } from "./pressure.ts";
 import { review, validReview } from "./review.ts";
 import { drills, validDrills } from "./drills.ts";
 import { decks, validDecks } from "./decks.ts";
@@ -187,6 +188,7 @@ export function restore(text: string): State {
     decks(),
     drills(),
     review(),
+    pressure(),
     growth(),
     formation(),
     fightState(),
@@ -361,6 +363,7 @@ export function restore(text: string): State {
     !validDecks(s) ||
     !validDrills(s) ||
     !validReview(s) ||
+    !validPressure(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

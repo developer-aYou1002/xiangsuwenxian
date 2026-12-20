@@ -147,3 +147,24 @@ test("自然败退记录留存并可复盘", () => {
   assert.equal(s.trailLost.at(-2), 0);
   assert.match(recap(restore(backup(s))), /致命一击/);
 });
+import { charged, exploit, punish } from "../../src/pressure.ts";
+test("高难破阵时序、反制与两秒窗口", () => {
+  for (let i = 0; i < 5; i++) {
+    const s = veteran();
+    s.rank = i;
+    s.wave = 3;
+    w.spawn(s);
+    s.phase = 12;
+    s.round = 8 - i;
+    assert.equal(charged(s), i >= 2);
+    assert.equal(
+      punish(s, 100),
+      i < 2 ? 100 : Math.ceil(100 * (1 + 0.1 * (i - 1))),
+    );
+    s.sealNext = true;
+    assert.equal(punish(s, 100), i < 2 ? 100 : 60);
+    assert.equal(exploit(s, 100), i < 2 ? 100 : 125);
+    w.spawn(s);
+    assert.equal(s.breach, 0);
+  }
+});
