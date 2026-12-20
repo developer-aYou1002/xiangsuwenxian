@@ -97,6 +97,13 @@ try {
       assert.ok(await p.locator(".columns").isHidden());
       await click(p, "#compact");
       assert.ok(await p.locator(".columns").isVisible());
+      await click(p, "#fullscreen");
+      await p.waitForSelector("body.theater");
+      assert.ok(await p.locator(".columns").isHidden());
+      await view(p, "full10" + width);
+      await click(p, "#fullscreen");
+      await p.waitForSelector("body:not(.theater)");
+      assert.ok(await p.locator(".columns").isVisible());
       await p.close();
     }),
   );

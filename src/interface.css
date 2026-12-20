@@ -185,3 +185,89 @@ header {
 body.compact .gates {
   display: none;
 }
+.theater #fullscreen {
+  color: #ffda8f;
+  border-color: #ffda8f;
+}
+.theater #fullscreen path {
+  d: path("M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6");
+}
+body.theater main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: min(98vw, max(76vw, calc((100dvh - 210px) * 3)));
+  min-height: 100dvh;
+  max-width: none;
+  padding: 8px max(6px, env(safe-area-inset-right)) 8px
+    max(6px, env(safe-area-inset-left));
+}
+body.theater main > :is(.extra, .columns, .gates, footer) {
+  display: none;
+}
+.theater #field {
+  flex-shrink: 0;
+}
+.theater header {
+  margin: 0 0 6px;
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  body.theater main {
+    width: min(100vw, calc((100dvh - 92px) * 3));
+    padding-block: 2px;
+  }
+  body.theater .trail,
+  .theater h1 {
+    display: none;
+  }
+  body.theater header {
+    height: 34px;
+    gap: 12px;
+  }
+  body.theater .wallet {
+    display: flex;
+    flex-direction: row;
+    margin: 0 auto 0 0;
+  }
+  body.theater #combat {
+    display: flex;
+    margin: 2px 0;
+    padding: 2px;
+    gap: 4px;
+  }
+  .theater #combat button {
+    flex: 1;
+    padding: 5px 1px;
+    min-width: 0;
+  }
+  body.theater.trial #combat,
+  body.theater.adventuring #combat {
+    display: none;
+  }
+  .theater #battleInfo {
+    display: none;
+  }
+  body.theater #field #game {
+    aspect-ratio: 3;
+  }
+  body.theater #field #game canvas {
+    transform: none;
+  }
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  body.theater main {
+    width: 100%;
+    padding: 4px;
+  }
+  body.theater #game {
+    aspect-ratio: 1.6;
+  }
+  body.theater #field.squad #game {
+    aspect-ratio: 2.6;
+  }
+  body.theater.adventuring #field #game,
+  body.theater.trial #field #game,
+  body.theater #field.dual #game {
+    aspect-ratio: 3;
+  }
+}
