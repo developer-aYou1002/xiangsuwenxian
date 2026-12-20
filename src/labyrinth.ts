@@ -1,3 +1,4 @@
+import { activeRun } from "./season.ts";
 import { layout, arrange, bounty, board } from "./layout.ts";
 import type { State } from "./world.ts";
 import { available, deploy, enlist, finish } from "./surge.ts";
@@ -13,7 +14,7 @@ export const labyrinth = () => ({ ...path(), inscriptions: 0, delves: 0 });
 export function validLabyrinth(s: State) {
   if (s.venture !== 6)
     return (
-      (!s.fork || s.venture === 8) &&
+      (!s.fork || activeRun(s)) &&
       !s.leg &&
       !s.purse &&
       !s.cache &&

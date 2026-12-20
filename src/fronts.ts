@@ -1,3 +1,4 @@
+import { expeditionId } from "./season.ts";
 import type { State } from "./world.ts";
 import { available, enlist, deploy, finish } from "./surge.ts";
 export const fronts = () => ({
@@ -54,7 +55,7 @@ export function condition(s: State) {
       return "第 " + (s.depth + 1) + " 段 · 车 " + s.wagon;
     case 4:
       return ((100 - s.clockwise) / 10).toFixed(1) + " 秒";
-    case 8:
+    case expeditionId:
       return "第 " + (s.crossed + 1) + "/5 关";
     case 7:
       return "第 " + (s.guardWave + 1) + "/3 波 · 留守 " + s.wardens + " 人";

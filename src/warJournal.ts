@@ -1,3 +1,4 @@
+import { activeRun } from "./season.ts";
 import type { State } from "./world.ts";
 import { realmAt, weekLabel } from "./season.ts";
 import { tiers } from "./difficulty.ts";
@@ -16,7 +17,7 @@ function rows(s: State) {
 }
 export function validJournal(s: State) {
   if (
-    (s.venture !== 8 && s.expeditionTime) ||
+    (!activeRun(s) && s.expeditionTime) ||
     s.bestMerit > 75 ||
     (!s.weeklyWins && (s.bestMerit || s.swiftest))
   )

@@ -220,3 +220,13 @@ test("战册仅计战斗时间，滚动保留十条，首通与个人纪录持�
   s.runLog[6]++;
   assert.throws(() => restore(backup(s)));
 });
+test("拒绝篡改远征强度和异常周历，普通试炼不受影响", () => {
+  const s = veteran();
+  setOut(s);
+  takeRoad(s, options(s)[1]);
+  s.mobMax++;
+  assert.throws(() => restore(backup(s)));
+  const t = veteran();
+  t.calendar = 1e14;
+  assert.throws(() => restore(backup(t)));
+});

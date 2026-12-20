@@ -1,5 +1,7 @@
 import type { State } from "./world.ts";
 import { dayAt } from "./bounties.ts";
+export const expeditionId = 8;
+export const activeRun = (s: State) => s.venture === expeditionId;
 export const realmsOfWeek = [
   { name: "竹海迷渡", scene: 0, foes: [0, 1, 3] },
   { name: "赤焰关", scene: 4, foes: [5, 1, 7] },
@@ -30,7 +32,7 @@ export const edicts = [
   ["冰甲", "未冻结的敌人减伤 25%，寒潮期间可破甲。"],
   ["回魂", "每 2 秒存活敌人回复 8% 气血，剑雨期间中止。"],
 ];
-export const decree = (s: State) => (s.venture === 8 ? s.runWeek % 4 : -1);
+export const decree = (s: State) => (activeRun(s) ? s.runWeek % 4 : -1);
 export const ruleText = (week: number) => edicts[week % 4].join(" · ");
 export function realmPulse(s: State) {
   if (decree(s) === 1 && s.clockwise % 30 === 0 && s.freeze <= 58)

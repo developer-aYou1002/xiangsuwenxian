@@ -3,8 +3,16 @@ import { supplyPanel } from "./provisions.ts";
 import { badge, crestNames } from "./crests.ts";
 import type { State } from "./world.ts";
 import { available, enlist, deploy, finish } from "./surge.ts";
-import { ruleText, realmAt, weekOf, weekLabel } from "./season.ts";
-export const expeditionId = 8;
+import {
+  activeRun,
+  expeditionId,
+  ruleText,
+  realmAt,
+  weekOf,
+  weekLabel,
+} from "./season.ts";
+import { hpScale } from "./difficulty.ts";
+export { activeRun } from "./season.ts";
 const emptyRun = () => ({
   runWeek: 0,
   routeSeed: 0,
@@ -17,7 +25,7 @@ export const expedition = () => ({
   weeklyWins: 0,
   wonWeek: 0,
 });
-export const activeRun = (s: State) => s.venture === expeditionId;
+
 const names = ["", "松径", "驿道", "伏兵", "险峰"];
 const forces = [0, 20, 30, 30, 40];
 const points = [0, 1, 1, 2, 3];
@@ -32,6 +40,7 @@ export function options(s: State, stage = s.crossed) {
 }
 export function validExpedition(s: State) {
   if (
+    s.calendar > 1200000 ||
     s.wonWeek > 10000000 ||
     s.weeklyWins > s.departures ||
     !!s.weeklyWins !== !!s.wonWeek
@@ -52,7 +61,11 @@ export function validExpedition(s: State) {
     s.routeSteps.every((v, i) =>
       i < s.crossed + Number(!s.fork) ? options(s, i).includes(v) : !v,
     ) &&
-    (s.fork ? !s.mobMax : s.army === forces[s.routeSteps[s.crossed]])
+    (s.fork
+      ? !s.mobMax && !s.clockwise
+      : s.army === forces[s.routeSteps[s.crossed]] &&
+        s.mobMax ===
+          Math.ceil(strength(s, s.routeSteps[s.crossed]) * hpScale[s.rank]))
   );
 }
 export function setOut(s: State) {
@@ -115,9 +128,9 @@ export function departButton(s: State) {
  <button data-do="extra" data-key="weeklyStart" data-section="adventures" ${available(s) && weekOf(s) > 0 ? "" : "disabled"}>开启远征</button> <button data-do="extra" data-key="weeklyLog" data-section="weeklyLog">远征战册</button>`;
 }
 export function camp(s: State) {
-  return `<h2>${realmAt(s.runWeek).name} · 第 ${s.crossed + 1}/5 关</h2>
+  return `<div class="weekCamp"><h2>${realmAt(s.runWeek).name} · ${s.crossed + 1}/5</h2>
  <p>${ruleText(s.runWeek)}</p>
- <p>出发周 ${weekLabel(s.runWeek)}${s.paused ? " · 已暂停" : ""}</p>
+ <small>出发周 ${weekLabel(s.runWeek).slice(0, 10)}${s.paused ? " · 已暂停" : ""}</small>
  <article><b>防线 ${s.fort}/${s.fortMax} · 战功 ${bountyPoints(s)}</b><p>攻击 ${fieldForce(s)} · 护甲 ${s.armor}</p>
  ${s.routeSteps.map((k, n) => names[k] || (n === s.crossed ? "择路" : "？")).join(" → ")}${woundPanel(s)}</article>
  ${supplyPanel(s)}
@@ -128,5 +141,5 @@ export function camp(s: State) {
    )
    .join("")}
  <button data-do='extra' data-key='weeklyExit' data-i='0'>${withdrawal(s)}</button>
- <p>撤离带回已过关收益的一半，失守无收益。出战后自动推进至下一次择路，关闭后可从战场继续。</p>`;
+ <p>撤离带回已过关收益的一半，失守无收益。出战后自动推进至下一次择路，关闭后可从战场继续。</p></div>`;
 }
