@@ -35,7 +35,11 @@ export function resolveField(s: State, max: number) {
       (limit - hp) * 0.06,
       -limit * 0.06,
     ][z.kind];
-    const cost = Math.max(hp - limit, Math.min(hp - 1, Math.round(loss)));
+    const resist = [4, 6, 5][z.kind] === s.path;
+    const cost = Math.max(
+      hp - limit,
+      Math.min(hp - 1, Math.round(resist ? loss * 0.5 : loss)),
+    );
     if (id) s.wounds[id - 1] += cost;
     else s.hp -= cost;
     s.totals[(cost > 0 ? 2 : 1) * s.front.length + id] += Math.abs(cost);

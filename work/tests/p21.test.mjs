@@ -205,3 +205,25 @@ test("战术阈值、支援优先、重招打断、阵容记忆与旧预设", ()
   assert.ok(deploy(a, 0));
   assert.equal(a.spacing, 0);
 });
+import { screen } from "../../src/rivals.ts";
+test("火修削弱盾卫，手动主攻覆盖自动集火，协同爆发不与雷暴叠加", () => {
+  const s = pack(9);
+  s.path = 6;
+  assert.equal(screen(s, 100), 90);
+  issue(s, "aim", 3);
+  assert.equal(screen(s, 100), 100);
+  issue(s, "aim", 0);
+  s.phase = 14;
+  s.directives[1] = 1;
+  marshal(s, { hp: 100, def: 10 }, 1);
+  assert.equal(marked(s), -1);
+  s.rank = 4;
+  s.rivalTurn = 1;
+  s.mods = 0;
+  assert.equal(coordinated(s, 100), 112);
+  s.path = 2;
+  assert.equal(coordinated(s, 100), 100);
+  s.path = 0;
+  s.mods = 16;
+  assert.equal(coordinated(s, 100), 100);
+});

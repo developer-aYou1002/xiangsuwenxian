@@ -1,3 +1,4 @@
+import { marked } from "./commands.ts";
 import { terrain } from "./atlas.ts";
 import { has } from "./affixes.ts";
 import type { State } from "./world.ts";
@@ -26,7 +27,11 @@ export const screen = (s: State, hit: number) =>
   Math.ceil(
     hit *
       (trait(s) === "护心" && !s.rivalTurn ? 0.9 : 1) *
-      (elite(s) && s.flank[2] ? 0.75 : 1) *
+      (elite(s) && s.flank[2] && marked(s) !== 2
+        ? s.path === 6
+          ? 0.9
+          : 0.75
+        : 1) *
       (has(s, 7) ? 0.75 : 1),
   );
 export function enemySupport(s: State, max: number, acting: boolean, cap = 0) {
@@ -42,14 +47,7 @@ export function enemySupport(s: State, max: number, acting: boolean, cap = 0) {
       if (weak >= 0)
         s.flank[weak] = Math.min(cap, s.flank[weak] + Math.ceil(cap * 0.08));
     }
-    if (
-      s.flank[0] &&
-      unitRole(s, 0) === "药师" &&
-      s.enemy &&
-      !s.blockHeal &&
-      !s.poison &&
-      s.path !== 5
-    )
+    if (support && s.enemy && unitRole(s, 0) === "药师")
       s.enemy = Math.min(max, s.enemy + Math.ceil(max * 0.045));
     if (s.flank[1] && s.rivalTurn % 3 === 0)
       if (unitRole(s, 1) === "唤灵师") {
@@ -74,10 +72,15 @@ export function trait(s: State) {
   if (!has(s, 6) && !has(s, 4)) pool.push("先袭");
   if (s.groupSize < 4 && !has(s, 7) && unitRole(s, 0) !== "还魂师")
     pool.push("护心");
-  return pool[s.modSeed % pool.length];
+  return pool[(s.modSeed >>> 8) % pool.length];
 }
 export function coordinated(s: State, raw: number) {
   const ability = trait(s);
+  // 高阶游刺协同攻击。有控制或集火拆掉任一成员即可避免。
+  if (pincer(s) && s.rank >= 2 && !has(s, 6) && !has(s, 4)) {
+    const bonus = s.path === 2 || s.path === 7 ? 0 : (s.rank - 1) * 0.04;
+    raw = Math.round(raw * (1 + bonus));
+  }
   if (ability === "先袭" && !s.rivalTurn) return Math.ceil(raw * 1.12);
   if (ability === "残阵" && !s.flank.some(Boolean))
     return Math.ceil(raw * 1.15);

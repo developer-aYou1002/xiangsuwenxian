@@ -3,6 +3,7 @@ import { moveRow } from "./formation.ts";
 import { alive } from "./followers.ts";
 export const commands = () => ({
   markSide: 0,
+  holdMain: false,
   coverId: 0,
   coverTicks: 0,
   orderCD: 0,
@@ -40,6 +41,7 @@ export function issue(s: State, key: string, id: number) {
   if (key === "aim") {
     if (id !== 0 && !s.flank[id - 1]) return false;
     s.markSide = id;
+    s.holdMain = id === 0;
     return true;
   }
   if (key === "cut") {

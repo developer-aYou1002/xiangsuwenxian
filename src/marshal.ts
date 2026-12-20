@@ -2,7 +2,7 @@ import type { State } from "./world.ts";
 import { membersOnField, moveRow } from "./formation.ts";
 import { health, allyStats, alive } from "./followers.ts";
 import { issue, marked } from "./commands.ts";
-import { elite, raid, unitRole } from "./rivals.ts";
+import { elite, raid } from "./rivals.ts";
 import { charged } from "./pressure.ts";
 import { field } from "./battlefield.ts";
 export const policy = () => ({ directives: [0, 0, 0, 0, 0], safety: 5 });
@@ -26,10 +26,11 @@ export function marshal(
   const tank = ids.reduce((a, b) => (defense(b) > defense(a) ? b : a));
   if (s.phase === 1 && deploy && !s.front[tank]) moveRow(s, tank);
   if (s.phase !== 14) return;
-  if (aim && elite(s) && marked(s) < 0) {
+  if (aim && !s.holdMain && elite(s) && marked(s) < 0) {
     const i = s.flank.findIndex(
       (v, i) =>
-        v && ["还魂师", "药师", "唤灵师", "咒师"].includes(unitRole(s, i)),
+        v &&
+        (i === 1 || (i === 0 && s.path !== 5 && !s.blockHeal && !s.poison)),
     );
     if (i >= 0) issue(s, "aim", i + 1);
   }

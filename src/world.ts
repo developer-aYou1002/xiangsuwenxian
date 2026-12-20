@@ -1,4 +1,4 @@
-import { policy, marshal, validPolicy } from "./marshal.ts";
+import { policy, marshal } from "./marshal.ts";
 import {
   commands,
   coolCommands,
@@ -396,6 +396,7 @@ export function guardHP(s: State) {
 }
 export function spawn(s: State) {
   Object.assign(s, encounter());
+  s.holdMain = false;
   s.markSide = s.coverTicks = s.coverId = s.tauntTicks = s.tauntId = 0;
   s.breach = 0;
   s.coat = 0;
