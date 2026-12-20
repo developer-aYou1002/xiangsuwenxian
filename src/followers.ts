@@ -1,3 +1,4 @@
+import { edge } from "./heirlooms.ts";
 import { loadout } from "./loot.ts";
 import type { State } from "./world.ts";
 export const professions = [
@@ -39,6 +40,7 @@ export function allyStats(s: State, i: number) {
   return {
     atk:
       kit.atk +
+      edge(s, i) +
       s.bond[i] * 2 +
       s.relic[i] * 3 +
       Math.floor(level / 2) +
@@ -50,6 +52,7 @@ export function allyStats(s: State, i: number) {
       s.bond[i] * 6,
     def:
       kit.def +
+      (s.questStep[i] === 3 ? s.personalArms[i] : 0) +
       [5, 2, 3, 3, 4, 2, 3, 3, 6, 2, 4, 3][i] +
       Math.floor(level / 3) +
       realm * 2,

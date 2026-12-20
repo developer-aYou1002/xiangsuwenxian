@@ -1,3 +1,4 @@
+import { talent } from "./heirlooms.ts";
 import { hasDark } from "./umbral.ts";
 import { exploit } from "./pressure.ts";
 import { prime } from "./infusion.ts";
@@ -104,7 +105,14 @@ export function act(
     unique.damage +
     blessing.damage +
     cast(s, i, heroMax(), enemyMax(), deer, stats.atk);
+  const extra =
+    s.questStep[i] >= 2
+      ? Math.ceil(
+          (stats.atk * talent(s, i, critical, heroMax(), enemyMax())) / 100,
+        )
+      : 0;
   const unscaled =
+    extra +
     bonus +
     assist(s, heroMax(), [id]) * (critical ? 2 : 1) +
     (critical ? storm * 9 : 0) +

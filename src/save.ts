@@ -1,3 +1,4 @@
+import { heirlooms, validHeirlooms } from "./heirlooms.ts";
 import { personal, validPersonal } from "./personal.ts";
 import { affection, validAffection } from "./affection.ts";
 import { farm, validFarm } from "./farm.ts";
@@ -201,6 +202,7 @@ export function restore(text: string): State {
     farm(),
     affection(),
     personal(),
+    heirlooms(),
     growth(),
     formation(),
     fightState(),
@@ -387,6 +389,7 @@ export function restore(text: string): State {
     !validFarm(s) ||
     !validAffection(s) ||
     !validPersonal(s) ||
+    !validHeirlooms(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

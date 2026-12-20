@@ -1,3 +1,4 @@
+import { heirlooms } from "./heirlooms.ts";
 import { personal, accompany } from "./personal.ts";
 import { affection } from "./affection.ts";
 import { farm } from "./farm.ts";
@@ -207,6 +208,7 @@ export function fresh() {
     ...farm(),
     ...affection(),
     ...personal(),
+    ...heirlooms(),
     ...growth(),
     ...formation(),
     ...fightState(),

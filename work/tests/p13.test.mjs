@@ -69,3 +69,27 @@ test("离线同行与分段推进相同", () => {
   assert.deepEqual(t, s);
   assert.equal(restore(backup(s)).questWins[0], 6);
 });
+import { talent, forgeArm, traditions } from "../../src/heirlooms.ts";
+import { allyStats } from "../../src/followers.ts";
+test("两条专武路线的属性、独立天赋和铸造上限", () => {
+  assert.equal(new Set(traditions.map((t) => t[1])).size, 12);
+  for (const branch of [2, 3]) {
+    const s = veteran();
+    assert.ok(!forgeArm(s, 0));
+    s.questStep[0] = branch;
+    s.questWins[0] = 6;
+    const before = allyStats(s, 0);
+    for (let j = 0; j < 3; j++) assert.ok(forgeArm(s, 0));
+    assert.ok(!forgeArm(s, 0));
+    const after = allyStats(s, 0);
+    assert.equal(after.atk - before.atk, branch === 2 ? 12 : 9);
+    assert.equal(after.def - before.def, branch === 2 ? 0 : 3);
+    s.attacks[0] = 3;
+    assert.equal(talent(s, 0, false, 1, 1), 120);
+    s.attacks[0] = 4;
+    assert.equal(talent(s, 0, false, 1, 1), 0);
+    assert.equal(restore(backup(s)).personalArms[0], 3);
+    s.personalArms[0] = 4;
+    assert.throws(() => restore(backup(s)));
+  }
+});

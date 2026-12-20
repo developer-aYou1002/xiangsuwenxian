@@ -98,6 +98,9 @@ try {
       await view(p, "letter13-" + width);
       await key(p, "heart0-pursue");
       assert.equal((await read(p)).questStep[0], 2);
+      for (let j = 0; j < 3; j++) await key(p, "heart0-forge");
+      assert.equal((await read(p)).personalArms[0], 3);
+      await view(p, "arms13-" + width);
       await p.close();
     }),
   );
