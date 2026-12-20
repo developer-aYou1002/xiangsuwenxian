@@ -86,6 +86,12 @@ try {
         { timeout: 14000 },
       );
       await view(p, "boss10" + width);
+      await click(p, "#settings");
+      const shake = p.locator('[data-do="shake"]');
+      const before = await shake.innerText();
+      await shake.click();
+      assert.notEqual(before, await shake.innerText());
+      await click(p, ".close");
       await p.close();
     }),
   );

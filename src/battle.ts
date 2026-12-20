@@ -1,3 +1,4 @@
+import { impact, knockout } from "./impact.ts";
 import { dropStyle, illuminate } from "./dropArt.ts";
 import { bossAura, shatter } from "./bossArt.ts";
 import { actionPose, signatureArt } from "./allyArt.ts";
@@ -78,6 +79,7 @@ export class Battle extends Phaser.Scene {
   back!: Phaser.GameObjects.Image;
   dust: Phaser.GameObjects.Rectangle[] = [];
   clock = 0;
+  shakeEnabled = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   magic!: Phaser.GameObjects.Graphics;
   skyShade!: Phaser.GameObjects.Rectangle;
   preload() {
@@ -674,6 +676,9 @@ export class Battle extends Phaser.Scene {
   }
   effect(e: Event) {
     if (!this.mob) return;
+    const hit = impact(e);
+    if (hit.crit && this.shakeEnabled && !this.state.paused)
+      this.cameras.main.shake(90, 0.003, false);
     if (
       e.type === "hit" &&
       !e.actor &&
@@ -681,13 +686,15 @@ export class Battle extends Phaser.Scene {
       this.state.charges % 4 === 0
     )
       this.spark(this.mob.x, 190, 0xff842c);
-    if (e.type === "hit") this.spark(this.mob.x - 32, 209, 0x9ffff2);
+    if (e.type === "hit")
+      this.spark(this.mob.x - 32, 209, hit.crit ? 0xffc54d : 0x9ffff2);
     const victim = e.target
       ? this.allies[this.state.team.indexOf(e.target)]?.x
       : undefined;
     if (e.type === "hurt")
       this.spark(victim ?? this.hero.x + 20, 217, 0xffb759);
     if (e.type === "finish" || e.type === "win") {
+      knockout(this, this.mob.x);
       this.reward();
       const style = dropStyle(this.state, e);
       if (style) illuminate(this, this.mob.x, style);
@@ -728,14 +735,24 @@ export class Battle extends Phaser.Scene {
         : "化解",
       {
         fontFamily: "sans-serif",
-        fontSize: e.actor ? "17px" : e.critical ? "27px" : "22px",
-        color: e.type === "hurt" ? "#ff9577" : e.actor ? "#acfff0" : "#fff2a8",
+        fontSize: hit.size + "px",
+        fontStyle: hit.crit ? "bold" : "normal",
+        color: hit.color,
         stroke: "#351e24",
         strokeThickness: 4,
       },
     );
+    if (hit.crit)
+      this.tweens.add({
+        targets: text,
+        scale: 1.23,
+        yoyo: true,
+        duration: 110,
+      });
     this.tweens.add({
       targets: text,
+      x: x + offset + (e.actor ? (e.actor % 2 ? 24 : -24) : 10),
+      ease: "Quad.out",
       y: y - (e.actor ? 40 : 60),
       alpha: 0,
       duration: 720,

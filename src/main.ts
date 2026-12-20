@@ -509,7 +509,7 @@ function bag(i: number) {
 }
 function settings() {
   popup(
-    `<h2>设置与存档</h2><p>击败三波敌群后挑战首领。败退会回到本关起点，保留战利品。点击「自动推进」可改为本关循环。</p><p>挂机时自动存档，离线最多结算 8 小时。暂停后停止收益。切换浏览器或打开另一版本前，请先导出。</p><button class="choice" data-do="numbers">伤害数字<b>${s.numbers ? "开启" : "关闭"}</b></button><button class="choice" data-do="music">五音乐曲 · 随音效开关<b>${s.music ? "开启" : "关闭"}</b></button><div class="actions"><button data-do="export">导出存档</button><button data-do="import">导入存档</button><button data-do="reset">重新开始</button></div>`,
+    `<h2>设置与存档</h2><p>击败三波敌群后挑战首领。败退会回到本关起点，保留战利品。点击「自动推进」可改为本关循环。</p><p>挂机时自动存档，离线最多结算 8 小时。暂停后停止收益。切换浏览器或打开另一版本前，请先导出。</p><button class="choice" data-do="shake">暴击震屏（本次）<b>${scene.shakeEnabled ? "开启" : "关闭"}</b></button><button class="choice" data-do="numbers">伤害数字<b>${s.numbers ? "开启" : "关闭"}</b></button><button class="choice" data-do="music">五音乐曲 · 随音效开关<b>${s.music ? "开启" : "关闭"}</b></button><div class="actions"><button data-do="export">导出存档</button><button data-do="import">导入存档</button><button data-do="reset">重新开始</button></div>`,
   );
 }
 function download() {
@@ -691,6 +691,10 @@ function action(b: HTMLButtonElement) {
       break;
     case "settings":
       return settings();
+    case "shake":
+      scene.shakeEnabled = !scene.shakeEnabled;
+      settings();
+      break;
     case "numbers":
       s.numbers = !s.numbers;
       settings();

@@ -61,3 +61,12 @@ test("光柱严格匹配实际掉落，空掉落不显示", () => {
   assert.equal(dropStyle(s, { gear }).rank, s.bag[0].grade);
   assert.equal(dropStyle(s, { loot: "青藤杖" }).name, "青藤杖");
 });
+import { impact } from "../../src/impact.ts";
+test("仅实际造成暴击伤害触发震屏", () => {
+  assert.ok(impact({ type: "hit", critical: true, amount: 1 }).crit);
+  for (const e of [
+    { type: "hit", amount: 0 },
+    { type: "hurt", amount: 35 },
+  ])
+    assert.ok(!impact({ ...e, critical: true }).crit);
+});
