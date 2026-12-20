@@ -1,3 +1,4 @@
+import { guide, objective } from "./guide.ts";
 import { halls } from "./court.ts";
 import { edicts, gates, titleOf } from "./beyond.ts";
 import { stance } from "./pressure.ts";
@@ -425,6 +426,7 @@ function render() {
     b.disabled = s.paused || s.counter || !ready(s);
     b.textContent = s.counter ? "已架招" : s.trial === 2 ? "御雷" : "反制重击";
   }
+  text("guide", "指引 · " + objective(s)[0]);
   const bar = favoritesBar(s);
   if (el("favorites").dataset.list !== bar) {
     el("favorites").innerHTML = bar;
@@ -640,6 +642,22 @@ function chooseTab(i: number) {
 function action(b: HTMLButtonElement) {
   const i = Number(b.dataset.i);
   switch (b.dataset.do || b.id) {
+    case "guide":
+      popup(guide(s), "guide");
+      return;
+    case "lessons":
+      s.skipLessons = !s.skipLessons;
+      popup(guide(s), "guide");
+      break;
+    case "locate": {
+      dialog.close();
+      if (i !== 5) s.compact = false;
+      if (i < 4) chooseTab(i);
+      const node =
+        i === 5 ? el("field") : i === 4 ? el("ascend") : el("content");
+      requestAnimationFrame(() => node.scrollIntoView({ block: "center" }));
+      break;
+    }
     case "directory":
       popup(directory(s), "directory");
       return;

@@ -1,3 +1,4 @@
+import { mentoring } from "./guide.ts";
 import { shortcuts, validPins } from "./hub.ts";
 import { policy, validPolicy } from "./marshal.ts";
 import { commands, validCommands } from "./commands.ts";
@@ -246,6 +247,7 @@ export function restore(text: string): State {
     commands(),
     policy(),
     shortcuts(),
+    mentoring(),
     { spacing: 0 },
     (({ spacing, ...legacy }) => legacy)(formation()),
     fightState(),
