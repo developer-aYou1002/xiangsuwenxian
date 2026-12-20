@@ -63,3 +63,39 @@ test("周常整组旧档迁移、非法分支拒绝、撤离清理", () => {
   finish(t, 3);
   assert.equal(restore(backup(t)).routeSeed, 0);
 });
+import { fieldForce, harmTotal, injure } from "../../src/casualties.ts";
+test("险道伤势与剩余防线带入下关，撤离不污染主线", () => {
+  const s = veteran();
+  const hp = s.hp;
+  setOut(s);
+  const atk = s.force;
+  wave(s, 1);
+  assert.equal(s.fork, 1);
+  assert.ok(harmTotal(s) >= 1);
+  const t = restore(backup(s)),
+    left = t.fort,
+    damage = fieldForce(t);
+  assert.ok(damage < atk);
+  takeRoad(t, options(t)[0]);
+  assert.equal(t.fort, left);
+  assert.equal(fieldForce(t), damage);
+  injure(t, 100);
+  assert.ok(t.injuries.every((v) => v <= 3));
+  finish(t, 3);
+  assert.equal(harmTotal(t), 0);
+  assert.equal(t.hp, hp);
+  t.injuries[0] = 1;
+  assert.throws(() => restore(backup(t)));
+});
+test("同关防线多次受击只添一次伤", () => {
+  const s = veteran();
+  setOut(s);
+  takeRoad(s, options(s)[0]);
+  s.assist = false;
+  s.march.fill(0);
+  s.force = 1;
+  for (let i = 0; i < 12; i++) tick(s);
+  assert.ok(s.fort < s.fortMax);
+  assert.equal(harmTotal(s), 1);
+  assert.ok(restore(backup(s)).lineHit);
+});

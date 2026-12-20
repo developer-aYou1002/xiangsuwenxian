@@ -1,3 +1,4 @@
+import { casualties } from "./casualties.ts";
 import { expedition } from "./expedition.ts";
 import { unison, coolUnion, fuseHit } from "./unison.ts";
 import { riding, swordHit } from "./riding.ts";
@@ -216,6 +217,7 @@ export function fresh() {
     ...labyrinth(),
     ...layout(),
     ...guild(),
+    ...casualties(),
     ...expedition(),
     ...unison(),
     ...riding(),

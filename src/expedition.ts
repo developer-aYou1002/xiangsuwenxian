@@ -1,3 +1,4 @@
+import { casualties, fieldForce, injure, woundPanel } from "./casualties.ts";
 import type { State } from "./world.ts";
 import { available, enlist, deploy, finish } from "./surge.ts";
 import { realmAt, weekOf, weekLabel } from "./season.ts";
@@ -73,6 +74,8 @@ export function takeRoad(s: State, k: number) {
 export const bountyPoints = (s: State) =>
   s.routeSteps.slice(0, s.crossed).reduce((a, k) => a + points[k], 0);
 export function clearedRoad(s: State) {
+  injure(s, Math.max(0, s.routeSteps[s.crossed] - 2));
+  s.lineHit = false;
   if (++s.crossed === 5) {
     const first = s.wonWeek < s.runWeek;
     s.wonWeek = Math.max(s.wonWeek, s.runWeek);
@@ -90,7 +93,7 @@ export function clearedRoad(s: State) {
 }
 export function clearRun(s: State) {
   s.fork = 0;
-  Object.assign(s, emptyRun());
+  Object.assign(s, emptyRun(), casualties());
 }
 export function departButton(s: State) {
   return `<p>五关择路 · 出发锁定本周秘境和队伍。每点战功通关得 ${60 * (1 + s.rank)} 铜、2 灵砂。首通另得 5 灵玉 · ${s.wonWeek >= weekOf(s) ? "本周已领" : "本周未领"}</p>
@@ -99,8 +102,8 @@ export function departButton(s: State) {
 export function camp(s: State) {
   return `<h2>${realmAt(s.runWeek).name} · 第 ${s.crossed + 1}/5 关</h2>
  <p>出发周 ${weekLabel(s.runWeek)}${s.paused ? " · 已暂停" : ""}</p>
- <article><b>防线 ${s.fort}/${s.fortMax} · 战功 ${bountyPoints(s)}</b><p>攻击 ${s.force} · 护甲 ${s.armor}</p>
- ${s.routeSteps.map((k, n) => names[k] || (n === s.crossed ? "择路" : "？")).join(" → ")}</article>
+ <article><b>防线 ${s.fort}/${s.fortMax} · 战功 ${bountyPoints(s)}</b><p>攻击 ${fieldForce(s)} · 护甲 ${s.armor}</p>
+ ${s.routeSteps.map((k, n) => names[k] || (n === s.crossed ? "择路" : "？")).join(" → ")}${woundPanel(s)}</article>
  ${options(s)
    .map(
      (k) =>

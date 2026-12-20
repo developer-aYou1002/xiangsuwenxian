@@ -1,4 +1,5 @@
 import { allyStats, health, professions } from "./followers.ts";
+import { fieldForce } from "./casualties.ts";
 import type { State } from "./world.ts";
 export function battleReadout(s: State, max: number) {
   const meter = (label: string, value: number, limit: number) =>
@@ -6,7 +7,7 @@ export function battleReadout(s: State, max: number) {
   if (s.venture)
     return (
       meter("防线", s.fort, s.fortMax) +
-      `<p>攻击 ${s.force}　护甲 ${s.armor}</p>`
+      `<p>攻击 ${fieldForce(s)}　护甲 ${s.armor}</p>`
     );
   return (
     meter("气血", s.hp, max) +

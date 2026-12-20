@@ -1,4 +1,5 @@
 import { activeRun, clearRun, clearedRoad } from "./expedition.ts";
+import { fieldForce, injure } from "./casualties.ts";
 import { grant, details, type Rewards } from "./settlement.ts";
 import { empower, protectedHill, pulseWard } from "./mountain.ts";
 import { marchEnemy } from "./layout.ts";
@@ -146,7 +147,7 @@ function strike(s: State) {
   const burst = s.blast === 65;
   if (!burst && s.clockwise % 6) return;
   for (const i of ids.slice(0, burst ? 14 : 4)) {
-    const hit = Math.ceil(s.force * (burst ? 0.85 : 1));
+    const hit = Math.ceil(fieldForce(s) * (burst ? 0.85 : 1));
     s.swarm[i] = Math.max(
       0,
       s.swarm[i] - (s.packs[i % 5] === 2 ? Math.ceil(hit / 2) : hit),
@@ -195,6 +196,10 @@ export function siegeTick(s: State) {
     if (!s.swarm[i]) continue;
     marchEnemy(s, i);
     if (!s.march[i] && (s.clockwise + i) % 10 === 0) {
+      if (activeRun(s) && !s.lineHit) {
+        injure(s, 1);
+        s.lineHit = true;
+      }
       s.fort -= Math.max(
         2,
         Math.ceil(s.mobMax * 0.22 * atkScale[s.rank]) - s.armor,
