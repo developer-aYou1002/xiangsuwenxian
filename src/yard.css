@@ -198,3 +198,17 @@ dialog:has(.yard) {
     animation: none;
   }
 }
+.grounds .site3 {
+  left: 69%;
+  top: 46%;
+}
+.grounds .sprout {
+  width: 4.7%;
+}
+.yardBody article {
+  padding: 10px 0;
+  margin-top: 8px;
+}
+.yardBody article .actions {
+  margin-top: 8px;
+}

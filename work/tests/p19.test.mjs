@@ -70,3 +70,33 @@ test("鱼塘沿用十地渔获，不能同时出售与放养，暂停冻结，�
   t.stocked[0] = 10;
   assert.throws(() => restore(backup(t)));
 });
+import { cultivate } from "../../src/herbBeds.ts";
+test("家园药田等级、三种收成、单次浇灌与独立宗门存档", () => {
+  const s = cottage();
+  assert.ok(!cultivate(s, "yardBedSow", 3));
+  expandHouse(s);
+  expandHouse(s);
+  for (let i = 0; i < 3; i++) {
+    assert.ok(
+      cultivate(s, "yardBedSow", i * 4) && !cultivate(s, "yardBedSow", i * 4),
+    );
+    assert.ok(
+      cultivate(s, "yardBedWater", i) && !cultivate(s, "yardBedWater", i),
+    );
+    assert.equal(s.bloomAt[i], 200 * (i + 1));
+    assert.ok(!cultivate(s, "yardBedPick", i));
+  }
+  const t = restore(backup(s));
+  advance(t, t.time + 60000);
+  const before = [t.herbs, t.medicine, t.dust];
+  for (let i = 0; i < 3; i++)
+    assert.ok(
+      cultivate(t, "yardBedPick", i) && !cultivate(t, "yardBedPick", i),
+    );
+  assert.deepEqual(
+    [t.herbs, t.medicine, t.dust],
+    before.map((n, i) => n + [7, 4, 6][i]),
+  );
+  assert.deepEqual(t.crop, s.crop);
+  restore(backup(t));
+});
