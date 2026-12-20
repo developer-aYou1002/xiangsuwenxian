@@ -120,6 +120,13 @@ try {
       await key(p, "lifeSky");
       await view(p, "sky" + width);
       await close();
+      await key(p, "paths");
+      if ((await read(p)).path !== 4) await key(p, "path", 4);
+      await close();
+      await life();
+      await key(p, "lifeSky");
+      assert.match(await p.locator("dialog").innerText(), /增伤 \+25%/);
+      await close();
       await p.close();
     }),
   );

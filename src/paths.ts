@@ -1,3 +1,4 @@
+import { elementBoost } from "./climate.ts";
 import { talent } from "./beasts.ts";
 import { alive } from "./followers.ts";
 import type { State } from "./world.ts";
@@ -19,7 +20,7 @@ export const pathsInfo = [
   ],
   [
     "雷修",
-    "雷链波及全体，敌人越多越强，四击一麻痹。",
+    "雷链波及全体，敌人越多越强，四击一麻痹。雨天增伤 12%，雷暴增伤 25%。",
     "追风步 · 云知月 · 苍雷 · 水灵根",
   ],
   [
@@ -34,7 +35,7 @@ export const pathsInfo = [
   ],
   [
     "冰修",
-    "三击冻结一次，下一击碎冰。可打断蓄力。",
+    "三击冻结一次，下一击碎冰。可打断蓄力。雾天增伤 12%，雪天增伤 25%。",
     "追风步 · 云知月 · 寒霜 · 水灵根",
   ],
   [
@@ -133,6 +134,14 @@ export function pathHit(
           (4 + 3 * s.pet + 3 * s.team.filter((id) => alive(s, id)).length),
       );
       break;
+  }
+  const boost = elementBoost(s);
+  if (boost) {
+    amount += Math.floor((amount * boost) / 100);
+    if (s.path === 4)
+      area += Math.floor(
+        ((area - (s.spirit === 7 ? talent(s, 6) : 0)) * boost) / 100,
+      );
   }
   return { amount, area };
 }

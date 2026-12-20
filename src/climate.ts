@@ -8,10 +8,16 @@ export const skyName = (s: State) =>
   (night(s) ? "夜" : "昼") + " · " + skies[weather(s)];
 export const until = (s: State, span: number) =>
   Math.ceil((span - (s.elapsedTicks % span)) / 10);
+export function elementBoost(s: State) {
+  const k = weather(s);
+  if (s.path === 4) return k === 2 ? 25 : k === 1 ? 12 : 0;
+  if (s.path === 7) return k === 3 ? 25 : k === 4 ? 12 : 0;
+  return 0;
+}
 export function outlook(s: State) {
   return `<article><b>${skyName(s)} · ${until(s, 600)} 秒后转${skies[(period(s) + 1) % 5]}</b>
 <p>每 60 秒换天，每 3 分钟昼夜交替。暂停冻结，离线按挂机时间推进。</p>
-<p>${until(s, 1800)} 秒后${night(s) ? "天明" : "入夜"}</p></article>
+<p>${until(s, 1800)} 秒后${night(s) ? "天明" : "入夜"}</p><p>雷修逢雨 +12%，雷暴 +25%。冰修遇雾 +12%，落雪 +25%。主角流派攻击与雷链生效。</p><b>当前天象增伤 +${elementBoost(s)}%</b></article>
 <h3>未来五段</h3>${Array.from({ length: 5 }, (_, i) => {
     const n = period(s) + i + 1;
     return `<p>${until(s, 600) + i * 60} 秒后　${n % 6 >= 3 ? "夜" : "昼"} · ${skies[n % 5]}</p>`;

@@ -69,3 +69,25 @@ test("天气与昼夜暂停、离线及读档一致", () => {
   advance(s, s.time + 3600000);
   assert.equal(period(s), 12);
 });
+import { pathHit } from "../../src/paths.ts";
+test("雷链及冰法天气增伤不影响散修", () => {
+  for (const path of [0, 4, 7]) {
+    const hit = (i) => {
+      const s = w.fresh();
+      s.path = path;
+      s.elapsedTicks = 600 * i;
+      return pathHit(s, 100, false, 100, [0, 0, 0, 0, 0, 0, 0, 0]);
+    };
+    const b = hit(0);
+    for (let i = 1; i <= 4; i++) {
+      const n =
+        path === 4
+          ? [0, 12, 25, 0, 0][i]
+          : path === 7
+            ? [0, 0, 0, 25, 12][i]
+            : 0;
+      assert.equal(hit(i).amount, Math.floor((b.amount * (100 + n)) / 100));
+      assert.equal(hit(i).area, Math.floor((b.area * (100 + n)) / 100));
+    }
+  }
+});
