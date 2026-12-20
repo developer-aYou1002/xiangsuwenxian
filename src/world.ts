@@ -1,3 +1,4 @@
+import { pond } from "./pond.ts";
 import { furnishings } from "./interior.ts";
 import { homestead } from "./yard.ts";
 import { journal } from "./warJournal.ts";
@@ -222,6 +223,7 @@ export function fresh() {
     ...labyrinth(),
     ...layout(),
     ...guild(),
+    ...pond(),
     ...furnishings(),
     ...homestead(),
     ...journal(),

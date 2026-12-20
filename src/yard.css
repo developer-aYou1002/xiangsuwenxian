@@ -158,3 +158,43 @@ dialog:has(.yard) {
   border-color: var(--gold);
   color: var(--gold);
 }
+.grounds .site2 {
+  left: 20%;
+  top: 59%;
+}
+.yardSprite {
+  display: block;
+  position: absolute;
+  width: 6%;
+  aspect-ratio: 1;
+  background: url("./art/yard/life.png") 0 0/400% 400%;
+  pointer-events: none;
+}
+.swim {
+  animation: pondSwim 7s linear infinite;
+}
+.swim1 {
+  animation-delay: -4s;
+}
+.swim2 {
+  animation-delay: -2s;
+}
+@keyframes pondSwim {
+  0% {
+    transform: translateX(-70%);
+  }
+  49% {
+    transform: translateX(85%);
+  }
+  50% {
+    transform: translateX(85%) scaleX(-1);
+  }
+  99% {
+    transform: translateX(-70%) scaleX(-1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swim {
+    animation: none;
+  }
+}

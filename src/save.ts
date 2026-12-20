@@ -1,3 +1,4 @@
+import { pond, validPond } from "./pond.ts";
 import { furnishings, validFurnishings } from "./interior.ts";
 import { homestead, validHomestead } from "./yard.ts";
 import { journal, validJournal } from "./warJournal.ts";
@@ -214,6 +215,7 @@ export function restore(text: string): State {
     labyrinth(),
     layout(),
     guild(),
+    pond(),
     furnishings(),
     homestead(),
     journal(),
@@ -362,6 +364,7 @@ export function restore(text: string): State {
                 "taxStart",
                 "counterAt",
                 "runLog",
+                "feedDue",
                 "peaceUntil",
                 "ripe",
                 "shards",
@@ -443,6 +446,7 @@ export function restore(text: string): State {
     !validJournal(s) ||
     !validHomestead(s) ||
     !validFurnishings(s) ||
+    !validPond(s) ||
     !validQuality(s) ||
     !validMix(s) ||
     !validAbsence(s) ||

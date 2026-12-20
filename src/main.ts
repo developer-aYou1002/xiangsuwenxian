@@ -120,6 +120,23 @@ function popup(html: string, section = "") {
     section === "war" && section === currentPanel && dialog.open
       ? Array.from(content.querySelectorAll("details"), (d) => d.open)
       : [];
+  if (dialog.open && section === currentPanel && section.startsWith("yard")) {
+    const template = document.createElement("template");
+    template.innerHTML = html;
+    const current = content.querySelector(".yard");
+    const updated = template.content.querySelector(".yard");
+    if (
+      current &&
+      updated &&
+      current.children.length === updated.children.length
+    ) {
+      Array.from(updated.children).forEach((part, i) => {
+        if (!part.isEqualNode(current.children[i]))
+          current.children[i].replaceWith(part);
+      });
+      return;
+    }
+  }
   currentPanel = section;
   content.innerHTML = html;
   if (open.length)
@@ -256,7 +273,7 @@ function run() {
   if (
     dialog.open &&
     currentPanel &&
-    (currentPanel === "stable"
+    (currentPanel === "stable" || currentPanel.startsWith("yard")
       ? Math.floor(s.elapsedTicks / 10) !== teamRefresh
       : currentPanel === "guild"
         ? !!s.hall && Math.floor(s.elapsedTicks / 10) !== teamRefresh
@@ -273,7 +290,9 @@ function run() {
     teamRefresh =
       currentPanel.startsWith("life") || currentPanel === "crossHome"
         ? s.elapsedTicks
-        : currentPanel === "guild" || currentPanel === "stable"
+        : currentPanel === "guild" ||
+            currentPanel === "stable" ||
+            currentPanel.startsWith("yard")
           ? Math.floor(s.elapsedTicks / 10)
           : s.time;
     const pos = dialog.scrollTop;

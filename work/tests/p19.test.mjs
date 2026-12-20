@@ -40,3 +40,33 @@ test("家具制作扣费，摆放不可覆盖，移动收纳与扩建解锁", ()
   s.placedAt[1] = 2;
   assert.throws(() => restore(backup(s)));
 });
+import { fishFarm } from "../../src/pond.ts";
+import { leisure } from "../../src/pastime.ts";
+test("鱼塘沿用十地渔获，不能同时出售与放养，暂停冻结，离线只结算一次", () => {
+  const s = cottage();
+  assert.ok(!fishFarm(s, "yardPondStock", 0));
+  leisure(s, "lifeBegin", 0);
+  advance(s, s.time + 15000);
+  assert.ok(leisure(s, "lifeTake", 0));
+  assert.ok(
+    fishFarm(s, "yardPondStock", 0) && !fishFarm(s, "yardPondStock", 0),
+  );
+  leisure(s, "lifeSell", 0);
+  assert.equal(s.fish[0], 0);
+  assert.ok(
+    fishFarm(s, "yardPondFeed", 0) && !fishFarm(s, "yardPondReturn", 0),
+  );
+  s.paused = true;
+  advance(s, s.time + 60000);
+  assert.ok(!fishFarm(s, "yardPondTake", 0));
+  const t = restore(backup(s));
+  t.paused = false;
+  advance(t, t.time + 60000);
+  const dust = t.dust;
+  assert.ok(fishFarm(t, "yardPondTake", 0) && !fishFarm(t, "yardPondTake", 0));
+  assert.equal(t.dust, dust + 1);
+  assert.ok(fishFarm(t, "yardPondReturn", 0));
+  assert.equal(t.fish[0], 1);
+  t.stocked[0] = 10;
+  assert.throws(() => restore(backup(t)));
+});

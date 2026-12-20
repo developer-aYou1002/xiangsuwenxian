@@ -13,7 +13,7 @@ export const pastime = () => ({
   fish: ten(),
   caught: ten(),
 });
-const species = [
+export const species = [
   "竹叶鲫",
   "云纹鲤",
   "乌鳞鲶",
