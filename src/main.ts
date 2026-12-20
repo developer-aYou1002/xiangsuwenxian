@@ -1,4 +1,4 @@
-import { gates, titleOf } from "./beyond.ts";
+import { edicts, gates, titleOf } from "./beyond.ts";
 import { stance } from "./pressure.ts";
 import { skyName } from "./climate.ts";
 import { canCycle, gifts, cost } from "./cycles.ts";
@@ -453,7 +453,12 @@ function render() {
     if (el("battleReadout").innerHTML !== hud)
       el("battleReadout").innerHTML = hud;
   }
-  text("battleInfo", tiers[s.rank] + " · " + elementNote(s));
+  text(
+    "battleInfo",
+    s.portal && w.boss(s)
+      ? edicts[Math.floor((s.portal - 1) / 3)]
+      : tiers[s.rank] + " · " + elementNote(s),
+  );
   text("enemyMods", modText(s));
   text("skin", (s.honor ? "「" + epithet(s) + "」" : "") + skins[skin]);
   text("pathChoice", s.path ? pathsInfo[s.path][0] : "流派");

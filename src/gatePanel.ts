@@ -1,5 +1,5 @@
 import { enterGate, travel, type State } from "./world.ts";
-import { gates, accessible, titleOf, skiesAbove } from "./beyond.ts";
+import { edicts, gates, accessible, titleOf, skiesAbove } from "./beyond.ts";
 export const door =
   '<button data-do="extra" data-key="cross" data-section="cross">跨界探索</button>';
 export function control(key: string, i: number, label: string, ok = true) {
@@ -17,7 +17,9 @@ ${skiesAbove
     (v, k) =>
       "<h3>" +
       v +
-      "</h3>" +
+      "</h3><p>" +
+      edicts[k] +
+      "。封招可阻止。</p>" +
       gates
         .slice(3 * k, 3 * k + 3)
         .map(([name, boss], n) => {

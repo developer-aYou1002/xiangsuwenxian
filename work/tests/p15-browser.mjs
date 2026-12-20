@@ -96,6 +96,8 @@ try {
       await visit();
       for (let j = 0; j < 3; j++) await win(j);
       await view(p, "spirit15-" + width);
+      await win(3);
+      assert.match(await p.locator("dialog").innerText(), /混沌天尊/);
       await p.close();
     }),
   );

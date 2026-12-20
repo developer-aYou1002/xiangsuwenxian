@@ -1,4 +1,4 @@
-import { beyond, accessible, rewardGate } from "./beyond.ts";
+import { backlash, beyond, accessible, rewardGate } from "./beyond.ts";
 import { wayfarers } from "./wayfarers.ts";
 import { forage, harvest } from "./forage.ts";
 import { auction, closeLot } from "./auction.ts";
@@ -938,7 +938,16 @@ function step(s: State, dummy = false): Event | undefined {
             s,
             affixHit(
               s,
-              shelter(s, weaken(s, gateHit(s, punish(s, rawHit)))),
+              shelter(
+                s,
+                weaken(
+                  s,
+                  gateHit(
+                    s,
+                    backlash(s, punish(s, rawHit), s.portal ? danger(s).hp : 0),
+                  ),
+                ),
+              ),
               danger(s).hp,
             ),
             true,
