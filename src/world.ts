@@ -1,3 +1,4 @@
+import { journal } from "./warJournal.ts";
 import { crests } from "./crests.ts";
 import { provisions } from "./provisions.ts";
 import { casualties } from "./casualties.ts";
@@ -219,6 +220,7 @@ export function fresh() {
     ...labyrinth(),
     ...layout(),
     ...guild(),
+    ...journal(),
     ...crests(),
     ...provisions(),
     ...casualties(),

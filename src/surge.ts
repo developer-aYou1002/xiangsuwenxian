@@ -1,5 +1,12 @@
 import { realmPulse, shell, edicts, decree } from "./season.ts";
-import { evacLoot, activeRun, clearRun, clearedRoad } from "./expedition.ts";
+import { recordRun } from "./warJournal.ts";
+import {
+  bountyPoints,
+  evacLoot,
+  activeRun,
+  clearRun,
+  clearedRoad,
+} from "./expedition.ts";
 import { fieldForce, injure } from "./casualties.ts";
 import { grant, details, type Rewards } from "./settlement.ts";
 import { empower, protectedHill, pulseWard } from "./mountain.ts";
@@ -120,7 +127,10 @@ export function surge(s: State, n: number) {
 export function finish(s: State, result: number, rewards: Rewards = {}) {
   if (!s.venture) return;
   grant(s, activeRun(s) && result === 3 ? evacLoot(s) : rewards);
-  if (activeRun(s)) clearRun(s);
+  if (activeRun(s)) {
+    recordRun(s, result, bountyPoints(s));
+    clearRun(s);
+  }
   if (s.venture === 6) clearPath(s);
   s.guardWave = s.wardens = 0;
   s.depth = 0;
@@ -159,6 +169,7 @@ function strike(s: State) {
 export function siegeTick(s: State) {
   if (s.fork) return;
   s.clockwise++;
+  if (activeRun(s)) s.expeditionTime++;
   pulseWard(s);
   if (s.assist && s.clockwise % 10 === 0) {
     if (!s.blast) castOrder(s, false);

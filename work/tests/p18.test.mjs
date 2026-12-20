@@ -199,3 +199,24 @@ test("外观按出发周解锁，重复通关不重复计数，换周保留且�
   s.wornCrest = (id % 4) + 1;
   assert.throws(() => restore(backup(s)));
 });
+import { journalPage } from "../../src/warJournal.ts";
+test("战册仅计战斗时间，滚动保留十条，首通与个人纪录持久化", () => {
+  const s = veteran();
+  setOut(s);
+  for (let i = 0; i < 100; i++) tick(s);
+  assert.equal(s.expeditionTime, 0);
+  for (let i = 0; i < 5; i++) wave(s);
+  const best = s.bestMerit,
+    fast = s.swiftest;
+  assert.ok(best > 0 && fast > 0);
+  assert.match(journalPage(s), /首通灵玉/);
+  for (let i = 0; i < 11; i++) {
+    setOut(s);
+    finish(s, 3);
+  }
+  assert.equal(journalPage(s).match(/<article>/g).length, 10);
+  assert.equal(restore(backup(s)).swiftest, fast);
+  assert.equal(s.bestMerit, best);
+  s.runLog[6]++;
+  assert.throws(() => restore(backup(s)));
+});

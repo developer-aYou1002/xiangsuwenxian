@@ -1,3 +1,4 @@
+import { journal, validJournal } from "./warJournal.ts";
 import { crests, validCrests } from "./crests.ts";
 import { provisions, validProvisions } from "./provisions.ts";
 import { casualties, validCasualties } from "./casualties.ts";
@@ -211,6 +212,7 @@ export function restore(text: string): State {
     labyrinth(),
     layout(),
     guild(),
+    journal(),
     crests(),
     provisions(),
     casualties(),
@@ -355,6 +357,7 @@ export function restore(text: string): State {
                 "assignUntil",
                 "taxStart",
                 "counterAt",
+                "runLog",
                 "peaceUntil",
                 "ripe",
                 "shards",
@@ -433,6 +436,7 @@ export function restore(text: string): State {
     !validCasualties(s) ||
     !validProvisions(s) ||
     !validCrests(s) ||
+    !validJournal(s) ||
     !validQuality(s) ||
     !validMix(s) ||
     !validAbsence(s) ||

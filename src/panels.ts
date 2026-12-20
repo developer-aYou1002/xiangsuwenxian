@@ -31,6 +31,7 @@ import { bonusTiers } from "./twins.ts";
 import { elementNote, phases } from "./elements.ts";
 import { tiers, rates, change } from "./difficulty.ts";
 import { travel } from "./world.ts";
+import { journalPage } from "./warJournal.ts";
 import { wearCrest, crestPanel } from "./crests.ts";
 import { follow } from "./riding.ts";
 import { nurseryPage } from "./nursery.ts";
@@ -233,6 +234,7 @@ ${["诛魔阵 +18% 攻", "御雷阵 +20% 血"].map((n, j) => button("rite", j + 
 }`;
 }
 export function panel(s: State, key: string, i: number) {
+  if (key === "weeklyLog") return journalPage(s);
   if (key.startsWith("stable")) return nurseryPage(s, key, i);
   if (key.startsWith("cross")) return gatePanel(s, key, i);
   if (key.startsWith("heart")) return book(s, key);

@@ -112,7 +112,7 @@ export function clearRun(s: State) {
 export function departButton(s: State) {
   const id = weekOf(s) % 4;
   return `<p>${badge(id)}限定背饰 · ${crestNames[id]} · ${s.crestsWon[id] ? "已解锁" : "通关后在衣阁佩戴"}</p><p>五关择路 · 出发锁定本周秘境和队伍。每点战功通关得 ${60 * (1 + s.rank)} 铜、2 灵砂。首通另得 5 灵玉 · ${s.wonWeek >= weekOf(s) ? "本周已领" : "本周未领"}</p>
- <button data-do="extra" data-key="weeklyStart" data-section="adventures" ${available(s) && weekOf(s) > 0 ? "" : "disabled"}>开启远征</button>`;
+ <button data-do="extra" data-key="weeklyStart" data-section="adventures" ${available(s) && weekOf(s) > 0 ? "" : "disabled"}>开启远征</button> <button data-do="extra" data-key="weeklyLog" data-section="weeklyLog">远征战册</button>`;
 }
 export function camp(s: State) {
   return `<h2>${realmAt(s.runWeek).name} · 第 ${s.crossed + 1}/5 关</h2>
