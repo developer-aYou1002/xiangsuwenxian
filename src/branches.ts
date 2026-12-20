@@ -1,0 +1,108 @@
+import type { State } from "./world.ts";
+export const branches = () => ({ nodes: Array<number>(24).fill(0) });
+export const validBranches = (s: State) => s.nodes.every((n) => n <= 3);
+export const routes = [
+  ["御剑", "三击追剑 +35%"],
+  ["暴击", "暴击追伤 +24%"],
+  ["万剑", "剑气群伤 +15%"],
+  ["反伤", "反震伤害 +60%"],
+  ["不灭", "低于半血每击恢复 2% 气血"],
+  ["重拳", "每四击重拳 +65%"],
+  ["吸血", "每击回复基础伤害的 6%"],
+  ["残血", "每损失一成血增伤 3%"],
+  ["献祭", "献出剩余气血 2%，增伤 18%"],
+  ["连锁", "雷链群伤 +22%"],
+  ["天雷", "每四击落雷 +70%"],
+  ["麻痹", "麻痹时追加群伤 45%"],
+  ["剧毒", "额外叠毒 3 层"],
+  ["毒爆", "引爆时增伤 48%"],
+  ["瘟疫", "溅射两倍毒层伤害"],
+  ["灼烧", "每层灼烧增伤 5%"],
+  ["爆裂", "每四击群伤 +65%"],
+  ["涅槃", "半血以下每四击回复 10% 气血"],
+  ["永冻", "冻结时追加 30% 群伤"],
+  ["碎冰", "碎冰时增伤 60%"],
+  ["冰盾", "冻结时获得基础伤害 18% 的盾"],
+  ["灵兽军团", "每名出战道友群伤 +5%"],
+  ["神兽", "每级灵狐增伤 3%，最高 18%"],
+  ["合体", "携灵兽时增伤 10%、回气 2"],
+];
+export const branch = (s: State, k: number) =>
+  s.nodes[(s.path - 1) * 3 + k] || 0;
+export function develop(s: State, base: number, crit: boolean, max: number) {
+  const a = branch(s, 0),
+    b = branch(s, 1),
+    c = branch(s, 2),
+    n = s.charges;
+  let hit = 0,
+    area = 0;
+  const bonus = (percent: number) => Math.ceil((base * percent) / 100);
+  const heal = (v: number) => {
+    s.hp = Math.min(max, s.hp + Math.ceil(v));
+  };
+  switch (s.path) {
+    case 1:
+      hit = bonus((n % 3 ? 0 : 35 * a) + (crit ? 24 * b : 0));
+      area = bonus(15 * c);
+      break;
+    case 2:
+      hit = Math.ceil(s.rebound * 0.6 * a) + bonus(n % 4 ? 0 : 65 * c);
+      if (s.hp * 2 < max) heal(max * b * 0.02);
+      break;
+    case 3:
+      hit = bonus(3 * b * Math.floor((10 * (max - s.hp)) / max) + 18 * c);
+      s.hp -= Math.floor(s.hp * 0.02 * c);
+      heal(base * a * 0.06);
+      break;
+    case 4:
+      area = bonus(22 * a + (n % 4 ? 0 : 45 * c));
+      hit = bonus(n % 4 ? 0 : 70 * b);
+      break;
+    case 5:
+      s.poison = Math.min(60, s.poison + a * 3);
+      hit = bonus(n % 3 ? 0 : 48 * b);
+      area = s.poison * 2 * c;
+      break;
+    case 6:
+      hit = bonus((n % 4 || 4) * 5 * a);
+      if (n % 4 === 0) {
+        area = bonus(65 * b);
+        if (s.hp * 2 < max) heal(max * c * 0.1);
+      }
+      break;
+    case 7:
+      if (n % 3 === 0) {
+        area = bonus(30 * a);
+        s.barrier = Math.min(200, s.barrier + bonus(18 * c));
+      }
+      if (n > 1 && n % 3 === 1) hit = bonus(60 * b);
+      break;
+    case 8:
+      area = bonus(s.team.filter(Boolean).length * 5 * a);
+      hit = bonus(Math.min(18, s.pet * 3) * b + (s.spirit ? 10 * c : 0));
+      if (s.spirit) s.inner = Math.min(100, s.inner + 2 * c);
+      break;
+  }
+  return { hit, area };
+}
+export const control = (key: string, i: number, label: string, on = true) =>
+  `<button data-do="extra" data-key="${key}" data-i="${i}" ${on ? "" : "disabled"}>${label}</button>`;
+export function studio(s: State, key: string, i: number) {
+  return (
+    `<h2>流派研修</h2><div class="actions">${control("paths", 0, "返回流派")}</div>` +
+    tree(s)
+  );
+}
+function tree(s: State) {
+  if (!s.path) return "<p>请先切换至八种流派之一。</p>";
+  return (
+    "<p>三条路线各有三阶。下列效果为每阶增量，伤害按出手基础值计算。</p>" +
+    routes
+      .slice((s.path - 1) * 3, s.path * 3)
+      .map(
+        ([name, note], k) =>
+          `<article><b>${name}　${branch(s, k)}/3</b><p>${note}</p></article>`,
+      )
+      .join("")
+  );
+}

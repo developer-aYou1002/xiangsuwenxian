@@ -1,3 +1,4 @@
+import { branches } from "./branches.ts";
 import { peddler } from "./peddler.ts";
 import { moon, moonStart, canHunt, moonLoot } from "./moon.ts";
 import { smith, implementBonus } from "./smith.ts";
@@ -174,6 +175,7 @@ export function fresh() {
     ...smith(),
     ...moon(),
     ...peddler(),
+    ...branches(),
     ...growth(),
     ...formation(),
     ...fightState(),

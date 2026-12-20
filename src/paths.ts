@@ -1,3 +1,4 @@
+import { develop } from "./branches.ts";
 import { elementBoost } from "./climate.ts";
 import { talent } from "./beasts.ts";
 import { alive } from "./followers.ts";
@@ -96,6 +97,9 @@ export function pathHit(
   const n = (s.charges = (s.charges % 60) + 1);
   const power = 0.4 + 0.28 * resonance(s, s.path, sets);
   const bonus = (ratio: number) => Math.ceil(power * base * ratio);
+  const add = develop(s, base, crit, max);
+  amount += add.hit;
+  area += add.area;
   switch (s.path) {
     case 1:
       if (crit || n % 3 === 0) amount += bonus(0.35);

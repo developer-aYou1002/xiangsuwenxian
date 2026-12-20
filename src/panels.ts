@@ -1,3 +1,4 @@
+import { studio } from "./branches.ts";
 import { living } from "./pastime.ts";
 import { chronicle } from "./chronicle.ts";
 import { selectBlade, colors } from "./blades.ts";
@@ -389,6 +390,7 @@ export function panel(s: State, key: string, i: number) {
     category = 0;
     return stash(s);
   }
+  if (key.startsWith("study")) return studio(s, key, i);
   if (key === "paths" || key === "path") {
     if (key === "path") switchPath(s, i);
     return pathPanel(s);
@@ -603,7 +605,8 @@ ${gearPanel(s, g, on)}<div class="actions">${button("don", g.id, on ? "卸下" :
 }
 function pathPanel(s: State) {
   return (
-    "<h2>修行流派</h2><p>可随时免费更换，切换清空连招。每项契合增强流派效果，最多四项。首领变招后受控普攻仍有半伤，重斩可完全打断。</p>" +
+    `<h2>修行流派</h2><div class="actions"><button data-do="extra" data-key="study" data-section="study">流派研修</button></div>` +
+    "<p>可随时免费更换，切换清空连招。每项契合增强流派效果，最多四项。首领变招后受控普攻仍有半伤，重斩可完全打断。</p>" +
     pathsInfo
       .map(
         ([name, detail, link], i) =>
