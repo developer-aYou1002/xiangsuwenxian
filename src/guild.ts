@@ -1,3 +1,4 @@
+import { drill, school } from "./regiment.ts";
 import { council } from "./council.ts";
 import { defend, wardPanel } from "./mountain.ts";
 import { tend, production } from "./garden.ts";
@@ -63,7 +64,8 @@ export function manageGuild(s: State, action: string, i: number, name = "") {
     page = i;
     return true;
   }
-  if (defend(s, action, i) || tend(s, action, i)) return true;
+  if (drill(s, action, i) || defend(s, action, i) || tend(s, action, i))
+    return true;
   if (
     action === "expand" &&
     s.hall < 5 &&
@@ -125,13 +127,13 @@ export function hallPanel(s: State) {
   return (
     header +
     `<div class="actions">${guildButton("expand", 0, s.hall === 5 ? "大殿已满级" : "扩建 · " + price(s) + " 铜，需声望 " + need(s), s.hall < 5 && s.renown >= need(s) && s.gold >= price(s))}${guildButton("recruit", 0, s.followers === capacity(s) ? "满员" : "招募 · " + cost(s) + " 铜", s.followers < capacity(s) && s.gold >= cost(s))}</div>
- <p>每次交差增加 1～3 声望，熟练上限 9，擅长的路线产量翻倍。扩建大殿增加弟子名额。</p>
+ <p>每次交差增加 1～3 声望，熟练上限 9，擅长的路线产量翻倍。扩建大殿增加名额与修习上限。每 3 熟练额外算 1 阶。锐士增攻、盾卫增甲、工匠兼顾攻防。差遣时不参战，守山时不能修习或转职。</p>
  ${names
    .slice(0, s.followers)
    .map((n, i) => {
      const j = s.assignment[i] - 1,
        t = Math.max(0, Math.ceil((s.assignUntil[i] - s.elapsedTicks) / 10));
-     return `<article><b>${n}</b> · 熟练 ${s.trainingDays[i]} · 擅长${posts[i % 3]}
+     return `<article><b>${n}</b> · 熟练 ${s.trainingDays[i]} · 擅长${posts[i % 3]}${school(s, i)}
  ${j < 0 ? "" : `<p>${posts[j]} · ${yields[j]} +${income(s, i, j)} · ${t ? t + " 秒" : "已归来"}</p>`}
  <div class="actions">${j < 0 ? posts.map((post, k) => guildButton("send", 3 * i + k, post + " " + spans[k] + "秒 · " + income(s, i, k) + yields[k])).join("") : guildButton(t ? "recall" : "report", i, t ? "提前召回 · 无收益" : "领取")}</div></article>`;
    })

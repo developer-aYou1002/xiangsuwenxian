@@ -1,3 +1,4 @@
+import { regiment } from "./regiment.ts";
 import { quality as graphicsOptions } from "./quality.ts";
 import { mixer } from "./soundscape.ts";
 import { absence } from "./away.ts";
@@ -206,6 +207,7 @@ export function fresh() {
     ...labyrinth(),
     ...layout(),
     ...guild(),
+    ...regiment(),
     ...garden(),
     ...mountain(),
     ...settlement(),

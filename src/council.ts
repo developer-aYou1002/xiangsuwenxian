@@ -6,6 +6,7 @@ export function standings(s: State) {
   const home =
     s.hall * 24 +
     s.followers * 6 +
+    s.drillLevel.reduce((a, b) => a + b * 2, 0) +
     s.rampart * 8 +
     Math.min(50, s.renown) +
     Math.min(20, s.defenses * 2);
@@ -17,6 +18,6 @@ export function standings(s: State) {
 export function council(s: State) {
   const list = standings(s);
   return `<h3>九州势力榜 · 第 ${list.findIndex((v) => !v.id) + 1} 名</h3>
- <p>本地江湖 · 大殿每级 24，弟子每人 6，阵阶每级 8，声望最多 50，守山每胜 2（上限 20）。其他宗门每修行 180 秒增长 1，最多 40。</p>
+ <p>本地江湖 · 大殿每级 24，弟子每人 6、兵阶每级 2，阵阶每级 8，声望最多 50，守山每胜 2（上限 20）。其他宗门每修行 180 秒增长 1，最多 40。</p>
  ${list.map(({ id, power }, i) => `<div class="choice"><span>${i + 1}　${houseName(s, id)}</span><b>势力 ${power}</b></div>`).join("")}`;
 }

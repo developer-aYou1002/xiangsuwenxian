@@ -24,3 +24,25 @@ test("立宗后开放战堂，势力随建设与修行变化", () => {
   s.elapsedTicks += 1800;
   assert.equal(standings(restore(backup(s)))[0].power, before + 1);
 });
+import { army } from "../../src/regiment.ts";
+test("兵种训练、转职、派出排除与存档边界", () => {
+  const s = founded();
+  assert.ok(act(s, "recruit", 0));
+  assert.ok(act(s, "branch", 0));
+  assert.equal(army(s).attack, 3);
+  assert.ok(!act(s, "drill", 0));
+  s.renown = 4;
+  act(s, "expand", 0);
+  assert.ok(act(s, "drill", 0));
+  act(s, "branch", 1);
+  assert.equal(army(s).armor, 4);
+  act(s, "send", 0);
+  assert.ok(!act(s, "branch", 2));
+  assert.equal(army(s).armor, 0);
+  assert.deepEqual(restore(backup(s)).drillLevel, s.drillLevel);
+  s.corps[2] = 3;
+  assert.throws(() => restore(backup(s)));
+  delete s.corps;
+  delete s.drillLevel;
+  assert.equal(restore(backup(s)).corps[0], 0);
+});

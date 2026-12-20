@@ -1,3 +1,4 @@
+import { regiment, validRegiment } from "./regiment.ts";
 import { quality, validQuality } from "./quality.ts";
 import { mixer, validMix } from "./soundscape.ts";
 import { absence, validAbsence } from "./away.ts";
@@ -198,6 +199,7 @@ export function restore(text: string): State {
     labyrinth(),
     layout(),
     guild(),
+    regiment(),
     garden(),
     mountain(),
     settlement(),
@@ -389,6 +391,7 @@ export function restore(text: string): State {
       throw Error("存档数据异常");
   }
   if (
+    !validRegiment(s) ||
     !validQuality(s) ||
     !validMix(s) ||
     !validAbsence(s) ||
