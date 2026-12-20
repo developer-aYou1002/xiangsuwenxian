@@ -6,6 +6,8 @@ const plans = [
   { name: "玄木甲", stat: "防御", value: 2, cost: [3, 2, 4, 0] },
   { name: "养心佩", stat: "气血", value: 25, cost: [1, 4, 2, 2] },
 ];
+export const implementBonus = (s: State, i: number) =>
+  s.implementsRank[i] * plans[i].value;
 const stocks = (s: State) => [
   s.ore,
   s.herbs,
@@ -32,7 +34,7 @@ export function smelt(s: State, i: number) {
     left -= use;
   }
   s.implementsRank[i]++;
-  if (i === 2) s.hp += plans[i].value;
+  if (i === 2 && s.hp) s.hp += plans[i].value;
   return true;
 }
 const list = (counts: number[]) =>

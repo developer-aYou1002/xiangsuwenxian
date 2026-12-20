@@ -84,6 +84,7 @@ export class Battle extends Phaser.Scene {
   back!: Phaser.GameObjects.Image;
   dust: Phaser.GameObjects.Rectangle[] = [];
   clock = 0;
+  readonly reducedSky = matchMedia("(prefers-reduced-motion: reduce)").matches;
   shakeEnabled = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   magic!: Phaser.GameObjects.Graphics;
   weatherLayer!: Phaser.GameObjects.Graphics;
@@ -183,7 +184,7 @@ export class Battle extends Phaser.Scene {
       [0, 0.24, 0.38, 0.18, 0.24][weather(s)],
     );
 
-    paintSky(s, this.weatherLayer, this.clock);
+    paintSky(s, this.weatherLayer, this.reducedSky ? 900 : this.clock);
     const rain = [1, 2].includes(weather(s));
 
     this.dust.forEach((a, i) => {

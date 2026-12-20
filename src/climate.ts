@@ -31,8 +31,7 @@ export function paintSky(s: State, g: Phaser.GameObjects.Graphics, t: number) {
   if (dark)
     for (let i = 0; i < 32; i++)
       g.fillStyle(0xfffadb, 0.8).fillRect((i * 197) % 960, (i * 71) % 96, 3, 3);
-  g.fillStyle(dark ? 0xe7faff : 0xffdc89, 0.84).fillCircle(220, 56, 18);
-  if (dark) g.fillStyle(0x23325c).fillCircle(227, 50, 15);
+  // 场景原画已有日月，动态层只改变光照和星空。
   if (k === 2 && t % 4500 < 720) {
     const x = 300 + ((Math.floor(t / 4500) * 257) % 480);
     g.lineStyle(4, 0xc5faff, 0.9 * (1 - (t % 4500) / 720))

@@ -135,3 +135,69 @@ test("云商拒绝赊购、过期订单、跨档重复和离场交易", () => {
   assert.ok(trade(t, code()));
   restore(backup(t));
 });
+test("十个区域均可垂钓、入册、出售且不会改变战场", () => {
+  const s = w.fresh();
+  for (let i = 0; i < 10; i++) {
+    if (i) s.conquests[i - 1] = 1;
+    assert.ok(leisure(s, "lifeBank", i));
+    assert.ok(leisure(s, "lifeBegin", 0));
+    advance(s, s.time + 15000);
+    const stage = s.stage;
+    assert.ok(leisure(s, "lifeTake", 0));
+    assert.equal(s.fish[i], 2 + Math.floor(i / 3));
+    assert.ok(leisure(s, "lifeSell", i));
+    assert.equal(s.stage, stage);
+    assert.equal(s.region, 0);
+  }
+  assert.equal(restore(backup(s)).caught.filter(Boolean).length, 10);
+});
+test("旧档自动补齐生活数据，损坏的库存、等级、夜猎与商人记录被拒绝", () => {
+  const s = veteran();
+  assert.equal(s.caught.length, 10);
+  assert.equal(s.visitStamp, 0);
+  for (const patch of [
+    { bank: 10 },
+    { outing: 1, dueAt: s.elapsedTicks + 151 },
+    { fish: Array(10).fill(5) },
+    { implementsRank: [6, 0, 0] },
+    { nightRun: 1 },
+    { purchases: [1, 0, 0] },
+    { visitStamp: 200000 },
+  ]) {
+    assert.throws(() => restore(backup({ ...s, ...patch })));
+  }
+});
+test("离线八小时后只领取一次采集，商人刷新并保持昼夜一致", () => {
+  const s = veteran();
+  s.paused = false;
+  assert.ok(leisure(s, "lifeBegin", 3));
+  const start = s.elapsedTicks;
+  const copy = restore(backup(s));
+  const before = copy.timber;
+  advance(copy, copy.time + 9 * 3600000);
+  assert.equal(copy.elapsedTicks, start + 288000);
+  assert.equal(weather(copy), weather(s));
+  assert.equal(night(copy), night(s));
+  assert.ok(leisure(copy, "lifeTake", 0));
+  assert.equal(copy.timber, before + 5);
+  assert.ok(!leisure(copy, "lifeTake", 0));
+  advance(copy, copy.time + (1200 - (copy.elapsedTicks % 1200)) * 100);
+  const order = (Math.floor(copy.elapsedTicks / 1200) + 1) * 3;
+  assert.ok(!trade(copy, order - 3));
+  assert.ok(trade(copy, order));
+  restore(backup(copy));
+});
+test("夜间追猎同一夜不能重复结算，也不推进试炼塔或无尽塔", () => {
+  const s = veteran();
+  s.paused = false;
+  advance(s, s.time + (3600 - (s.elapsedTicks % 3600) + 1800) * 100);
+  const floor = s.tower,
+    peak = s.peak;
+  assert.ok(w.moonGate(s));
+  advance(s, s.time + 75000);
+  assert.equal(s.moonWins, 1);
+  assert.equal(s.tower, floor);
+  assert.equal(s.peak, peak);
+  assert.ok(night(s));
+  assert.ok(!w.moonGate(s));
+});

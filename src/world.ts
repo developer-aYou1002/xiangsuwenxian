@@ -1,6 +1,6 @@
 import { peddler } from "./peddler.ts";
 import { moon, moonStart, canHunt, moonLoot } from "./moon.ts";
-import { smith } from "./smith.ts";
+import { smith, implementBonus } from "./smith.ts";
 import { pastime } from "./pastime.ts";
 import { cycles, canCycle, gifts } from "./cycles.ts";
 import { raidEnd, raidStart, invasion } from "./invasion.ts";
@@ -216,7 +216,7 @@ export function stats(s: State) {
     atk:
       10 +
       kit.atk +
-      s.implementsRank[0] * 4 +
+      implementBonus(s, 0) +
       s.talents[0] * 5 +
       boon(s, 0) +
       seals[0] +
@@ -232,14 +232,14 @@ export function stats(s: State) {
       100 +
       seals[1] +
       traits(s).life +
-      s.implementsRank[2] * 25 +
+      implementBonus(s, 2) +
       s.talents[2] * 30 +
       s.level * 30 +
       armor * 18 +
       s.skill[1] * 20,
     def:
       kit.def +
-      s.implementsRank[1] * 2 +
+      implementBonus(s, 1) +
       s.talents[1] * 3 +
       boon(s, 1) +
       seals[2] +

@@ -151,6 +151,27 @@ try {
       await p.close();
     }),
   );
+  // 新档从青竹村起步，保持战斗运行并让山野页自行刷新。
+  const fresh = await open(390, 844);
+  await key(fresh, "life");
+  for (const job of [0, 1, 1, 2, 3]) {
+    await key(fresh, "lifeBegin", job);
+    assert.ok(await fresh.locator('[data-key="lifeTake"]').isDisabled());
+    await skip(fresh, 16);
+    await key(fresh, "lifeTake", 0);
+  }
+  await key(fresh, "lifeForge");
+  await key(fresh, "lifeSmelt", 0);
+  const forged = await read(fresh);
+  assert.equal(forged.implementsRank[0], 1);
+  assert.equal(forged.fish[0], 1);
+  assert.equal(forged.caught[0], 2);
+  assert.equal(forged.timber, 3);
+  await view(fresh, "starter9");
+  await fresh.reload();
+  await fresh.waitForSelector("canvas");
+  assert.equal((await read(fresh)).implementsRank[0], 1);
+  await fresh.close();
   assert.deepEqual(errors, []);
   console.log("P9 Chrome OK");
 } finally {
