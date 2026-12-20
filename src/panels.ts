@@ -198,7 +198,7 @@ function beastPanel(s: State) {
  <p>${foes[i]} · 第 ${locations} 关 · ${guardian(i) ? "幼兽" : "灵卵"} × ${s.eggs[i]}<br>${talents[i]}${owned ? " +" + talent(s, i) + " · 资质 " + s.aptitude[i] + " · 血脉 " + s.blood[i] : ""}</p>
  <div class="actions">${guardian(i) ? "" : button("trap", i, s.trap === i + 1 ? "捕捉中" : "布网 · 2 草", !s.trap && s.herbs >= 2)}
  ${button("hatch", i, (guardian(i) ? "育幼" : "孵化") + " · 3 草", s.eggs[i] > 0 && s.herbs >= 3)}
- ${owned ? button("follow", i, active ? "召回" : "随行") + button("evolve", i, r === 2 ? "已化形" : "进化 · 血脉 " + (1 + r * 2) + " · " + 5 * (r + 1) + " 铁", r < 2 && s.blood[i] >= 1 + r * 2 && s.ore >= 5 * (r + 1)) : ""}</div></article>`;
+ ${owned ? button("follow", i, s.uniteTicks ? "合体中" : active ? "召回" : "随行", !s.uniteTicks) + button("evolve", i, r === 2 ? "已化形" : "进化 · 血脉 " + (1 + r * 2) + " · " + 5 * (r + 1) + " 铁", r < 2 && s.blood[i] >= 1 + r * 2 && s.ore >= 5 * (r + 1)) : ""}</div></article>`;
    })
    .join(
      "",

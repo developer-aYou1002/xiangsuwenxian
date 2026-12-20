@@ -718,7 +718,24 @@ export class Battle extends Phaser.Scene {
     // 装备品阶随角色显示，功法层数改变杖气的重数。
     const [weapon, armor, jewel] = s.worn;
     const colors = [0xb4ffed, 0x79ffa8, 0x89d5ff, 0xffd479];
-    if (s.spirit && !this.steed.visible)
+    if (s.uniteTicks) {
+      const cx = this.hero.x,
+        cy = this.hero.y - 50;
+      const color = s.mutation[s.spirit - 1]
+        ? shades[s.variantKind[s.spirit - 1]]
+        : 0xffdb78;
+      g.lineStyle(2, color, 0.8).strokeEllipse(cx, cy, 105, 118);
+      for (let j = 0; j < 6; j++) {
+        const angle = (j * Math.PI) / 3 + this.clock / 400;
+        g.fillStyle(color).fillRect(
+          Math.round(cx + 53 * Math.cos(angle)) - 3,
+          Math.round(cy + 59 * Math.sin(angle)) - 3,
+          6,
+          6,
+        );
+      }
+      drawBeast(g, s, cx, cy - 61);
+    } else if (s.spirit && !this.steed.visible)
       drawBeast(
         g,
         s,

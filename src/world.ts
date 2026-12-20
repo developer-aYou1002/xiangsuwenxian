@@ -1,3 +1,4 @@
+import { unison, coolUnion, fuseHit } from "./unison.ts";
 import { riding, swordHit } from "./riding.ts";
 import { lineage } from "./beasts.ts";
 import { variants } from "./variants.ts";
@@ -215,6 +216,7 @@ export function fresh() {
     ...labyrinth(),
     ...layout(),
     ...guild(),
+    ...unison(),
     ...riding(),
     ...lineage(),
     ...variants(),
@@ -818,6 +820,7 @@ function reward(s: State): Event {
   return msg;
 }
 function clockStep(s: State) {
+  if (s.uniteCD) coolUnion(s);
   s.elapsedTicks++;
   if (s.warWins && s.counterAt.some((t) => t && t <= s.elapsedTicks))
     retaliate(s);
@@ -912,6 +915,7 @@ function step(s: State, dummy = false): Event | undefined {
       (boss(s) ? general * 6 + kit.pierce : 0);
     const blessing = pulse(s, 0, hero.hp);
     const base =
+      fuseHit(s, hero.atk, hero.hp) +
       swordHit(s, hero.atk) +
       incarnate(s, hero.atk) +
       active +

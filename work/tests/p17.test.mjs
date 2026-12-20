@@ -135,3 +135,28 @@ test("御剑炼气解锁、每三击追击、与骑乘互斥且轮回保留", ()
   ride(s, 0);
   assert.equal(swordHit(s, 100), 0);
 });
+import { unite, fuseHit } from "../../src/unison.ts";
+test("化形手动合体、攻疗、禁换、冷却存档与自动合体", () => {
+  const s = pair();
+  assert.ok(!unite(s));
+  s.blood[0] = 3;
+  s.evolution[0] = 2;
+  assert.ok(unite(s) && !unite(s) && !follow(s, 1));
+  s.hp = 10;
+  assert.ok(fuseHit(s, 100, 200) > 25 && s.hp > 10);
+  s.paused = true;
+  tick(s);
+  assert.equal(s.uniteTicks, 80);
+  s.paused = false;
+  for (let i = 0; i < 80; i++) tick(s);
+  assert.equal(s.uniteTicks, 0);
+  assert.equal(restore(backup(s)).uniteCD, 220);
+  for (let i = 0; i < 220; i++) tick(s);
+  s.autoUnite = true;
+  s.hp = 40;
+  s.wave = 0;
+  assert.ok(fuseHit(s, 100, 100) > 0);
+  assert.equal(s.unionsCast, 2);
+  s.uniteCD = 0;
+  assert.throws(() => restore(backup(s)));
+});

@@ -1,3 +1,4 @@
+import { unison, validUnison } from "./unison.ts";
 import { riding, validRiding } from "./riding.ts";
 import { lineage, validLineage } from "./beasts.ts";
 import { variants, validVariants } from "./variants.ts";
@@ -207,6 +208,7 @@ export function restore(text: string): State {
     labyrinth(),
     layout(),
     guild(),
+    unison(),
     riding(),
     lineage(),
     variants(),
@@ -419,6 +421,7 @@ export function restore(text: string): State {
     !validVariants(s) ||
     !validLineage(s) ||
     !validRiding(s) ||
+    !validUnison(s) ||
     !validQuality(s) ||
     !validMix(s) ||
     !validAbsence(s) ||

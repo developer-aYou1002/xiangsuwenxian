@@ -1,3 +1,4 @@
+import { unite, canUnite, transformed, unionLabel } from "./unison.ts";
 import { qualityPanel } from "./quality.ts";
 import { play, theme, phrase, soundSettings } from "./soundscape.ts";
 import {
@@ -464,6 +465,10 @@ function render() {
   el("field").classList.toggle("squad", s.team.some(Boolean) || !!s.twin);
   el("field").classList.toggle("dual", !!s.twin);
   const skin = look(s) - 1;
+  const fusion = el("unite") as HTMLButtonElement;
+  fusion.hidden = !transformed(s);
+  fusion.disabled = !canUnite(s);
+  text("unite", unionLabel(s));
   text("autoCast", s.autoCast ? "自动施法 ✓" : "手动施法");
   techniques.forEach((name, i) => {
     const b = el("cast" + i) as HTMLButtonElement;
@@ -833,6 +838,9 @@ function action(b: HTMLButtonElement) {
           if (s.venture) el("field").scrollIntoView({ block: "center" });
         }
       }
+      break;
+    case "unite":
+      unite(s);
       break;
     case "cast":
       queue(s, i);

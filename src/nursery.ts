@@ -1,5 +1,6 @@
 import { inheritColor, tune, variantLabels, chance } from "./variants.ts";
 import { canFly, canRide, ride, wardRate } from "./riding.ts";
+import { transformed, unionLabel } from "./unison.ts";
 import type { State } from "./world.ts";
 import {
   breeds,
@@ -84,6 +85,7 @@ export function nurseryPage(s: State, key: string, i: number) {
   if (key === "stableTune") tune(s, i);
   if (key === "stablePass") transmit(s);
   if (key === "stableRide") ride(s, i);
+  if (key === "stableAuto" && transformed(s)) s.autoUnite = !s.autoUnite;
   const pet = s.spirit - 1;
   const donor = s.parentage[pet] - 1,
     echo = s.echoBlood[pet] - 1;
@@ -99,6 +101,9 @@ export function nurseryPage(s: State, key: string, i: number) {
  ${control("stablePass", 0, echo === donor ? "已传承" : "传承副天赋 · 6 铁", echo !== donor && s.ore >= 6)}</article>`
      : ""
  }
+ <article><b>${transformed(s) ? unionLabel(s) : "合体 · 随行灵兽化形后开放"} · 已发动 ${s.unionsCast} 次</b>
+ <p>主战场点击合体，持续 8 秒，发动起冷却 30 秒。每击额外造成攻击力 25% 加灵兽战力的伤害，回复等同战力的气血。期间无法换兽。自动模式在首领战或半血以下出手时发动。</p>
+ ${control("stableAuto", 0, s.autoUnite ? "自动合体 ✓" : "开启自动合体", transformed(s))}</article>
  <article><b>育灵池 · 累计 ${s.litters} 胎</b>
  <p>选随行灵兽和另一只已契约灵兽，花 8 草、180 铜繁育 60 秒。幼兽与随行亲本同种，资质为双亲平均向下取整再加 0～10，上限 100。同种合并保留较高资质并提升一重血脉。双亲保留，离线可培育。出生后可传承另一亲本的天赋。变异基础 10%，每位变异亲本再加 25%，同种连续四次未变异后下胎必变。</p>
  ${s.hatchAt ? `<p>${breeds[s.dam - 1]} × ${breeds[s.sire - 1]}</p>` + control("stableBirth", 0, wait > 0 ? "还需 " + wait + " 秒" : "迎接幼兽", wait <= 0) : !s.spirit || s.aptitude.filter(Boolean).length < 2 ? "先契约两种灵兽并选一只随行。" : '<div class="actions">' + breeds.map((name, k) => (s.aptitude[k] && k !== s.spirit - 1 ? control("stablePair", k, "配对 · " + name + " " + s.aptitude[k] + " · 变异 " + chance(s, pet, k) + "%", canPair(s, k)) : "")).join("") + "</div>"}

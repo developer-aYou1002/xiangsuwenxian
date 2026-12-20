@@ -17,7 +17,7 @@ export function ride(s: State, form: number) {
   return true;
 }
 export function follow(s: State, i: number) {
-  if (!Number.isInteger(i) || !s.aptitude[i]) return false;
+  if (s.uniteTicks || !Number.isInteger(i) || !s.aptitude[i]) return false;
   s.spirit = s.spirit === i + 1 ? 0 : i + 1;
   if (!validRiding(s)) s.travelForm = 0;
   return true;
