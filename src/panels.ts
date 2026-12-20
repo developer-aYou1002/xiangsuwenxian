@@ -1,3 +1,4 @@
+import { book, leaf } from "./hearts.ts";
 import { farmPage } from "./farm.ts";
 import { pickupPage, matches, condition } from "./pickup.ts";
 import { comparePage, compareLink } from "./compare.ts";
@@ -223,6 +224,7 @@ ${["诛魔阵 +18% 攻", "御雷阵 +20% 血"].map((n, j) => button("rite", j + 
 }`;
 }
 export function panel(s: State, key: string, i: number) {
+  if (key.startsWith("heart")) return book(s, key);
   if (key.startsWith("farm")) return farmPage(s, key);
   if (key.startsWith("pick")) return pickupPage(s, key);
   if (key.startsWith("compare")) return comparePage(s, key, owner);
@@ -479,7 +481,7 @@ export function panel(s: State, key: string, i: number) {
 }
 function team(s: State) {
   return (
-    `<h2>结伴同行</h2><div class="actions">${link("missions", "派遣")}${link("tactics", "自动战斗")}${link("summary", "队伍战报")}${link("treasures", "本命法宝")}</div>${lineup(s)}<p>主角倒下全队回营，道友阵亡后过关或回营复活。上阵历练自动升级，每五级可突破。双好感 ≥ 3 时合击 +50%。余额 ` +
+    `<h2>结伴同行</h2><div class="actions">${link("heartList", "情缘簿")}${link("missions", "派遣")}${link("tactics", "自动战斗")}${link("summary", "队伍战报")}${link("treasures", "本命法宝")}</div>${lineup(s)}<p>主角倒下全队回营，道友阵亡后过关或回营复活。上阵历练自动升级，每五级可突破。双好感 ≥ 3 时合击 +50%。余额 ` +
     s.gold +
     " 铜</p>" +
     companions
@@ -493,7 +495,7 @@ function team(s: State) {
         const rank = s.bond[i],
           gear = s.relic[i],
           active = s.team.includes(i + 1);
-        return `<article><i class="${portrait(i + 4)}"></i><b>${name} · 好感 ${rank}</b><p>${skill}</p>${rank ? profile(s, i) : ""}${rank >= 3 ? "<p>「" + story + "」</p>" : ""}<div class="actions">${button("invite", i, i < 4 && s.unlocked < i ? "通关第 " + i + " 关" : rank === 5 ? "知己" : (rank ? "赠礼 " : "结识 ") + price(rank), (i >= 4 || s.unlocked >= i) && rank < 5 && s.gold >= price(rank))}${rank ? button("swap", i, s.jobs[i] ? "派遣中" : active ? "离队" : "上阵", !s.jobs[i] && (active || s.team.includes(0) || s.team.length < maxAllies(s))) + button("gift", i, "法器 +" + gear + (gear < 5 ? " ↑ " + price(gear) : ""), gear < 5 && s.gold >= price(gear)) : ""}</div></article>`;
+        return `<article><i class="${portrait(i + 4)}"></i><b>${name} · 好感 ${rank}</b><p>${skill}</p>${rank ? profile(s, i) : ""}${rank >= 3 ? "<p>「" + story + "」</p>" : ""}<div class="actions">${rank ? leaf(i, "情缘") : ""}${button("invite", i, i < 4 && s.unlocked < i ? "通关第 " + i + " 关" : rank === 5 ? "知己" : (rank ? "赠礼 " : "结识 ") + price(rank), (i >= 4 || s.unlocked >= i) && rank < 5 && s.gold >= price(rank))}${rank ? button("swap", i, s.jobs[i] ? "派遣中" : active ? "离队" : "上阵", !s.jobs[i] && (active || s.team.includes(0) || s.team.length < maxAllies(s))) + button("gift", i, "法器 +" + gear + (gear < 5 ? " ↑ " + price(gear) : ""), gear < 5 && s.gold >= price(gear)) : ""}</div></article>`;
       })
       .join("")
   );
