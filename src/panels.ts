@@ -1,3 +1,4 @@
+import { journeyPage } from "./roam.ts";
 import { relation } from "./oaths.ts";
 import { book, leaf } from "./hearts.ts";
 import { farmPage } from "./farm.ts";
@@ -229,6 +230,7 @@ export function panel(s: State, key: string, i: number) {
   if (key.startsWith("pick")) return pickupPage(s, key);
   if (key.startsWith("compare")) return comparePage(s, key, owner);
   if (key.startsWith("mill")) return foundry(s, key, i, owner);
+  if (key.startsWith("lifeRoam")) return journeyPage(s, key);
   if (key.startsWith("life")) return living(s, key, i);
   if (
     key === "chronicle" ||

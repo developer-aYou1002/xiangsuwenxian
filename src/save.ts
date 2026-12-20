@@ -1,3 +1,4 @@
+import { roam, validRoam } from "./roam.ts";
 import { allyRobes, validAllyRobes } from "./allyRobes.ts";
 import { oaths, validOaths } from "./oaths.ts";
 import { heirlooms, validHeirlooms } from "./heirlooms.ts";
@@ -207,6 +208,7 @@ export function restore(text: string): State {
     heirlooms(),
     oaths(),
     allyRobes(),
+    roam(),
     growth(),
     formation(),
     fightState(),
@@ -396,6 +398,7 @@ export function restore(text: string): State {
     !validHeirlooms(s) ||
     !validOaths(s) ||
     !validAllyRobes(s) ||
+    !validRoam(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

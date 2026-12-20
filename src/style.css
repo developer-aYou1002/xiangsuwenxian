@@ -984,3 +984,4 @@ dialog summary{color:#f4d592;cursor:pointer;margin:10px 0}
   .relic-row button { font-size:12px; padding:6px 4px; min-width:0 }
   .relic-row { font-size:12px; padding:4px; gap:3px }
 }
+.atlas.roaming{height:365px}.atlas.roaming button{padding:3px;line-height:1.25}.atlas.roaming small{font-size:11px;color:inherit}

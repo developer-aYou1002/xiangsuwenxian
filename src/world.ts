@@ -1,3 +1,4 @@
+import { roam } from "./roam.ts";
 import { allyRobes } from "./allyRobes.ts";
 import { oaths } from "./oaths.ts";
 import { heirlooms } from "./heirlooms.ts";
@@ -213,6 +214,7 @@ export function fresh() {
     ...heirlooms(),
     ...oaths(),
     ...allyRobes(),
+    ...roam(),
     ...growth(),
     ...formation(),
     ...fightState(),
