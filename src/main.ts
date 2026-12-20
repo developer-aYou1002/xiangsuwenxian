@@ -1,3 +1,4 @@
+import { halls } from "./court.ts";
 import { edicts, gates, titleOf } from "./beyond.ts";
 import { stance } from "./pressure.ts";
 import { skyName } from "./climate.ts";
@@ -493,7 +494,9 @@ function render() {
   text(
     "place",
     s.portal
-      ? titleOf(s.portal)
+      ? s.palace
+        ? halls[s.palace - 1]
+        : titleOf(s.portal)
       : s.region
         ? lands[s.region - 1]
         : s.mode

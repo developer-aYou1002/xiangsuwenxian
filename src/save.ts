@@ -1,3 +1,4 @@
+import { court, validCourt } from "./court.ts";
 import { union, validUnion } from "./union.ts";
 import { manor, validManor } from "./manor.ts";
 import { mandate, validMandate } from "./mandate.ts";
@@ -229,6 +230,7 @@ export function restore(text: string): State {
     mandate(),
     manor(),
     union(),
+    court(),
     growth(),
     formation(),
     fightState(),
@@ -327,6 +329,7 @@ export function restore(text: string): State {
                 "workTicks",
                 "credits",
                 "contracts",
+                "thrones",
                 "threat",
                 "wounds",
                 "cooldown",
@@ -435,6 +438,7 @@ export function restore(text: string): State {
     !validMandate(s) ||
     !validManor(s) ||
     !validUnion(s) ||
+    !validCourt(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

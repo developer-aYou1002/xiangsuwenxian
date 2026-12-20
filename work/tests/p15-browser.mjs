@@ -130,6 +130,13 @@ try {
       await cmd("UnionTrade");
       assert.equal((await read(p)).contracts[0], 1);
       await page("");
+      await page("Court");
+      await cmd("CourtFight");
+      await p.waitForTimeout(250);
+      await view(p, "palace15-" + width);
+      await play(30);
+      assert.equal((await read(p)).heartstones, 3);
+      await visit();
       await p.close();
     }),
   );

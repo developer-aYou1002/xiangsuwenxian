@@ -1,3 +1,4 @@
+import { court, palacePrize } from "./court.ts";
 import { union, serve } from "./union.ts";
 import { manor, produce } from "./manor.ts";
 import { mandate } from "./mandate.ts";
@@ -235,6 +236,7 @@ export function fresh() {
     ...mandate(),
     ...manor(),
     ...union(),
+    ...court(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -344,7 +346,13 @@ export function danger(s: State) {
     (s.mode === 2 ? 1 : 1 + rank * 0.016);
   return {
     hp: Math.round(
-      (boss(s) ? (clash(s) === 0 ? 240 : 120) : 30 + s.wave * 6) *
+      (boss(s)
+        ? s.palace
+          ? 180
+          : clash(s) === 0
+            ? 240
+            : 120
+        : 30 + s.wave * 6) *
         scale *
         hpScale[s.rank] *
         (1 + Math.max(0, terrain(s) - 3) * 0.008),
@@ -487,6 +495,7 @@ export function travel(
   s.nightRun = 0;
   s.mode = 0;
   if (region !== s.region) s.target = 0;
+  s.palace = 0;
   s.portal = 0;
   s.fieldRound = fieldRound;
   s.region = region;
@@ -509,11 +518,16 @@ export function cycle(s: State, i: number) {
   s.level = s.late = s.xp = s.rank = s.fieldArt = s.echoAt = s.resolve = 0;
   return travel(s, 0);
 }
-export function enterGate(s: State, j: number) {
+export function enterGate(s: State, j: number, palace = false) {
+  if (palace && (j % 3 !== 2 || (j + 1) / 3 > s.office)) return false;
   if (!accessible(s, j) || s.region || s.mode || !travel(s, s.stage))
     return false;
   s.mode = 1;
   s.portal = j + 1;
+  if (palace) {
+    s.wave = 3;
+    s.palace = (j + 1) / 3;
+  }
   s.enemy = danger(s).hp;
   spawn(s);
   return true;
@@ -686,6 +700,11 @@ function reward(s: State): Event {
         1,
         s.auto && !s.target ? Math.min(lands.length, s.region + 1) : s.region,
       );
+      return msg;
+    }
+    if (s.palace) {
+      msg.trial = palacePrize(s);
+      travel(s, s.stage, 1);
       return msg;
     }
     if (s.portal) {

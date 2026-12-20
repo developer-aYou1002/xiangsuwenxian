@@ -31,6 +31,7 @@ export const edicts = [
 export function backlash(s: State, amount: number, max: number) {
   if (!s.portal || s.wave !== 3 || !amount || s.interrupted || !s.enemy)
     return amount;
+  if (s.palace && s.round % 2 === 0) amount = Math.ceil(amount * 1.25);
   const realm = Math.floor((s.portal - 1) / 3);
   if (realm === 0) s.ward = Math.max(s.ward, Math.ceil(max * 0.04));
   if (realm === 1) s.inner = Math.max(0, s.inner - 20);

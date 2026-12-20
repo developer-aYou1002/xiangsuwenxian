@@ -128,3 +128,29 @@ test("仙盟任务按实际跨界进度结算，转盟保留、贡献不通用",
   assert.ok(pledge(s, "crossUnionTrade", 2));
   assert.deepEqual(restore(backup(s)).credits, [1, 1, 0]);
 });
+function promoted() {
+  const s = veteran();
+  for (let j = 0; j < 3; j++) clear(s, j);
+  study(s, 0);
+  confer(s);
+  return s;
+}
+function palace(s, j) {
+  assert.ok(enterGate(s, j * 3 + 2, true));
+  assert.equal(restore(backup(s)).palace, j + 1);
+  s.paused = false;
+  advance(s, s.time + 40000);
+  assert.equal(s.portal, 0);
+}
+test("仙宫需受封、首胜一次、独立结算不触发连续重刷", () => {
+  const s = promoted();
+  s.repeatGate = true;
+  assert.ok(!enterGate(s, 5, true));
+  assert.ok(!enterGate(s, 0, true));
+  palace(s, 0);
+  assert.equal(s.heartstones, 3);
+  palace(s, 0);
+  assert.equal(s.heartstones, 4);
+  assert.equal(s.passages[2], 1);
+  assert.equal(s.thrones[0], 2);
+});

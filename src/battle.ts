@@ -726,7 +726,7 @@ export class Battle extends Phaser.Scene {
             : "") +
           auraName(s) +
           (s.portal && boss(s)
-            ? gates[s.portal - 1][1]
+            ? (s.palace ? "宫主 · " : "") + gates[s.portal - 1][1]
             : s.nightRun
               ? "月蚀夜魇"
               : s.raidTicks
