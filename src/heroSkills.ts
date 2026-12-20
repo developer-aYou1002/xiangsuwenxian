@@ -1,3 +1,4 @@
+import { decide } from "./orders.ts";
 import type { State } from "./world.ts";
 export const techniques = ["裂空斩", "回元诀", "镇魔印"];
 export const recovery = [40, 80, 65];
@@ -42,9 +43,10 @@ export function queue(s: State, i: number) {
   s.queued = s.queued === i + 1 ? 0 : i + 1;
   return true;
 }
-export function activate(s: State, max: number, atk: number) {
+export function activate(s: State, max: number, atk: number, limit = s.enemy) {
   let i = s.queued - 1;
-  if (i < 0 && s.autoCast)
+  if (i < 0 && s.autoCast && s.customCast) i = decide(s, max, limit);
+  else if (i < 0 && s.autoCast)
     i =
       [1, 2, 0].find(
         (k) =>

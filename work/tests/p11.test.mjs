@@ -78,3 +78,23 @@ test("元素附着、持续、冷却及清场", () => {
     restore(backup(s));
   }
 });
+import { editOrder, decide } from "../../src/orders.ts";
+import { activate } from "../../src/heroSkills.ts";
+test("条件与优先级、冷却跳过、停用和手动优先", () => {
+  const s = w.fresh();
+  editOrder(s, "studyToggle", 0);
+  s.hp = 30;
+  s.wave = 3;
+  s.casting = true;
+  assert.equal(decide(s, 100, 100), 1);
+  editOrder(s, "studyUp", 1);
+  assert.equal(decide(s, 100, 100), 2);
+  s.heroCD[2] = 2;
+  assert.equal(decide(s, 100, 100), 1);
+  editOrder(s, "studyOn", 1);
+  assert.equal(decide(s, 100, 100), 0);
+  s.queued = 2;
+  activate(s, 100, 10);
+  assert.equal(s.lastCast, 2);
+  assert.ok(restore(backup({ ...s, wave: 0, casting: false })).customCast);
+});

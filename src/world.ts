@@ -1,3 +1,4 @@
+import { orders } from "./orders.ts";
 import { infusion, fuse } from "./infusion.ts";
 import { branches } from "./branches.ts";
 import { peddler } from "./peddler.ts";
@@ -178,6 +179,7 @@ export function fresh() {
     ...peddler(),
     ...branches(),
     ...infusion(),
+    ...orders(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -699,7 +701,7 @@ function step(s: State): Event | undefined {
       life = teamLifeDelta(s);
     const hero = stats(s);
     const critical = (++s.turn * 37) % 100 < hero.crit;
-    const active = activate(s, hero.hp, hero.atk);
+    const active = activate(s, hero.hp, hero.atk, danger(s).hp);
     const kit = loadout(s);
     const [fire, , storm, heal, general] = kit.special;
     const extra =

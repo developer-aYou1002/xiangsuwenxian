@@ -101,6 +101,11 @@ try {
       assert.ok((await read(p)).bursts > 0);
       await paths();
       await key(p, "study");
+      await key(p, "studyRules");
+      await key(p, "studyToggle", 0);
+      await key(p, "studyUp", 1);
+      assert.equal((await read(p)).conditions[0], 2);
+      await view(p, "orders" + width);
       await p.close();
     }),
   );
