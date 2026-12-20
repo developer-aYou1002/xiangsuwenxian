@@ -1,3 +1,4 @@
+import { validTemper, power } from "./temper.ts";
 import { validSockets, inlays } from "./sockets.ts";
 import { legends } from "./umbral.ts";
 import { reserved } from "./decks.ts";
@@ -60,6 +61,7 @@ export type Gear = {
   mods: number[];
   mark: number;
   durability: number;
+  temper?: number[];
   sockets?: number[];
   dark?: number;
 };
@@ -90,7 +92,11 @@ export function validBag(s: State) {
       !g ||
       typeof g !== "object" ||
       Object.keys(g).length !==
-        9 + Number("dark" in g) + Number("sockets" in g) ||
+        9 +
+          Number("temper" in g) +
+          Number("dark" in g) +
+          Number("sockets" in g) ||
+      !validTemper(g) ||
       !validSockets(g) ||
       ("dark" in g && (!g.dark || !within(g.dark, legends.length))) ||
       !within(g.mark, 21) ||
@@ -152,6 +158,7 @@ function roll(s: State, n: number) {
 }
 export const title = (g: Gear) =>
   (g.dark ? "暗金 · " + legends[g.dark - 1][0] + " · " : "") +
+  (g.temper ? "★".repeat(g.temper[1]) + " +" + g.temper[0] + " " : "") +
   grades[g.grade] +
   " · " +
   families[g.family] +
@@ -255,6 +262,7 @@ function storeItem(
     for (const old of s.bag)
       if (
         !old.locked &&
+        !old.temper &&
         !old.sockets &&
         !old.dark &&
         !old.gem &&
@@ -346,7 +354,8 @@ export function manage(s: State, key: string, id: number, owner = 0) {
   }
   return false;
 }
-export const intrinsic = (g: Gear) => 1 + Math.floor(g.grade / 2) + g.gem;
+export const intrinsic = (g: Gear) =>
+  1 + Math.floor(g.grade / 2) + g.gem + power(g);
 export function score(g: Gear, owner: number) {
   const weights = [
     [3, 2, 2, 2, 1, 1],

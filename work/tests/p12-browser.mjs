@@ -92,6 +92,10 @@ try {
       for (const k of [0, 0, 0, 4, 5, 6]) await key(p, "millSet" + k);
       assert.match(await p.locator("dialog").innerText(), /符文之语 · 焚天/);
       await view(p, "sockets" + width);
+      for (let j = 0; j < 2; j++) await key(p, "millHeat");
+      await key(p, "millStar");
+      assert.ok((await read(p)).bag.some((g) => g.temper?.[1] === 1));
+      await view(p, "heat" + width);
       await p.close();
     }),
   );

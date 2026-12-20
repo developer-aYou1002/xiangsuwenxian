@@ -42,3 +42,21 @@ test("三孔顺序和拆石、装备加成、坏档保护", () => {
   g.sockets[1] = 9;
   assert.throws(() => restore(backup(s)));
 });
+import { temper, power } from "../../src/temper.ts";
+test("精炼升星门槛、上限、原子扣款、转交", () => {
+  const s = veteran(),
+    g = s.bag[1];
+  assert.ok(!temper(s, g, true));
+  for (let n = 1; n <= 6; n++) {
+    assert.ok(temper(s, g, false));
+    if (n % 2 === 0) assert.ok(temper(s, g, true));
+  }
+  const funds = s.gold;
+  assert.ok(!temper(s, g, false));
+  assert.ok(!temper(s, g, true));
+  assert.equal(s.gold, funds);
+  manage(s, "don", g.id, 1);
+  assert.equal(power(restore(backup(s)).bag[1]), 12);
+  g.temper = [1, 3];
+  assert.throws(() => restore(backup(s)));
+});
