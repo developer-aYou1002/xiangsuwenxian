@@ -1,3 +1,4 @@
+import { housemates, validHousemates } from "./housemates.ts";
 import { pasture, validPasture } from "./pasture.ts";
 import { herbBeds, validBeds } from "./herbBeds.ts";
 import { pond, validPond } from "./pond.ts";
@@ -217,6 +218,7 @@ export function restore(text: string): State {
     labyrinth(),
     layout(),
     guild(),
+    housemates(),
     pasture(),
     herbBeds(),
     pond(),
@@ -370,6 +372,7 @@ export function restore(text: string): State {
                 "runLog",
                 "feedDue",
                 "careDue",
+                "teaUntil",
                 "bloomAt",
                 "peaceUntil",
                 "ripe",
@@ -455,6 +458,7 @@ export function restore(text: string): State {
     !validPond(s) ||
     !validBeds(s) ||
     !validPasture(s) ||
+    !validHousemates(s) ||
     !validQuality(s) ||
     !validMix(s) ||
     !validAbsence(s) ||

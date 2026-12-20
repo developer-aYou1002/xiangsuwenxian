@@ -1,3 +1,4 @@
+import { housemates } from "./housemates.ts";
 import { pasture } from "./pasture.ts";
 import { herbBeds } from "./herbBeds.ts";
 import { pond } from "./pond.ts";
@@ -225,6 +226,7 @@ export function fresh() {
     ...labyrinth(),
     ...layout(),
     ...guild(),
+    ...housemates(),
     ...pasture(),
     ...herbBeds(),
     ...pond(),

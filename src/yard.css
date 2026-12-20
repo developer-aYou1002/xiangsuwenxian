@@ -222,3 +222,7 @@ dialog:has(.yard) {
   pointer-events: none;
   filter: drop-shadow(1px 2px 0 #122434);
 }
+.grounds .site5 {
+  left: 19%;
+  top: 26%;
+}

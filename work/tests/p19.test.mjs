@@ -130,3 +130,34 @@ test("兽园限位、照料结算、满资质和重复安置校验", () => {
   s.penned[1] = 0;
   assert.ok(tend(s, "yardPenRemove", 0));
 });
+import { visit, guestArt } from "../../src/housemates.ts";
+test("道友入住占位、外派离家、茶礼偏好与迁出冷却", () => {
+  const s = cottage();
+  s.bond[1] = s.bond[0] = 1;
+  assert.ok(
+    !visit(s, "yardGuestIn", 2) &&
+      visit(s, "yardGuestIn", 1) &&
+      !visit(s, "yardGuestIn", 0),
+  );
+  assert.match(guestArt(s), /沈青璃/);
+  s.jobs[1] = 1;
+  assert.equal(guestArt(s), "");
+  assert.ok(!visit(s, "yardGuestTea", 1));
+  s.jobs[1] = 0;
+  arrangePiece(s, 0, 1);
+  assert.ok(visit(s, "yardGuestTea", 1));
+  assert.equal(s.teaUntil[1], 1100);
+  assert.equal(s.herbs, 74);
+  assert.equal(s.warmth[1], 3);
+  assert.equal(s.bond[1], 2);
+  assert.ok(
+    visit(s, "yardGuestOut", 1) &&
+      visit(s, "yardGuestIn", 1) &&
+      !visit(restore(backup(s)), "yardGuestTea", 1),
+  );
+  s.elapsedTicks = 1100;
+  assert.ok(visit(s, "yardGuestTea", 1));
+  expandHouse(s);
+  s.residents[1] = 2;
+  assert.throws(() => restore(backup(s)));
+});
