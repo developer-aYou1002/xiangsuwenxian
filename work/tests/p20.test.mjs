@@ -51,3 +51,26 @@ test("离线报告只用实际收益，保存前后相同，短暂离开不覆�
   assert.equal(s.awaySeconds, 90);
   assert.equal(awayPage(restore(backup(s))), awayPage(s));
 });
+import { preview } from "../../src/batch.ts";
+test("批量操作只修改副本，逐笔扣费，无超支或降级", () => {
+  const s = w.fresh();
+  s.gold = 100;
+  s.found = [1, 2, 1];
+  const wear = preview(s, 0);
+  assert.deepEqual(wear.s.worn, s.found);
+  assert.equal(preview(wear.s, 0).count, 0);
+  const plan = preview(s, 1);
+  assert.equal(plan.price, 54);
+  assert.deepEqual(plan.s.forge, [1, 1, 1]);
+  assert.equal(s.gold, 100);
+  assert.equal(preview(s, 2).price, 75);
+  const a = restore(
+    readFileSync(new URL("./party-save.json", import.meta.url), "utf8"),
+  );
+  for (const g of a.bag) g.durability = 50;
+  const b = preview(a, 3);
+  assert.equal(b.price, b.count * 100);
+  assert.equal(a.bag.length, b.s.bag.length);
+  restore(backup(b.s));
+});
+import { readFileSync } from "node:fs";

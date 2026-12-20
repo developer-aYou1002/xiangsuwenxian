@@ -1,3 +1,4 @@
+import { preview, batchPage, labels } from "./batch.ts";
 import { snapshot, remember, awayPage } from "./away.ts";
 import { gather, guide, objective } from "./guide.ts";
 import { halls } from "./court.ts";
@@ -668,6 +669,28 @@ function action(b: HTMLButtonElement) {
       const node =
         i === 5 ? el("field") : i === 4 ? el("ascend") : el("content");
       requestAnimationFrame(() => node.scrollIntoView({ block: "center" }));
+      break;
+    }
+    case "batch":
+      popup(batchPage(s), "batch");
+      return;
+    case "batchApply": {
+      const plan = preview(s, i);
+      if (
+        plan.count &&
+        confirm(
+          labels[i] +
+            " " +
+            plan.count +
+            " 次，花费 " +
+            plan.price +
+            " 铜，剩余 " +
+            plan.s.gold +
+            " 铜。确认执行？",
+        )
+      )
+        Object.assign(s, plan.s);
+      popup(batchPage(s), "batch");
       break;
     }
     case "directory":
