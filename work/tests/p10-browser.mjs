@@ -72,21 +72,23 @@ async function veteran(p) {
   );
 }
 try {
-  for (const width of [1120, 320]) {
-    const p = await open(width, 900);
-    await view(p, "newHero" + width);
-    await veteran(p);
-    await click(p, "#pause");
-    await p.waitForTimeout(1450);
-    await view(p, "party10" + width);
-    await p.waitForFunction(
-      () => JSON.parse(localStorage.getItem("wenxian.local.1")).wave === 3,
-      null,
-      { timeout: 14000 },
-    );
-    await view(p, "boss10" + width);
-    await p.close();
-  }
+  await Promise.all(
+    [1120, 320].map(async (width) => {
+      const p = await open(width, 900);
+      await view(p, "newHero" + width);
+      await veteran(p);
+      await click(p, "#pause");
+      await p.waitForTimeout(1450);
+      await view(p, "party10" + width);
+      await p.waitForFunction(
+        () => JSON.parse(localStorage.getItem("wenxian.local.1")).wave === 3,
+        null,
+        { timeout: 14000 },
+      );
+      await view(p, "boss10" + width);
+      await p.close();
+    }),
+  );
   assert.deepEqual(errors, []);
   console.log("P10 Chrome OK");
 } finally {

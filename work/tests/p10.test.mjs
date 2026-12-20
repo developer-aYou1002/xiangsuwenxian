@@ -52,3 +52,12 @@ test("出场、蓄力、封招和狂暴分别取实战状态", () => {
   s.enemy = 0;
   assert.ok(!bossStage(s, 12).rage);
 });
+import { dropStyle } from "../../src/dropArt.ts";
+import { drop } from "../../src/loot.ts";
+test("光柱严格匹配实际掉落，空掉落不显示", () => {
+  const s = fresh();
+  assert.equal(dropStyle(s, {}), undefined);
+  const gear = drop(s, true, 3);
+  assert.equal(dropStyle(s, { gear }).rank, s.bag[0].grade);
+  assert.equal(dropStyle(s, { loot: "青藤杖" }).name, "青藤杖");
+});

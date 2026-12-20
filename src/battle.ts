@@ -1,3 +1,4 @@
+import { dropStyle, illuminate } from "./dropArt.ts";
 import { bossAura, shatter } from "./bossArt.ts";
 import { actionPose, signatureArt } from "./allyArt.ts";
 import { strikeArt, weaponStep } from "./weaponArt.ts";
@@ -639,7 +640,7 @@ export class Battle extends Phaser.Scene {
         0xff795a,
         60,
       ]);
-    const y = this.mob.y - heights[f] * 0.48;
+    const y = Math.max(35, this.mob.y - heights[f] * 0.48);
     this.label
       .setText(
         (boss(s)
@@ -686,7 +687,11 @@ export class Battle extends Phaser.Scene {
       : undefined;
     if (e.type === "hurt")
       this.spark(victim ?? this.hero.x + 20, 217, 0xffb759);
-    if (e.type === "finish" || e.type === "win") this.reward();
+    if (e.type === "finish" || e.type === "win") {
+      this.reward();
+      const style = dropStyle(this.state, e);
+      if (style) illuminate(this, this.mob.x, style);
+    }
     if (!this.state.numbers || !["hit", "hurt"].includes(e.type)) return;
     const x =
       e.type === "hit"
