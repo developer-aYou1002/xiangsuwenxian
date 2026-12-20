@@ -1,3 +1,4 @@
+import { policy, marshal, validPolicy } from "./marshal.ts";
 import {
   commands,
   coolCommands,
@@ -251,6 +252,7 @@ export function fresh() {
     ...growth(),
     ...formation(),
     ...commands(),
+    ...policy(),
     ...fightState(),
     ...training(),
     ...town(),
@@ -843,6 +845,8 @@ function step(s: State, dummy = false): Event | undefined {
     s.casting = false;
     s.interrupted = false;
   }
+  if (!dummy && (s.phase === 1 || s.phase === 14) && s.directives.some(Boolean))
+    marshal(s, stats(s), monster(s));
   const ready = readyHero(s);
   if (s.hp && s.team.some(Boolean)) {
     const ally = act(

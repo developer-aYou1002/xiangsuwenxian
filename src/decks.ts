@@ -28,6 +28,9 @@ const keys = [
   "spirit",
   "array",
   "front",
+  "spacing",
+  "directives",
+  "safety",
   "destiny",
   "formula",
   "element",
@@ -52,6 +55,14 @@ function read(s: State, index: number): Setup | undefined {
   if (!text) return;
   if (text.length > 5000) throw Error("预设超长");
   const data = JSON.parse(text);
+  if (!("spacing" in data || "directives" in data || "safety" in data))
+    Object.assign(data, { spacing: 0, directives: [0, 0, 0, 0, 0], safety: 5 });
+  if (
+    data.spacing > 2 ||
+    ![3, 5, 7].includes(data.safety) ||
+    data.directives.some((n: number) => n > 1)
+  )
+    throw Error("战术预设异常");
   const numeric = (n: number) => Number.isSafeInteger(n) && n >= 0 && n <= 1e14;
   if (
     !Array.isArray(data.allocation) ||

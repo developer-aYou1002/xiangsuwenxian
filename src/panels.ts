@@ -309,6 +309,14 @@ export function panel(s: State, key: string, i: number) {
     issue(s, key, i);
     return war(s);
   }
+  if (key === "direct" && plans[i]) {
+    s.directives[i] = 1 - s.directives[i];
+    return war(s);
+  }
+  if (key === "safety" && [3, 5, 7].includes(i)) {
+    s.safety = i;
+    return war(s);
+  }
   if (key === "war") return war(s);
   if (["beasts", "trap", "untrap", "hatch", "follow", "evolve"].includes(key)) {
     if (key === "trap") setTrap(s, i);
@@ -691,6 +699,7 @@ function war(s: State) {
   return `<h2>战法 · ${tiers[s.rank]}</h2>${battleBoard(s)}<p>切换难度会重开当前关，副本与十地中锁定。修为与基础铜钱按倍率结算，首领每档多给 1 铁和 2 砂。</p><div class="actions">${tiers.map((v, i) => button("difficulty", i, (i === s.rank ? "✓ " : "") + v + " ×" + rates[i] + (s.level < i * 2 ? " · " + realms[i * 2] + "开放" : " · " + s.best[i] + "/12"), !s.mode && s.rank !== i && s.level >= i * 2)).join("")}</div><article>玄将 · 第七关起、困难及以上或跨界战，半血召兵、32% 化影，每个分身增伤 8%，12% 狂暴。<br>双首领 · 已胜 ${s.twinWins} 场<p>地狱、天劫同时面对灵鹿与玄将。副首领每四轮治疗或重斩。双杀多给 10 砂，当前关越级奖励 ${bonusTiers(s) * 100} 铜、${bonusTiers(s) * 3} 砂。</p>${button("twin", 0, s.focusTwin ? "集火副首领" : "集火主首领")}</article><article><b>全队五行 · ${elementNote(s)}</b><p>金克木，木克土，土克水，水克火，火克金。克敌增伤 25%，受克减伤害输出 20%，敌方同理。无相不受克制，独立于灵根。</p><div class="actions">${phases.map((v, j) => button("element", j, (s.element === j ? "✓ " : "") + v, j !== s.element)).join("")}</div></article><details><summary>敌方词条 · 查看效果</summary><p>困难起每档随机多一条。嗜血回吸，分裂在死亡时生出两只小怪，禁疗减半，荆棘在反击时附加 5% 反伤，雷暴每三次命中波及全队，不灭以四分之一血复活一次，狂怒半血增伤，铁壁减伤，猎杀追击残血。首领不分裂。</p></details><details><summary>道友组合技 · 已发动 ${s.comboCount} 次</summary><p>两人同时存活并上阵，任一方攻击触发。每组独立冷却 10 秒。</p>${duetsIDs.map(([a, b], k) => `<p>${duets[k]} · ${notes[k]}<br>${members[a]} ＋ ${members[b]} · ${[a, b].every((id) => s.team.includes(id) && health(s, id - 1)) ? (s.comboCD[k] ? s.comboCD[k] / 10 + " 秒" : "就绪") : "未集齐"}</p>`).join("")}</details><article>精英带队 · ${roleSummary(s)}<p>先袭首轮增伤 12%，残阵失去随从后增伤 15%，护心首轮减伤 10%。还魂师在第 2 轮复活一名倒下的同伴（35% 血），禁疗可阻止。药师兼顾受伤随从。游刺绕后时二号位同步集火。部分编队由唤灵师替代咒师，第 3、6 轮补充一名 45% 血量的随从。第四关起第三波遭遇精英。绿标药师每轮治疗，紫标咒师每三轮延迟出手，金标盾卫减伤，红标游刺隔轮切后。夜幽兰优先突袭药师，唐紫烟施加三轮禁疗，毒修或中毒也能压制回复。</p></article><article><b>招式演化 · 每三层进一阶</b><p>${["破竹诀 · 裂空飞剑", "长春功 · 回元灵环", "凌云步 · 镇魔符阵"].map((v, i) => v + " × " + evolution(s.skill[i])).join("<br>")}</p></article><article><b>主角 · 出手间隔 ${heroInterval(s) / 10} 秒</b><p>凌云步、步履与经脉合计每四级缩短 0.1 秒，最低 0.8 秒。点击技能预约下一击，再点取消。自动施法优先半血回元、首领封招，再用裂空斩。</p><p>裂空斩 · 追加一次攻击，4 秒<br>回元诀 · 回复 25% 气血，8 秒<br>镇魔印 · 封招一次，6.5 秒</p></article>`;
 }
 
+import { plans } from "./marshal.ts";
 import { issue, marked } from "./commands.ts";
 import { unitRole } from "./rivals.ts";
 import { roleSummary } from "./rivals.ts";
@@ -714,6 +723,8 @@ ${s.flank.map((v, i) => (v ? button("aim", i + 1, (marked(s) === i ? "✓ " : "�
     )
     .join("")}</div>
 <p>打断封住下一次出手，冷却 7.5 秒。撤退换至后排并清仇恨。前排嘲讽强制接敌 2.6 秒，受保护后排由前排拦截。撤退和保护均减伤 45%，持续 2.6 秒，共用冷却 ${s.orderCD ? (s.orderCD / 10).toFixed(1) : "4.5"} 秒。</p></article>
+<details><summary>自动战术 · 已启用 ${s.directives.filter(Boolean).length}/5</summary><div class="actions">${plans.map((v, i) => button("direct", i, (s.directives[i] ? "✓ " : "○ ") + v)).join("")}</div>
+<p>每波开始按防御选前排，反击前优先救援再嘲讽，和手动指令共用冷却。救援血线</p><div class="actions">${[3, 5, 7].map((n) => button("safety", n, n * 10 + "%", s.safety !== n)).join("")}</div></details>
 <article><b>${forecast(s) || "无地形"} · 战场布阵 · ${arrayNames[s.array]}</b><div class="actions">${membersOnField(
     s,
   )
