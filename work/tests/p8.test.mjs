@@ -154,3 +154,35 @@ test("轮回保留五人队、历史进度与三种永久天赋", () => {
     assert.throws(() => restore(backup(s)));
   }
 });
+test("世界首领五档边界及主动退出均不影响试炼塔", () => {
+  [300, 1500, 5000, 15000, 30000].forEach((n, i) => {
+    assert.equal(raidTier(n - 1), i);
+    assert.equal(raidTier(n), i + 1);
+  });
+  const s = veteran(),
+    gold = s.gold,
+    floor = s.tower;
+  assert.ok(w.raidGate(s));
+  advance(s, s.time + 15000);
+  assert.ok(s.raidTicks);
+  assert.ok(w.raidGate(s));
+  assert.equal(s.raidRecord, 0);
+  assert.equal(s.gold, gold);
+  assert.equal(s.tower, floor);
+  restore(backup(s));
+});
+test("八小时离线连战跨日后能读档并领取新日悬赏", () => {
+  const s = veteran();
+  s.time = Date.UTC(2026, 11, 20, 15, 59);
+  rotate(s, s.time);
+  const prior = s.calendar;
+  s.chainTower = true;
+  assert.ok(w.climb(s));
+  const res = advance(s, s.time + 9 * 3600000);
+  assert.equal(res.seconds, 28800);
+  assert.equal(s.calendar, prior + 1);
+  assert.ok(s.peak >= 10);
+  const copy = restore(backup(s));
+  for (const j of [0, 1, 2]) assert.ok(collectBounty(copy, j));
+  restore(backup(copy));
+});

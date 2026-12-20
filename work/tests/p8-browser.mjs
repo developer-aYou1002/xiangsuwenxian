@@ -2,7 +2,7 @@ import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 const output = "work/results";
 await mkdir(output, { recursive: true });
 const local = pathToFileURL(resolve("dist/index.html")).href;
@@ -134,6 +134,27 @@ try {
       p.once("dialog", (d) => d.dismiss());
       await cycle();
       assert.equal((await read(p)).level, 8);
+      // 单独模拟专用备份空间不足，正常自动存档仍应可用。
+      await p.evaluate(() => {
+        const write = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (k, v) {
+          if (k === "wenxian.beforeCycle.1") {
+            Storage.prototype.setItem = write;
+            throw new DOMException("Full", "QuotaExceededError");
+          }
+          return write.call(this, k, v);
+        };
+      });
+      const messages = [];
+      const onDialog = async (d) => {
+        messages.push(d.message());
+        await d.accept();
+      };
+      p.on("dialog", onDialog);
+      await cycle();
+      p.off("dialog", onDialog);
+      assert.match(messages[1], /已取消轮回/);
+      assert.equal((await read(p)).level, 8);
       p.once("dialog", (d) => d.accept());
       await cycle();
       await p.waitForFunction(
@@ -149,6 +170,22 @@ try {
       await p.waitForSelector("canvas");
       assert.equal((await read(p)).level, 0);
       assert.deepEqual((await read(p)).talents, [1, 0, 0]);
+      await book();
+      await key(p, "bookP8Rebirth");
+      const downloading = p.waitForEvent("download");
+      await click(p, '[data-do="oldCycle"]');
+      const buffer = await readFile(await (await downloading).path());
+      p.once("dialog", (d) => d.accept());
+      await p.setInputFiles("#restore", {
+        name: "before.json",
+        mimeType: "application/json",
+        buffer,
+      });
+      await p.waitForFunction(
+        () => document.querySelector("#realm").textContent === "飞升",
+      );
+      assert.equal((await read(p)).laps, 0);
+      assert.equal((await read(p)).honor, 1);
       await p.close();
     }),
   );
