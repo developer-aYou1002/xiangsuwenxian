@@ -1,3 +1,4 @@
+import { clash } from "./frontier.ts";
 import { mantle } from "./allyRobes.ts";
 import { drawGear } from "./gearArt.ts";
 import { paintReaction, auraName } from "./infusion.ts";
@@ -728,7 +729,7 @@ export class Battle extends Phaser.Scene {
               : spiritIndex(s) >= 0
                 ? lords[spiritIndex(s)][0] + " · " + gateName(s.peak)
                 : s.region && boss(s)
-                  ? lords[s.region - 1][0]
+                  ? (clash(s) === 0 ? "妖王 · " : "") + lords[s.region - 1][0]
                   : foes[f]) +
           "  " +
           s.enemy +

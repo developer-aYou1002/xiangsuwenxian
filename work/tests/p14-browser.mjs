@@ -90,6 +90,21 @@ try {
       await map();
       assert.equal(await p.locator(".roaming button").count(), 10);
       await view(p, "map14-" + width);
+      const round = async (n) => {
+        await close();
+        const dt = (900 * n - (await read(p)).elapsedTicks) / 10;
+        assert.ok(dt > 0);
+        await play(dt + 1);
+        await map();
+      };
+      await act("hunt");
+      await close();
+      await play(35);
+      assert.equal((await read(p)).kings, 1);
+      await map();
+      await round(1);
+      await act("breathe");
+      assert.ok((await read(p)).auraUntil > 900);
       await p.close();
     }),
   );

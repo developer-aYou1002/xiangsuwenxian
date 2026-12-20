@@ -1,3 +1,4 @@
+import { frontier, validFrontier } from "./frontier.ts";
 import { roam, validRoam } from "./roam.ts";
 import { allyRobes, validAllyRobes } from "./allyRobes.ts";
 import { oaths, validOaths } from "./oaths.ts";
@@ -209,6 +210,7 @@ export function restore(text: string): State {
     oaths(),
     allyRobes(),
     roam(),
+    frontier(),
     growth(),
     formation(),
     fightState(),
@@ -399,6 +401,7 @@ export function restore(text: string): State {
     !validOaths(s) ||
     !validAllyRobes(s) ||
     !validRoam(s) ||
+    !validFrontier(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

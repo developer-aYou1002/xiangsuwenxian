@@ -28,3 +28,25 @@ test("御剑遵循解锁、暂停与离线，地图轮换", () => {
   s.landing = 9;
   assert.throws(() => restore(backup(s)));
 });
+import { enlist, breathe } from "../../src/frontier.ts";
+import { danger } from "../../src/world.ts";
+test("兽潮接战、离线结算、同轮不可重领，复苏修为翻倍", () => {
+  const s = veteran();
+  assert.ok(enlist(s, 0));
+  assert.equal(s.groupSize, 5);
+  restore(backup(s));
+  s.paused = false;
+  advance(s, s.time + 40000);
+  assert.equal(s.kings, 1);
+  assert.ok(!enlist(s, 0));
+  advance(s, s.time + 50000);
+  const t = structuredClone(s),
+    xp = s.xp;
+  assert.ok(breathe(s, 0));
+  assert.ok(!breathe(s, 0));
+  advance(s, s.time + 10000);
+  advance(t, t.time + 10000);
+  assert.ok(t.xp > xp);
+  assert.equal(s.xp - xp, 2 * (t.xp - xp));
+  restore(backup(s));
+});

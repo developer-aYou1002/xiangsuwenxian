@@ -1,3 +1,4 @@
+import { frontier, clash, victory } from "./frontier.ts";
 import { roam } from "./roam.ts";
 import { allyRobes } from "./allyRobes.ts";
 import { oaths } from "./oaths.ts";
@@ -215,6 +216,7 @@ export function fresh() {
     ...oaths(),
     ...allyRobes(),
     ...roam(),
+    ...frontier(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -309,18 +311,28 @@ export function danger(s: State) {
     (s.mode === 2 ? 1 : 1 + rank * 0.016);
   return {
     hp: Math.round(
-      (boss(s) ? 120 : 30 + s.wave * 6) *
+      (boss(s) ? (clash(s) === 0 ? 240 : 120) : 30 + s.wave * 6) *
         scale *
         hpScale[s.rank] *
         (1 + Math.max(0, terrain(s) - 3) * 0.008),
     ),
     atk: Math.round(
-      (boss(s) ? 17 : 6 + s.wave) * (1 + rank * 0.38) * atkScale[s.rank],
+      (boss(s) ? (clash(s) === 0 ? 24 : 17) : 6 + s.wave) *
+        (1 + rank * 0.38) *
+        atkScale[s.rank],
     ),
   };
 }
 export function guardCount(s: State) {
-  return boss(s) ? (s.phaseBoss ? (monster(s) === 3 ? 3 : 2) : 0) : 2 + zone(s);
+  return boss(s)
+    ? s.phaseBoss
+      ? monster(s) === 3
+        ? 3
+        : 2
+      : 0
+    : clash(s) === 0
+      ? 4
+      : 2 + zone(s);
 }
 export function guardHP(s: State) {
   if (boss(s))
@@ -436,6 +448,7 @@ export function travel(s: State, to: number, result = 3, region = 0) {
   s.nightRun = 0;
   s.mode = 0;
   if (region !== s.region) s.target = 0;
+  s.fieldRound = 0;
   s.region = region;
   s.stage = to;
   s.wave = 0;
@@ -559,18 +572,19 @@ function reward(s: State): Event {
   }
   s.kills += s.groupSize + Number(dual(s));
   s.wins++;
+  const xp = value * (s.auraUntil > s.elapsedTicks ? 2 : 1);
   tally(s, [
     1,
     s.groupSize + Number(dual(s)),
     Number(chief),
-    value * (s.clears && s.level === 7 ? 3 : 1),
+    xp * (s.clears && s.level === 7 ? 3 : 1),
     0,
     value * 2,
   ]);
   if (!s.region || !chief) hunt(s, monster(s));
-  s.xp += value * (s.clears && s.level === 7 ? 3 : 1);
+  s.xp += xp * (s.clears && s.level === 7 ? 3 : 1);
   accompany(s, chief);
-  earn(s, value);
+  earn(s, xp);
   s.gold += value * 2;
   const msg: Event = {
     type: "win",
@@ -608,12 +622,13 @@ function reward(s: State): Event {
       const known = omen(s, i);
       s.conquests[i]++;
       const found = !known && omen(s, i);
+      const outcome = victory(s);
       msg.trial =
         lands[i] +
         " ×" +
         s.conquests[i] +
         " · " +
-        msg.trial +
+        [msg.trial, outcome].filter(Boolean).join(" · ") +
         (found ? " · 发现奇遇" : "");
       travel(
         s,
