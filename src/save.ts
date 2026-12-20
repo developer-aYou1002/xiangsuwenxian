@@ -1,3 +1,4 @@
+import { drills, validDrills } from "./drills.ts";
 import { decks, validDecks } from "./decks.ts";
 import { orders, validOrders } from "./orders.ts";
 import { infusion, validInfusion } from "./infusion.ts";
@@ -183,6 +184,7 @@ export function restore(text: string): State {
     infusion(),
     orders(),
     decks(),
+    drills(),
     growth(),
     formation(),
     fightState(),
@@ -264,6 +266,8 @@ export function restore(text: string): State {
                 "talents",
                 "fish",
                 "caught",
+                "recentDrill",
+                "priorDrill",
                 "threat",
                 "wounds",
                 "cooldown",
@@ -349,6 +353,7 @@ export function restore(text: string): State {
     !validInfusion(s) ||
     !validOrders(s) ||
     !validDecks(s) ||
+    !validDrills(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

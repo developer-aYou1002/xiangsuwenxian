@@ -1,3 +1,4 @@
+import { drills } from "./drills.ts";
 import { decks } from "./decks.ts";
 import { orders } from "./orders.ts";
 import { infusion, fuse } from "./infusion.ts";
@@ -182,6 +183,7 @@ export function fresh() {
     ...infusion(),
     ...orders(),
     ...decks(),
+    ...drills(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -670,7 +672,8 @@ function combatStep(s: State) {
     restrictHealing(s, hp, wounds, old);
   return e;
 }
-function step(s: State): Event | undefined {
+export const trainingStep = (s: State) => step(s, true);
+function step(s: State, dummy = false): Event | undefined {
   s.elapsedTicks++;
   s.duration++;
   coolPairs(s);
@@ -764,6 +767,10 @@ function step(s: State): Event | undefined {
     return { type: "hit", amount, critical };
   }
   if (s.phase === 16) {
+    if (dummy) {
+      s.sealNext = false;
+      return;
+    }
     if (!s.twin && !s.enemy && !s.flank.some(Boolean)) return reward(s);
     const defender = focus(
       s,

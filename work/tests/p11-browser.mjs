@@ -116,6 +116,11 @@ try {
       await key(p, "studyApply", 0);
       assert.equal((await read(p)).path, 1);
       await view(p, "decks" + width);
+      await key(p, "studyLab");
+      await key(p, "studyRun", 1);
+      await key(p, "studyRun", 5);
+      assert.ok((await read(p)).priorDrill[0]);
+      await view(p, "drill" + width);
       await p.close();
     }),
   );

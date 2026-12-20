@@ -125,3 +125,16 @@ test("五套阵容保留配置，副本禁切且不回溯资源与冷却", () =>
   t.dayBuild = "{}";
   assert.throws(() => restore(backup(t)));
 });
+import { measure, drillPage } from "../../src/drills.ts";
+test("演武场可重复且不影响真实进度", () => {
+  const s = veteran(),
+    old = backup(s);
+  const a = measure(s, 1);
+  assert.equal(backup(s), old);
+  assert.ok(a[0] > 0);
+  assert.deepEqual(measure(s, 1), a);
+  drillPage(s, "studyRun", 1);
+  drillPage(s, "studyRun", 5);
+  assert.deepEqual(restore(backup(s)).priorDrill, a);
+  assert.ok(s.recentDrill[0] > a[0]);
+});
