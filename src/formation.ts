@@ -1,5 +1,14 @@
 import type { State } from "./world.ts";
 import { alive, health, allyStats } from "./followers.ts";
+// 单人普通主线沿用基础节奏。组队、飞升及挑战模式自动进入完整战场。
+export const soloIntro = (s: State) =>
+  !s.mode &&
+  !s.rank &&
+  !s.region &&
+  !s.laps &&
+  s.level < 8 &&
+  !s.team.some(Boolean);
+export const fullBattle = (s: State) => s.soloChallenge || !soloIntro(s);
 export const formation = () => ({
   front: [1, 0, 0, 0, 0],
   threat: [0, 0, 0, 0, 0],
@@ -86,9 +95,9 @@ export function position(s: State, id: number) {
   const row = membersOnField(s).filter((n) => s.front[n] === s.front[id]);
   const k = Math.max(0, row.indexOf(id));
   if (s.front[id])
-    return { x: row.length === 1 ? 365 : k ? 388 : 327, y: k ? 228 : 272 };
+    return { x: row.length === 1 ? 365 : k ? 410 : 327, y: k ? 228 : 272 };
   return {
-    x: (row.length === 1 ? 245 : [237, 163, 93][k]) + [0, 42, -30][s.spacing],
+    x: (row.length === 1 ? 245 : [237, 163, 93][k]) + [0, 19, -30][s.spacing],
     y: k === 1 ? 225 : 270,
   };
 }

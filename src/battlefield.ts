@@ -1,12 +1,13 @@
 import type { State } from "./world.ts";
 import { terrain } from "./atlas.ts";
 import { health, allyStats, alive } from "./followers.ts";
-import { membersOnField } from "./formation.ts";
+import { fullBattle, membersOnField } from "./formation.ts";
 
 export const zones = ["雷区", "火海", "毒雾", "灵泉"];
 export const colors = [0x94ccff, 0xff734c, 0xc991ff, 0x58ffb4];
 export function field(s: State) {
   if (
+    !fullBattle(s) ||
     s.venture ||
     s.trial ||
     (!s.rank && terrain(s) < 4 && !s.portal) ||

@@ -1,3 +1,4 @@
+import { fullBattle } from "./formation.ts";
 import { marked } from "./commands.ts";
 import { terrain } from "./atlas.ts";
 import { has } from "./affixes.ts";
@@ -11,6 +12,7 @@ export const elite = (s: State) =>
 export const roles = ["药师", "咒师", "盾卫", "游刺"];
 export function unitRole(s: State, i: number) {
   if (!elite(s)) return "随从";
+  if (!fullBattle(s)) return roles[i];
   if (
     i === 1 &&
     (terrain(s) + s.rank + s.wave) % 4 !== 0 &&
@@ -22,7 +24,7 @@ export function unitRole(s: State, i: number) {
 }
 export const raid = (s: State) =>
   elite(s) && !!s.flank[3] && s.rivalTurn % 2 === 1;
-export const pincer = (s: State) => raid(s) && !!s.flank[1];
+export const pincer = (s: State) => fullBattle(s) && raid(s) && !!s.flank[1];
 export const screen = (s: State, hit: number) =>
   Math.ceil(
     hit *
@@ -42,7 +44,7 @@ export function enemySupport(s: State, max: number, acting: boolean, cap = 0) {
       const fallen = s.flank.findIndex((v, i) => !v && i < s.groupSize - 1);
       if (fallen > 0) s.flank[fallen] = Math.ceil(cap * 0.35);
     }
-    if (support && cap && unitRole(s, 0) === "药师") {
+    if (fullBattle(s) && support && cap && unitRole(s, 0) === "药师") {
       const weak = s.flank.findIndex((v) => v > 0 && v < cap);
       if (weak >= 0)
         s.flank[weak] = Math.min(cap, s.flank[weak] + Math.ceil(cap * 0.08));
@@ -67,7 +69,7 @@ export function ambush(s: State, id: number, atk: number) {
   }
 }
 export function trait(s: State) {
-  if (!elite(s)) return "";
+  if (!fullBattle(s) || !elite(s)) return "";
   const pool = ["残阵"];
   if (!has(s, 6) && !has(s, 4)) pool.push("先袭");
   if (s.groupSize < 4 && !has(s, 7) && unitRole(s, 0) !== "还魂师")
@@ -88,8 +90,8 @@ export function coordinated(s: State, raw: number) {
 }
 export const roleSummary = (s: State) =>
   elite(s)
-    ? "精英·" +
-      trait(s) +
+    ? "精英" +
+      (trait(s) ? "·" + trait(s) : "") +
       (s.flank.some(Boolean)
         ? " · " +
           s.flank

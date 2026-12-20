@@ -1,3 +1,4 @@
+import { fullBattle } from "./formation.ts";
 import { terrain } from "./atlas.ts";
 import { lostAbove } from "./beyond.ts";
 import { lords, foretold } from "./landlords.ts";
@@ -73,7 +74,7 @@ export function transition(s: State, deer: boolean, limit: number) {
       s.phaseBoss = 1;
       s.flank = [Math.ceil(limit * 0.055), Math.ceil(limit * 0.055), 0, 0];
     }
-    if (!s.rank && terrain(s) < 6 && !s.portal) return;
+    if (!fullBattle(s) || (!s.rank && terrain(s) < 6 && !s.portal)) return;
     if (ratio <= 0.32 && s.phaseBoss < 2) {
       s.phaseBoss = 2;
       s.flank = [1, 1, 0, 0].map((n) => n * Math.ceil(limit * 0.055));

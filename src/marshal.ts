@@ -5,11 +5,15 @@ import { issue, marked } from "./commands.ts";
 import { elite, raid } from "./rivals.ts";
 import { charged } from "./pressure.ts";
 import { field } from "./battlefield.ts";
-export const policy = () => ({ directives: [0, 0, 0, 0, 0], safety: 5 });
+export const policy = () => ({
+  directives: [0, 0, 0, 0, 0],
+  safety: 5,
+  soloChallenge: false,
+});
 export const validPolicy = (s: State) =>
   s.directives.every((v) => v <= 1) && [3, 5, 7].includes(s.safety);
 export const plans = [
-  "开波肉盾前置",
+  "开场高防前置",
   "优先敌方支援",
   "残血撤退或保护",
   "重招或雷区打断",

@@ -475,10 +475,10 @@ export class Battle extends Phaser.Scene {
               : route(s, stages)[(s.wave + 1 + i) % 3];
       const shoot = p >= 14 && p <= 16 && volley(s, i);
       const side = i % 2;
-      const x = [575, 650, 548, 634][i] + Math.max(0, 6 - p - t / 100) * 13;
+      const x = [659, 757, 659, 757][i] + Math.max(0, 6 - p - t / 100) * 9;
       const airborne = id === 2 || id === 6;
       const y =
-        (i >= 2 ? 117 : airborne ? 198 : 229) -
+        (i >= 2 ? 100 : airborne ? 211 : 229) -
         side * 2 +
         (airborne ? 5 * Math.sin(this.clock / 420 + i) : 0);
       const dive =
@@ -495,10 +495,18 @@ export class Battle extends Phaser.Scene {
         .setPosition(
           dive
             ? arc.x
-            : (shadow ? 687 + i * 97 : boss(s) ? [653, 695, 673, 710][i] : x) +
+            : (boss(s)
+                ? (s.twin ? [674, 674, 893, 710] : [687, 784, 706, 814])[i]
+                : x) +
                 (hit ? 5 : 0) -
                 (shoot ? 8 : 0),
-          dive ? y + (dest.y - 42 - y) * arc.k - arc.lift : y,
+          dive
+            ? y + (dest.y - 42 - y) * arc.k - arc.lift
+            : s.twin && i === 1
+              ? 100
+              : s.twin && i === 2
+                ? 114
+                : y,
         );
     });
     this.rear.setVisible(!!rearLimit(s));
@@ -509,7 +517,7 @@ export class Battle extends Phaser.Scene {
         .setFrame(next)
         .setDisplaySize(size, size)
         .setPosition(
-          731 + (p === 12 ? 8 : 0),
+          866 + (p === 12 ? 8 : 0),
           next === 2 || next === 6 ? 177 : 226,
         );
     }
@@ -614,7 +622,7 @@ export class Battle extends Phaser.Scene {
         const u = Math.min(1, (t - 14) / 2);
         g.fillStyle(0xffab49).fillCircle(
           a.x + (heroX - a.x) * u,
-          a.y + (215 - a.y) * u,
+          a.y + (spot.y - 40 - a.y) * u,
           6,
         );
       }
@@ -807,7 +815,7 @@ export class Battle extends Phaser.Scene {
         0xff795a,
         60,
       ]);
-    const y = Math.max(35, this.mob.y - heights[f] * 0.48);
+    const y = Math.max(35, Math.min(110, this.mob.y - heights[f] * 0.48));
     this.label
       .setText(
         (boss(s)
@@ -841,11 +849,19 @@ export class Battle extends Phaser.Scene {
           "/" +
           danger(s).hp,
       )
-      .setPosition(this.mob.x, y - 14);
+      .setPosition(Math.min(this.mob.x, 560), y - 14);
     for (const x of [this.hero.x, this.mob.x])
       g.fillStyle(0x081e20, 0.38).fillEllipse(x, ground, 87, 12);
-    this.meter(this.hero.x, ground - 102, [s.inner / 100, 0x86c4ff, 84]);
-    this.meter(this.hero.x, ground - 110, [s.hp / stats(s).hp, 0x64edb1, 84]);
+    this.meter(this.hero.x, position(s, 0).y - 102, [
+      s.inner / 100,
+      0x86c4ff,
+      84,
+    ]);
+    this.meter(this.hero.x, position(s, 0).y - 110, [
+      s.hp / stats(s).hp,
+      0x64edb1,
+      84,
+    ]);
     if (s.enemy)
       this.meter(this.mob.x, y, [
         s.enemy / danger(s).hp,

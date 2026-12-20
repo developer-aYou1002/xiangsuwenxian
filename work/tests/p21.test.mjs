@@ -18,6 +18,7 @@ test("阵距影响后排射程、站位与存档", () => {
 import { enemySupport, unitRole } from "../../src/rivals.ts";
 function pack(stage = 4) {
   const s = w.fresh();
+  s.soloChallenge = true;
   s.unlocked = s.stage = stage;
   s.wave = 2;
   s.enemy = w.danger(s).hp;
@@ -226,4 +227,94 @@ test("火修削弱盾卫，手动主攻覆盖自动集火，协同爆发不与�
   s.path = 0;
   s.mods = 16;
   assert.equal(coordinated(s, 100), 100);
+});
+import { readFileSync } from "node:fs";
+import { change } from "../../src/difficulty.ts";
+test("五档自动战术和离线结算完全一致，途中保存与暂停", () => {
+  const old = readFileSync(
+    new URL("./party-save.json", import.meta.url),
+    "utf8",
+  );
+  for (let rank = 0; rank <= 4; rank++) {
+    const s = restore(old);
+    s.paused = false;
+    s.directives.fill(1);
+    if (rank) assert.ok(change(s, rank, w.travel));
+    const b = restore(backup(s));
+    for (let i = 0; i < 900; i++) {
+      w.tick(s);
+      if (i % 37 === 0) assert.deepEqual(restore(backup(s)), s);
+    }
+    advance(b, b.time + 90000);
+    s.time = b.time;
+    assert.deepEqual(b, s);
+    b.paused = true;
+    const cd = b.cutCD;
+    advance(b, b.time + 4000);
+    assert.equal(b.cutCD, cd);
+  }
+});
+test("损坏的指令、阈值、站位或残缺数据不可导入", () => {
+  for (const entry of [
+    { hardCut: true },
+    { tauntId: 13 },
+    { cutCD: 76 },
+    { safety: 8 },
+    { spacing: 3 },
+    { directives: [1, 1, 2, 1, 1] },
+    { markSide: 5 },
+    { orderCD: 46 },
+  ]) {
+    assert.throws(() => restore(backup({ ...w.fresh(), ...entry })));
+  }
+  const s = w.fresh();
+  delete s.tauntId;
+  assert.throws(() => restore(backup(s)));
+});
+
+test("普通主线独行可自行开启进阶战，组队与高难自动启用", () => {
+  const s = pack();
+  s.soloChallenge = false;
+  assert.equal(field(s), undefined);
+  assert.equal(trait(s), "");
+  s.soloChallenge = true;
+  assert.ok(field(restore(backup(s))));
+  s.soloChallenge = false;
+  s.team[0] = 1;
+  assert.ok(field(s));
+  s.team[0] = 0;
+  s.rank = 1;
+  assert.ok(field(s));
+});
+test("120 组新档按浏览器主线强化节奏通过十二关和七次渡劫", () => {
+  for (let i = 1; i <= 120; i++) {
+    const s = w.fresh();
+    s.seed = i;
+    s.auto = false;
+    const skip = (n) => advance(s, s.time + n * 1000);
+    function grow() {
+      for (let j = 0; j < 3; j++) w.equip(s, j, s.found[j]);
+      w.breakthrough(s);
+      for (const t of ["forge", "skill"])
+        for (let j = 0; j < 3; j++) w.improve(s, t, j);
+    }
+    skip(50);
+    grow();
+    skip(50);
+    s.auto = true;
+    for (let j = 0; !s.clears && j < 45; j++) {
+      grow();
+      skip(35 + 0.1 * (i % 10));
+    }
+    assert.ok(s.clears > 0);
+    const first = s.clears;
+    skip(30);
+    for (let k = 0; k < 6; k++) {
+      grow();
+      skip(90);
+    }
+    assert.equal(s.level, 8, "种子 " + i);
+    assert.equal(s.victories, 7);
+    assert.ok(s.clears > first);
+  }
 });
