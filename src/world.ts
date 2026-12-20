@@ -1,3 +1,4 @@
+import { variants } from "./variants.ts";
 import { nursery } from "./nursery.ts";
 import { pact } from "./pact.ts";
 import { envoys } from "./envoys.ts";
@@ -212,6 +213,7 @@ export function fresh() {
     ...labyrinth(),
     ...layout(),
     ...guild(),
+    ...variants(),
     ...nursery(),
     ...pact(),
     ...envoys(),

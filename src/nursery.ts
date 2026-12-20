@@ -1,3 +1,4 @@
+import { inheritColor, tune, variantLabels, chance } from "./variants.ts";
 import type { State } from "./world.ts";
 import { breeds, roll } from "./beasts.ts";
 export const nursery = () => ({
@@ -62,6 +63,7 @@ export function deliver(s: State) {
   );
   s.aptitude[i] = Math.max(s.aptitude[i], s.birthGrade);
   s.blood[i] = Math.min(6, s.blood[i] + 1);
+  inheritColor(s, i, s.sire - 1);
   s.dam = s.sire = s.hatchAt = 0;
   return true;
 }
@@ -71,11 +73,28 @@ export function control(key: string, i: number, label: string, ok = true) {
 export function nurseryPage(s: State, key: string, i: number) {
   if (key === "stablePair") breed(s, i);
   if (key === "stableBirth") deliver(s);
+  if (key === "stableTune") tune(s, i);
+  const pet = s.spirit - 1;
   const wait = Math.ceil((s.hatchAt - s.elapsedTicks) / 10);
   return `<h2>灵兽山庄</h2><button data-do="extra" data-section="beasts" data-key="beasts">返回灵兽苑</button>
  <p>随行 · ${breeds[s.spirit - 1] ?? "未选择"}　药草 ${s.herbs} · 铜钱 ${s.gold}${s.paused ? " · 已暂停" : ""}</p>
  <article><b>育灵池 · 累计 ${s.litters} 胎</b>
- <p>选随行灵兽和另一只已契约灵兽，花 8 草、180 铜繁育 60 秒。幼兽与随行亲本同种，资质为双亲平均向下取整再加 0～10，上限 100。同种合并保留较高资质并提升一重血脉。双亲保留，离线可培育。</p>
- ${s.hatchAt ? `<p>${breeds[s.dam - 1]} × ${breeds[s.sire - 1]}</p>` + control("stableBirth", 0, wait > 0 ? "还需 " + wait + " 秒" : "迎接幼兽", wait <= 0) : !s.spirit || s.aptitude.filter(Boolean).length < 2 ? "先契约两种灵兽并选一只随行。" : '<div class="actions">' + breeds.map((name, k) => (s.aptitude[k] && k !== s.spirit - 1 ? control("stablePair", k, "配对 · " + name + " " + s.aptitude[k], canPair(s, k)) : "")).join("") + "</div>"}
- ${s.litters ? `<p>最近出生 · ${breeds[s.offspring - 1]}　资质 ${s.birthGrade} · 血脉 ${s.blood[s.offspring - 1]}</p>` : ""}</article>`;
+ <p>选随行灵兽和另一只已契约灵兽，花 8 草、180 铜繁育 60 秒。幼兽与随行亲本同种，资质为双亲平均向下取整再加 0～10，上限 100。同种合并保留较高资质并提升一重血脉。双亲保留，离线可培育。变异基础 10%，每位变异亲本再加 25%，同种连续四次未变异后下胎必变。</p>
+ ${s.hatchAt ? `<p>${breeds[s.dam - 1]} × ${breeds[s.sire - 1]}</p>` + control("stableBirth", 0, wait > 0 ? "还需 " + wait + " 秒" : "迎接幼兽", wait <= 0) : !s.spirit || s.aptitude.filter(Boolean).length < 2 ? "先契约两种灵兽并选一只随行。" : '<div class="actions">' + breeds.map((name, k) => (s.aptitude[k] && k !== s.spirit - 1 ? control("stablePair", k, "配对 · " + name + " " + s.aptitude[k] + " · 变异 " + chance(s, pet, k) + "%", canPair(s, k)) : "")).join("") + "</div>"}
+ ${s.litters ? `<p>最近出生 · ${breeds[s.offspring - 1]}　资质 ${s.birthGrade}${s.bornRare ? " · 新生变异" : ""} · 血脉 ${s.blood[s.offspring - 1]}</p>` : ""}</article>
+ ${
+   s.mutation[pet]
+     ? `<article><b>异色 · ${variantLabels[s.variantKind[pet]]}</b><p>每次定向培育 12 灵砂 · 持有 ${s.dust}。保留已有异色，未定色的变异幼兽优先继承另一亲本的异色。</p>${variantLabels
+         .slice(1)
+         .map((v, k) =>
+           control(
+             "stableTune",
+             k + 1,
+             v,
+             s.dust >= 12 && s.variantKind[pet] !== k + 1,
+           ),
+         )
+         .join("")}</article>`
+     : ""
+ }`;
 }

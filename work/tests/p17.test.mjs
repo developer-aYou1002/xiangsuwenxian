@@ -37,3 +37,26 @@ test("繁育锁定亲本、离线与暂停、不可重领、旧档补齐", () =>
   t.sire = 1;
   assert.throws(() => restore(backup(t)));
 });
+import { chance, tune } from "../../src/variants.ts";
+import { companionStrike } from "../../src/beasts.ts";
+test("繁育变异保底、异色继承与定向强化", () => {
+  const s = pair();
+  assert.ok(!tune(s, 1));
+  assert.equal(chance(s, 0, 1), 10);
+  s.mutation[1] = 1;
+  s.variantKind[1] = 3;
+  assert.equal(chance(s, 0, 1), 35);
+  breed(s, 1);
+  s.dryBirths[0] = 4;
+  s.elapsedTicks = 600;
+  assert.ok(deliver(s) && s.bornRare);
+  assert.equal(s.variantKind[0], 3);
+  s.inner = 0;
+  companionStrike(s, 100);
+  assert.equal(s.inner, 3);
+  assert.ok(tune(s, 1) && !tune(s, 1));
+  assert.equal(s.dust, 88);
+  assert.equal(companionStrike(restore(backup(s)), 100), 6);
+  s.mutation[0] = 0;
+  assert.throws(() => restore(backup(s)));
+});

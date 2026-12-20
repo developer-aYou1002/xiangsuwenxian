@@ -1,3 +1,4 @@
+import { shades } from "./variants.ts";
 import type Phaser from "phaser";
 import type { State } from "./world.ts";
 // 耳、角、翎羽与尾巴沿用同一像素网格。进化后放大并增加灵环。
@@ -85,7 +86,7 @@ export function drawBeast(
   const i = s.spirit - 1,
     r = s.evolution[i],
     scale = 3 + r,
-    color = s.mutation[i] ? 0xff92dc : colors[i];
+    color = s.mutation[i] ? shades[s.variantKind[i]] : colors[i];
   if (r) g.lineStyle(2, color, 0.75).strokeEllipse(x, y + 10, 34 + 8 * r, 8);
   for (const outline of [true, false])
     patterns[i].forEach((row, j) => {

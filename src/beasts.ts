@@ -1,3 +1,4 @@
+import { variantHit } from "./variants.ts";
 import type { State } from "./world.ts";
 const eight = (): number[] => Array(8).fill(0);
 export const beasts = () => ({
@@ -124,5 +125,5 @@ export function companionStrike(s: State, max: number) {
   if (i === 0 || (i === 3 && s.turn % 3 === 0)) s.hp = Math.min(max, s.hp + n);
   if (i === 2) s.poison = Math.min(60, s.poison + n);
   if (i === 5) s.inner = Math.min(100, s.inner + n);
-  return i === 1 || (i === 7 && s.wave === 3) ? n : 0;
+  return variantHit(s, max) + (i === 1 || (i === 7 && s.wave === 3) ? n : 0);
 }
