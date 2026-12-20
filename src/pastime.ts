@@ -1,3 +1,4 @@
+import { outlook } from "./climate.ts";
 import { smelt, smithPage } from "./smith.ts";
 import type { State } from "./world.ts";
 import { lands, openLand, ten } from "./atlas.ts";
@@ -67,6 +68,7 @@ export const action = (key: string, i: number, label: string, on = true) =>
 const pages = [
   ["life", "山野"],
   ["lifeForge", "炼器"],
+  ["lifeSky", "天象"],
 ];
 export function living(s: State, key: string, i: number) {
   const tabs =
@@ -78,6 +80,7 @@ export function living(s: State, key: string, i: number) {
       )
       .join("") +
     "</div>";
+  if (key === "lifeSky") return tabs + outlook(s);
   if (key === "lifeForge" || key === "lifeSmelt") {
     if (key === "lifeSmelt") smelt(s, i);
     return tabs + smithPage(s);

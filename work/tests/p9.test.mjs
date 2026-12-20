@@ -57,3 +57,15 @@ test("炼器足额扣料、优先低价鱼、实装且五阶封顶", () => {
     hp: b.hp + 125,
   });
 });
+import { weather, night, period } from "../../src/climate.ts";
+test("天气与昼夜暂停、离线及读档一致", () => {
+  const s = w.fresh();
+  for (let i = 0; i < 12; i++) {
+    assert.equal(weather(s), i % 5);
+    assert.equal(night(restore(backup(s))), i % 6 >= 3);
+    advance(s, s.time + 60000);
+  }
+  s.paused = true;
+  advance(s, s.time + 3600000);
+  assert.equal(period(s), 12);
+});

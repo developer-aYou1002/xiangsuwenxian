@@ -1,3 +1,4 @@
+import { skyName } from "./climate.ts";
 import { canCycle, gifts, cost } from "./cycles.ts";
 const beforeCycle = "wenxian.beforeCycle.1";
 import { raidDamage, receipt } from "./invasion.ts";
@@ -374,6 +375,7 @@ function hint() {
   return "每三波掉落装备，重复品自动换成铜钱。";
 }
 function render() {
+  text("forecast", skyName(s));
   document.body.classList.toggle("choosing", !!s.fork);
   document.body.classList.toggle("adventuring", !!s.venture);
   if (s.venture) {

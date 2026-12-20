@@ -1,3 +1,4 @@
+import { paintSky, weather } from "./climate.ts";
 import { paintDepth } from "./depth.ts";
 import { spiritIndex, gateName } from "./spire.ts";
 import { impact, knockout } from "./impact.ts";
@@ -85,6 +86,7 @@ export class Battle extends Phaser.Scene {
   clock = 0;
   shakeEnabled = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   magic!: Phaser.GameObjects.Graphics;
+  weatherLayer!: Phaser.GameObjects.Graphics;
   skyShade!: Phaser.GameObjects.Rectangle;
   preload() {
     this.load.spritesheet("lords", guardians, {
@@ -117,6 +119,7 @@ export class Battle extends Phaser.Scene {
     this.back = this.add.image(480, 160, "sky").setDisplaySize(996, 332);
     this.skyShade = this.add.rectangle(480, 160, 960, 320);
     this.mist = this.add.graphics();
+    this.weatherLayer = this.add.graphics();
     this.bars = this.add.graphics();
     this.allies = [0, 1, 2, 3].map(() =>
       this.add.sprite(0, 0, "cast1", 0).setOrigin(0.5, 0.88),
@@ -176,10 +179,12 @@ export class Battle extends Phaser.Scene {
       )
       .setDisplaySize(996, 332).x = 480 + -Math.sin(this.scroll / 2100) * 15;
     this.skyShade.setFillStyle(
-      0x101642,
-      0.15 - 0.15 * Math.cos(this.clock / 18000),
+      [0x101642, 0x173557, 0x15163b, 0x92cfe9, 0xc1ddd8][weather(s)],
+      [0, 0.24, 0.38, 0.18, 0.24][weather(s)],
     );
-    const rain = Math.floor(this.clock / 30000) % 2 === 1;
+
+    paintSky(s, this.weatherLayer, this.clock);
+    const rain = [1, 2].includes(weather(s));
 
     this.dust.forEach((a, i) => {
       a.x =

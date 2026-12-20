@@ -109,6 +109,17 @@ try {
       assert.equal((await read(p)).implementsRank[0], 1);
       await view(p, "smelt" + width);
       await close();
+      const align = async (cycle, start) => {
+        const t = (await read(p)).elapsedTicks;
+        await play(((start - (t % cycle) + cycle) % cycle) / 10 + 1);
+      };
+      await align(3000, 1200);
+      assert.match(await p.locator("#forecast").innerText(), /雷暴/);
+      await view(p, "storm" + width);
+      await life();
+      await key(p, "lifeSky");
+      await view(p, "sky" + width);
+      await close();
       await p.close();
     }),
   );
