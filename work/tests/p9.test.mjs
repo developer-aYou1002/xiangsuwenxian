@@ -24,3 +24,14 @@ test("渔场解锁、暂停、离线、出售与防重领", () => {
   assert.equal(t.caught[1], 2);
   assert.ok(!leisure(t, "lifeSell", 1));
 });
+test("采集互斥且特产加成只发给对应工种", () => {
+  const s = w.fresh();
+  for (const [k, name] of ["ore", "herbs", "timber"].entries()) {
+    assert.ok(leisure(s, "lifeBegin", k + 1));
+    assert.ok(!leisure(s, "lifeBegin", 0));
+    advance(s, s.time + 15100);
+    const n = s[name];
+    assert.ok(leisure(s, "lifeTake", 0));
+    assert.equal(restore(backup(s))[name] - n, k === 2 ? 5 : 2);
+  }
+});

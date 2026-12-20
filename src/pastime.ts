@@ -2,6 +2,7 @@ import type { State } from "./world.ts";
 import { lands, openLand, ten } from "./atlas.ts";
 export const pastime = () => ({
   bank: 0,
+  timber: 0,
   outing: 0,
   dueAt: 0,
   fish: ten(),
@@ -19,7 +20,11 @@ const species = [
   "龙须鲳",
   "星河鲲",
 ];
-const jobs = ["垂钓"];
+const jobs = ["垂钓", "采矿", "采药", "伐木"];
+const materials = ["ore", "herbs", "timber"] as const;
+const specialty = [3, 2, 1, 1, 2, 3, 2, 1, 3, 2];
+const output = (j: number, k: number) =>
+  yieldAt(j) + (specialty[j] === k ? 3 : 0);
 export const validPastime = (s: State) =>
   openLand(s, s.bank) &&
   s.outing <= jobs.length &&
@@ -41,9 +46,11 @@ export function leisure(s: State, key: string, i: number) {
   }
   const j = s.bank;
   if (key === "lifeTake" && s.outing && s.elapsedTicks >= s.dueAt) {
-    const count = yieldAt(j);
-    s.fish[j] += count;
-    s.caught[j] += count;
+    const count = output(j, s.outing - 1);
+    if (s.outing === 1) {
+      s.fish[j] += count;
+      s.caught[j] += count;
+    } else s[materials[s.outing - 2]] += count;
     s.outing = s.dueAt = 0;
     return true;
   }
@@ -73,15 +80,15 @@ export function living(s: State, key: string, i: number) {
   return (
     tabs +
     `<article><b>${lands[j]} · ${species[j]} ×${yieldAt(j)}</b>
-<p>每次 15 秒，与战斗同时进行，离线也计时。暂停时停止，完成后手动领取。</p>
-<div class="actions">${s.outing ? action("lifeTake", 0, jobs[s.outing - 1] + (wait ? " · " + wait + " 秒" : " · 领取"), !wait) : jobs.map((n, k) => action("lifeBegin", k, n)).join("")}</div></article>
+<p>玄铁 ${s.ore} · 药草 ${s.herbs} · 灵木 ${s.timber}</p><p>每次 15 秒，与战斗同时进行，离线也计时。暂停时停止，完成后手动领取。</p>
+<div class="actions">${s.outing ? action("lifeTake", 0, jobs[s.outing - 1] + (wait ? " · " + wait + " 秒" : " · 领取"), !wait) : jobs.map((n, k) => action("lifeBegin", k, n + " ×" + output(j, k))).join("")}</div></article>
 <h3>十地渔场 · 已收集 ${s.caught.filter(Boolean).length}/10</h3><p>平定上一地解锁下一处。可在此选择地点，无需切换战场。铜钱 ${s.gold}</p>
 ${lands
   .map(
     (
       n,
       k,
-    ) => `<article><b>${n} · ${species[k]}</b><p>持有 ${s.fish[k]} · 累计 ${s.caught[k]} · 每尾 ${price(k)} 铜</p>
+    ) => `<article><b>${n} · ${species[k]} · ${jobs[specialty[k]]} +3</b><p>持有 ${s.fish[k]} · 累计 ${s.caught[k]} · 每尾 ${price(k)} 铜</p>
 <div class="actions">${action("lifeBank", k, k === j ? "当前" : openLand(s, k) ? "前往" : "未解锁", !s.outing && j !== k && openLand(s, k))}${action("lifeSell", k, "全部出售", !!s.fish[k])}</div></article>`,
   )
   .join("")}`

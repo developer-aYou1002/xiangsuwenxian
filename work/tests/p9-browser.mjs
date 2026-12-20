@@ -92,6 +92,17 @@ try {
       assert.equal((await read(p)).fish[0], 2);
       await view(p, "fishing" + width);
       await close();
+      const gather = async (i) => {
+        await life();
+        await key(p, "lifeBegin", i);
+        await close();
+        await play(16);
+        await life();
+        await key(p, "lifeTake", 0);
+        await close();
+      };
+      for (const i of [1, 2, 3]) await gather(i);
+      assert.equal((await read(p)).timber, 5);
       await p.close();
     }),
   );

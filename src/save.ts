@@ -119,6 +119,7 @@ export function restore(text: string): State {
         Object.assign(item, { mark: 0, durability: 100 });
     }
   if ("heroCD" in s && !("delayed" in s)) s.delayed = false;
+  if ("bank" in s && !("timber" in s)) s.timber = 0;
   const oldBlades = !("blades" in s);
   for (const group of [
     { skin },
