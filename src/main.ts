@@ -74,6 +74,8 @@ let tab = 0,
   stamp = "",
   audio: AudioContext | undefined;
 let activeSlot = 0;
+// 后台战斗会轮换自动存档，恢复时使用面板打开时展示的版本。
+let shownPrevious: string | null = null;
 const store = () => slot(localStorage, activeSlot);
 const cycleKey = () => beforeCycle + (activeSlot ? "." + activeSlot : "");
 function load() {
@@ -270,7 +272,13 @@ function run() {
           ? Math.floor(s.elapsedTicks / 10)
           : s.time;
     const pos = dialog.scrollTop;
-    popup(panel(s, currentPanel, NaN), currentPanel);
+    const html =
+      currentPanel === "guide"
+        ? guide(s)
+        : currentPanel === "batch"
+          ? batchPage(s)
+          : panel(s, currentPanel, NaN);
+    popup(html, currentPanel);
     dialog.scrollTop = pos;
   }
   if (away || now - lastSave > 3000 || s.kills !== kills) save();
@@ -667,7 +675,7 @@ function action(b: HTMLButtonElement) {
       } else popup(guide(s), "guide");
       break;
     case "away":
-      popup(awayPage(s), "away");
+      popup(awayPage(s));
       return;
     case "guide":
       popup(guide(s), "guide");
@@ -708,11 +716,11 @@ function action(b: HTMLButtonElement) {
       break;
     }
     case "directory":
-      popup(directory(s), "directory");
+      popup(directory(s));
       return;
     case "pin":
       pin(s, i);
-      popup(directory(s), "directory");
+      popup(directory(s));
       break;
     case "routes":
       if (s.fork) popup(panel(s, "adventures", NaN), "adventures");
@@ -885,7 +893,7 @@ function action(b: HTMLButtonElement) {
       s.sound = !s.sound;
       break;
     case "transfer":
-      popup(transferPage, "transfer");
+      popup(transferPage);
       return;
     case "sendFile":
       return download(portable(s));
@@ -912,7 +920,8 @@ function action(b: HTMLButtonElement) {
     }
     case "slots":
       if (locked) return alert("当前窗口只读，请先导出。");
-      popup(saves(localStorage, activeSlot, s), "slots");
+      shownPrevious = store().getItem(key + ".prev");
+      popup(saves(localStorage, activeSlot, s));
       return;
     case "switchSlot": {
       if (locked || i === activeSlot || ![0, 1, 2].includes(i)) return;
@@ -937,7 +946,7 @@ function action(b: HTMLButtonElement) {
     case "recover": {
       try {
         const previous = restore(
-          store().getItem(key + (i ? ".prev" : ".safe")) || "",
+          (i ? shownPrevious : store().getItem(key + ".safe")) || "",
         );
         if (
           confirm("恢复 " + title(previous) + "？当前进度将保留在覆盖前备份。")
