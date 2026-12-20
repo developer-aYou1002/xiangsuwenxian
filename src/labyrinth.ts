@@ -13,7 +13,7 @@ export const labyrinth = () => ({ ...path(), inscriptions: 0, delves: 0 });
 export function validLabyrinth(s: State) {
   if (s.venture !== 6)
     return (
-      !s.fork &&
+      (!s.fork || s.venture === 8) &&
       !s.leg &&
       !s.purse &&
       !s.cache &&

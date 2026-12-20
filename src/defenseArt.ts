@@ -1,3 +1,4 @@
+import { realmAt } from "./season.ts";
 import { paintTiles } from "./layout.ts";
 import type Phaser from "phaser";
 import type { State } from "./world.ts";
@@ -16,7 +17,11 @@ export function defenseArt(scene: Phaser.Scene) {
     stage.setVisible(!!s.venture);
     if (!s.venture) return;
     bg.setFrame(
-      s.venture === 6 ? [0, 6, 9][s.leg] : [0, 2, 4, 1, 7, 3, 0, 0][s.venture],
+      s.venture === 8
+        ? realmAt(s.runWeek).scene
+        : s.venture === 6
+          ? [0, 6, 9][s.leg]
+          : [0, 2, 4, 1, 7, 3, 0, 0][s.venture],
     );
     g.clear().fillStyle(0x0c203b, 0.35).fillRect(0, 0, 960, 320);
     paintTiles(g, s);
@@ -84,11 +89,13 @@ export function defenseArt(scene: Phaser.Scene) {
       const contact = !s.march[i] && (t + i) % 10 < 4;
       a.setTexture(
         contact ? "strike" : "mob",
-        s.packs[i % 5] === 1
-          ? 1
-          : s.packs[i % 5] === 2
-            ? 4
-            : [1, 0, 2, 4, 6, 5][i % 6],
+        s.venture === 8
+          ? realmAt(s.runWeek).foes[i % 3]
+          : s.packs[i % 5] === 1
+            ? 1
+            : s.packs[i % 5] === 2
+              ? 4
+              : [1, 0, 2, 4, 6, 5][i % 6],
       )
         .setPosition(
           x - (contact ? 13 : 0),

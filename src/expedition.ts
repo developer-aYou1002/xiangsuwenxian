@@ -1,0 +1,111 @@
+import type { State } from "./world.ts";
+import { available, enlist, deploy, finish } from "./surge.ts";
+import { realmAt, weekOf, weekLabel } from "./season.ts";
+export const expeditionId = 8;
+const emptyRun = () => ({
+  runWeek: 0,
+  routeSeed: 0,
+  routeSteps: [0, 0, 0, 0, 0],
+  crossed: 0,
+});
+export const expedition = () => ({
+  ...emptyRun(),
+  departures: 0,
+  weeklyWins: 0,
+  wonWeek: 0,
+});
+export const activeRun = (s: State) => s.venture === expeditionId;
+const names = ["", "松径", "驿道", "伏兵", "险峰"];
+const forces = [0, 20, 30, 30, 40];
+const points = [0, 1, 1, 2, 3];
+function hash(x: number) {
+  x = Math.imul(x ^ (x >>> 16), 0x7feb352d);
+  x = Math.imul(x ^ (x >>> 15), 0x846ca68b);
+  return (x ^ (x >>> 16)) >>> 0;
+}
+export function options(s: State, stage = s.crossed) {
+  const n = hash(s.routeSeed + stage);
+  return [1 + (n & 1), 3 + ((n >>> 2) & 1)];
+}
+export function validExpedition(s: State) {
+  if (
+    s.wonWeek > 10000000 ||
+    s.weeklyWins > s.departures ||
+    !!s.weeklyWins !== !!s.wonWeek
+  )
+    return false;
+  if (!activeRun(s))
+    return (
+      !s.routeSeed && !s.runWeek && !s.crossed && !s.routeSteps.some(Boolean)
+    );
+  return (
+    s.departures > s.weeklyWins &&
+    s.runWeek > 0 &&
+    s.runWeek <= 10000000 &&
+    s.routeSeed > 0 &&
+    s.routeSeed <= 0xffffffff &&
+    s.crossed < 5 &&
+    s.fork <= 1 &&
+    s.routeSteps.every((v, i) =>
+      i < s.crossed + Number(!s.fork) ? options(s, i).includes(v) : !v,
+    ) &&
+    (s.fork ? !s.mobMax : s.army === forces[s.routeSteps[s.crossed]])
+  );
+}
+export function setOut(s: State) {
+  if (!available(s) || weekOf(s) <= 0) return false;
+  enlist(s, expeditionId);
+  s.fork = 1;
+  s.runWeek = weekOf(s);
+  s.routeSeed =
+    hash(s.seed ^ Math.imul(++s.departures, 12347) ^ s.runWeek) || 1;
+  return true;
+}
+const strength = (s: State, k: number) =>
+  [48, 80, 125, 178, 240][s.crossed] + [0, 0, 0, 28, 45][k];
+export function takeRoad(s: State, k: number) {
+  if (!activeRun(s) || !s.fork || !options(s).includes(k)) return false;
+  s.routeSteps[s.crossed] = k;
+  s.fork = 0;
+  deploy(s, forces[k], strength(s, k));
+  return true;
+}
+export const bountyPoints = (s: State) =>
+  s.routeSteps.slice(0, s.crossed).reduce((a, k) => a + points[k], 0);
+export function clearedRoad(s: State) {
+  if (++s.crossed === 5) {
+    const first = s.wonWeek < s.runWeek;
+    s.wonWeek = Math.max(s.wonWeek, s.runWeek);
+    s.weeklyWins++;
+    finish(s, 1, {
+      gold: bountyPoints(s) * 60 * (s.rank + 1),
+      dust: bountyPoints(s) * 2,
+      jade: first ? 5 : 0,
+    });
+    return;
+  }
+  s.army = s.mobMax = s.clockwise = 0;
+  s.march.fill(0);
+  s.fork = 1;
+}
+export function clearRun(s: State) {
+  s.fork = 0;
+  Object.assign(s, emptyRun());
+}
+export function departButton(s: State) {
+  return `<p>五关择路 · 出发锁定本周秘境和队伍。每点战功通关得 ${60 * (1 + s.rank)} 铜、2 灵砂。首通另得 5 灵玉 · ${s.wonWeek >= weekOf(s) ? "本周已领" : "本周未领"}</p>
+ <button data-do="extra" data-key="weeklyStart" data-section="adventures" ${available(s) && weekOf(s) > 0 ? "" : "disabled"}>开启远征</button>`;
+}
+export function camp(s: State) {
+  return `<h2>${realmAt(s.runWeek).name} · 第 ${s.crossed + 1}/5 关</h2>
+ <p>出发周 ${weekLabel(s.runWeek)}${s.paused ? " · 已暂停" : ""}</p>
+ <article><b>防线 ${s.fort}/${s.fortMax} · 战功 ${bountyPoints(s)}</b><p>攻击 ${s.force} · 护甲 ${s.armor}</p>
+ ${s.routeSteps.map((k, n) => names[k] || (n === s.crossed ? "择路" : "？")).join(" → ")}</article>
+ ${options(s)
+   .map(
+     (k) =>
+       `<button class="fork" data-do="extra" data-key="weeklyRoad" data-i="${k}"><b>${names[k]} · ${forces[k]} 敌</b><small>强度 ${strength(s, k)} · 战功 +${points[k]}</small></button>`,
+   )
+   .join("")}
+ <p>出战后自动推进至下一次择路，关闭后可从战场继续。</p>`;
+}

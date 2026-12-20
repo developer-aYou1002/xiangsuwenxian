@@ -254,6 +254,8 @@ export function panel(s: State, key: string, i: number) {
   if (key === "guild") return hallPanel(s);
   if (
     [
+      "weeklyStart",
+      "weeklyRoad",
       "adventures",
       "delve",
       "node",

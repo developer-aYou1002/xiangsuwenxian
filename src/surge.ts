@@ -1,3 +1,4 @@
+import { activeRun, clearRun, clearedRoad } from "./expedition.ts";
 import { grant, details, type Rewards } from "./settlement.ts";
 import { empower, protectedHill, pulseWard } from "./mountain.ts";
 import { marchEnemy } from "./layout.ts";
@@ -39,6 +40,7 @@ export const missions = [
   "禁术铁牢",
   "浮屿秘境",
   "山门保卫战",
+  "周常远征",
 ];
 export const sizes = [20, 30, 40, 50];
 export const remaining = (s: State) => s.swarm.filter(Boolean).length;
@@ -115,6 +117,7 @@ export function surge(s: State, n: number) {
 }
 export function finish(s: State, result: number, rewards: Rewards = {}) {
   grant(s, rewards);
+  if (activeRun(s)) clearRun(s);
   if (s.venture === 6) clearPath(s);
   s.guardWave = s.wardens = 0;
   s.depth = 0;
@@ -162,6 +165,10 @@ export function siegeTick(s: State) {
   if (s.blast) s.blast--;
   if (s.freeze) s.freeze--;
   if (!s.swarm.some(Boolean)) {
+    if (activeRun(s)) {
+      clearedRoad(s);
+      return;
+    }
     if (s.venture === 7) {
       protectedHill(s);
       return;
@@ -211,7 +218,7 @@ export const summary = (s: State) =>
     : "";
 export const progress = (s: State) =>
   s.fork
-    ? "浮屿秘境 · 请点「择路」继续"
+    ? (activeRun(s) ? "周常远征" : "浮屿秘境") + " · 请点「择路」继续"
     : missions[s.venture] +
       " " +
       condition(s) +
