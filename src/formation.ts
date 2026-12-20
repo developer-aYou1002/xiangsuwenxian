@@ -56,6 +56,8 @@ export function provoke(s: State, id: number, amount: number) {
   );
 }
 export function focus(s: State, foe: number, heroMax: number) {
+  if (s.tauntTicks && s.front[s.tauntId] && (!s.tauntId || alive(s, s.tauntId)))
+    return s.tauntId;
   if (s.bastion && alive(s, 9)) return 9;
   const ids = [0, ...s.team.filter((id) => alive(s, id))];
   const score = (id: number) => {
@@ -70,7 +72,15 @@ export function focus(s: State, foe: number, heroMax: number) {
       (id === 1 && s.front[id] ? 90 : 0)
     );
   };
-  return ids.reduce((best, id) => (score(id) > score(best) ? id : best));
+  const chosen = ids.reduce((best, id) =>
+    score(id) > score(best) ? id : best,
+  );
+  if (s.coverTicks && chosen === s.coverId && !s.front[chosen]) {
+    const tanks = ids.filter((id) => s.front[id]);
+    if (tanks.length)
+      return tanks.reduce((a, b) => (s.threat[a] >= s.threat[b] ? a : b));
+  }
+  return chosen;
 }
 export function position(s: State, id: number) {
   const row = membersOnField(s).filter((n) => s.front[n] === s.front[id]);

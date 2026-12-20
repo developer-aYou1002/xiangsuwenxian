@@ -143,3 +143,21 @@ test("集火不重复伤害主敌，保护冷却、撤退与即时打断", () =>
   w.spawn(s);
   assert.equal(marked(s), -1);
 });
+import { focus } from "../../src/formation.ts";
+test("切后被嘲讽或保护拦截，嘲讽者离队时重新索敌，硬打断无余波", () => {
+  const s = w.fresh();
+  s.team = [1, 2];
+  s.front[1] = 1;
+  assert.equal(focus(s, 2, 100), 2);
+  assert.ok(issue(s, "taunt", 1));
+  assert.equal(focus(s, 2, 100), 1);
+  assert.equal(s.threat[1], 1000);
+  s.team[0] = 0;
+  assert.equal(focus(s, 2, 100), 2);
+  s.orderCD = 0;
+  issue(s, "coverUnit", 2);
+  assert.equal(focus(s, 2, 100), 0);
+  s.phaseBoss = 1;
+  issue(s, "cut", 0);
+  assert.equal(retaliation(s, true, 100, 10, 0), 0);
+});

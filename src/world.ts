@@ -394,7 +394,7 @@ export function guardHP(s: State) {
 }
 export function spawn(s: State) {
   Object.assign(s, encounter());
-  s.markSide = s.coverTicks = s.coverId = 0;
+  s.markSide = s.coverTicks = s.coverId = s.tauntTicks = s.tauntId = 0;
   s.breach = 0;
   s.coat = 0;
   s.reacted = 0;
@@ -408,7 +408,7 @@ export function spawn(s: State) {
   s.twinRound = 0;
   s.threat.fill(0);
   s.focused = 0;
-  s.sealNext = false;
+  s.hardCut = s.sealNext = false;
   s.charges = 0;
   s.rebound = 0;
   s.groupSize = 1 + guardCount(s);
@@ -960,16 +960,12 @@ function step(s: State, dummy = false): Event | undefined {
   }
   if (s.phase === 16) {
     if (dummy) {
-      s.sealNext = false;
+      s.hardCut = s.sealNext = false;
       return;
     }
     if (!s.twin && !s.enemy && !s.flank.some(Boolean)) return reward(s);
     resolveField(s, stats(s).hp);
-    const defender = focus(
-      s,
-      has(s, 8) ? 5 : raid(s) ? 2 : monster(s),
-      stats(s).hp,
-    );
+    const defender = incomingTarget(s);
     s.focused = defender;
     const defense = defender ? allyStats(s, defender - 1).def : stats(s).def;
     s.threat[defender] = Math.floor(s.threat[defender] / 2);
@@ -1048,7 +1044,7 @@ function step(s: State, dummy = false): Event | undefined {
     }
     if (!elite(s) && s.blockHeal) s.blockHeal--;
     if (elite(s)) enemySupport(s, danger(s).hp, !!rawHit, guardHP(s));
-    s.sealNext = false;
+    s.hardCut = s.sealNext = false;
     if (defender) return injure(s, defender, hit, true);
     const amount = endure(
       s,
@@ -1075,3 +1071,6 @@ function step(s: State, dummy = false): Event | undefined {
     s.phase = 6;
   }
 }
+
+export const incomingTarget = (s: State) =>
+  focus(s, has(s, 8) ? 5 : raid(s) ? 2 : monster(s), stats(s).hp);

@@ -112,6 +112,7 @@ export function retaliation(
 ) {
   s.interrupted = sealed(s, freeze);
   if (s.interrupted) {
+    if (s.hardCut) return 0;
     // 转阶段后普通招式受到控制仍有余波，蓄力和重斩始终可以完全打断。
     if (
       !foretoldWithoutBlock(s) &&

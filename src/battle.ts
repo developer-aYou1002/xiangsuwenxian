@@ -31,7 +31,7 @@ import { elite } from "./rivals.ts";
 import { drawBeast } from "./beastArt.ts";
 import { floatTreasures } from "./treasureArt.ts";
 import { alive, health, allyStats } from "./followers.ts";
-import { position, focus } from "./formation.ts";
+import { position } from "./formation.ts";
 import allies0 from "./art/allies0.webp";
 import allies1 from "./art/allies1.webp";
 import cast0 from "./art/cast0.webp";
@@ -47,6 +47,7 @@ import strike from "./art/cast2.webp";
 import enemies from "./art/enemies.webp";
 import {
   boss,
+  incomingTarget,
   stages,
   guardHP,
   volley,
@@ -528,7 +529,7 @@ export class Battle extends Phaser.Scene {
       s.twin && (s.focusTwin || !s.enemy) ? this.twin.x : this.mob.x;
     drawTechnique(g, s, this.hero.x, targetX, t % 1);
     const swing = s.elapsedTicks - s.lastSwing + (t % 1);
-    const target = t >= 16 ? s.focused : focus(s, f, stats(s).hp);
+    const target = t >= 16 ? s.focused : incomingTarget(s);
     const spot = position(s, target);
     const heroX = spot.x;
     if (t >= 12 && t < 16 && s.enemy && s.team.some(Boolean))

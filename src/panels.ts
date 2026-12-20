@@ -305,7 +305,7 @@ export function panel(s: State, key: string, i: number) {
     moveRow(s, i);
     return war(s);
   }
-  if (["aim", "cut", "fallBack", "coverUnit"].includes(key)) {
+  if (["aim", "cut", "fallBack", "coverUnit", "taunt"].includes(key)) {
     issue(s, key, i);
     return war(s);
   }
@@ -697,7 +697,7 @@ import { roleSummary } from "./rivals.ts";
 import { forecast } from "./battlefield.ts";
 import { longReach } from "./formation.ts";
 function battleBoard(s: State) {
-  return `<article><b>战术指令 · ${s.sealNext ? "已封招" : s.coverTicks ? "保护" + members[s.coverId] : "待命"}</b>
+  return `<article><b>战术指令 · ${s.tauntTicks ? "嘲讽 · " + members[s.tauntId] : s.sealNext ? "已封招" : s.coverTicks ? "保护" + members[s.coverId] : "待命"}</b>
 <div class="actions">${button("cut", 0, s.cutCD ? "打断 " + (s.cutCD / 10).toFixed(1) + "s" : "打断", !s.cutCD && !s.sealNext)}${button("aim", 0, "主攻", marked(s) >= 0)}
 ${s.flank.map((v, i) => (v ? button("aim", i + 1, (marked(s) === i ? "✓ " : "集火 ") + unitRole(s, i) + (i + 1)) : "")).join("")}</div>
 <div class="actions">${membersOnField(s)
@@ -706,11 +706,14 @@ ${s.flank.map((v, i) => (v ? button("aim", i + 1, (marked(s) === i ? "✓ " : "�
       (id) =>
         button("coverUnit", id, "护 " + members[id], !s.orderCD) +
         (s.front[id] && s.team.some(Boolean)
+          ? button("taunt", id, "嘲讽 " + members[id], !s.orderCD)
+          : "") +
+        (s.front[id] && s.team.some(Boolean)
           ? button("fallBack", id, "撤 " + members[id], !s.orderCD)
           : ""),
     )
     .join("")}</div>
-<p>打断封住下一次出手，冷却 7.5 秒。撤退换至后排并清仇恨。撤退和保护均减伤 45%，持续 2.6 秒，共用冷却 ${s.orderCD ? (s.orderCD / 10).toFixed(1) : "4.5"} 秒。</p></article>
+<p>打断封住下一次出手，冷却 7.5 秒。撤退换至后排并清仇恨。前排嘲讽强制接敌 2.6 秒，受保护后排由前排拦截。撤退和保护均减伤 45%，持续 2.6 秒，共用冷却 ${s.orderCD ? (s.orderCD / 10).toFixed(1) : "4.5"} 秒。</p></article>
 <article><b>${forecast(s) || "无地形"} · 战场布阵 · ${arrayNames[s.array]}</b><div class="actions">${membersOnField(
     s,
   )
