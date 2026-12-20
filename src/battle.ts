@@ -1,3 +1,4 @@
+import { drawGear } from "./gearArt.ts";
 import { paintReaction, auraName } from "./infusion.ts";
 import { paintSky, weather } from "./climate.ts";
 import { paintDepth } from "./depth.ts";
@@ -67,6 +68,7 @@ export class Battle extends Phaser.Scene {
   adventureView!: ReturnType<typeof defenseArt>;
   trialView!: ReturnType<typeof stageTrial>;
   weaponArt!: Phaser.GameObjects.Graphics;
+  ornaments!: Phaser.GameObjects.Graphics;
   bladeArt!: Phaser.GameObjects.Graphics;
   regalia!: Phaser.GameObjects.Graphics;
   hero!: Phaser.GameObjects.Sprite;
@@ -123,6 +125,7 @@ export class Battle extends Phaser.Scene {
     this.mist = this.add.graphics();
     this.weatherLayer = this.add.graphics();
     this.bars = this.add.graphics();
+    this.ornaments = this.add.graphics();
     this.allies = [0, 1, 2, 3].map(() =>
       this.add.sprite(0, 0, "cast1", 0).setOrigin(0.5, 0.88),
     );
@@ -223,6 +226,16 @@ export class Battle extends Phaser.Scene {
       a.rotation = this.clock / 600 + i;
     });
     this.pose(poseTime(s, t / 100));
+    this.ornaments.clear();
+    if (s.hp)
+      drawGear(
+        this.ornaments,
+        s,
+        0,
+        this.hero.x,
+        this.hero.y,
+        this.reducedSky ? 0 : this.clock,
+      );
     this.adventureView(s, this.hero);
     if (s.venture) return;
     if (s.trial) {
@@ -292,6 +305,15 @@ export class Battle extends Phaser.Scene {
               : ready
                 ? Math.sin(this.clock / 390 + id) * 2
                 : 0),
+        );
+      if (ready)
+        drawGear(
+          this.ornaments,
+          s,
+          id,
+          a.x,
+          a.y,
+          this.reducedSky ? 0 : this.clock,
         );
       this.meter(x, a.y - 79, [health(s, i) / aStats.hp, 0x99ffc5, 54]);
       if (!attack || s.paused) return;

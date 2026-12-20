@@ -17,14 +17,12 @@ export const spiritValue = (g: Gear) =>
   g.soul ? g.soul[1] * (1 + g.soul[2]) : 0;
 export function formulas(g: Gear) {
   return g.mods.flatMap((m, i) =>
-    g.mods
-      .slice(i + 1)
-      .map((n) => ({
-        from: m,
-        with: n,
-        stat: (Math.floor(m / 10) + Math.floor(n / 10) + 1) % 6,
-        value: Math.ceil(((m % 10) + (n % 10)) / 2),
-      })),
+    g.mods.slice(i + 1).map((n) => ({
+      from: m,
+      with: n,
+      stat: (Math.floor(m / 10) + Math.floor(n / 10) + 1) % 6,
+      value: Math.ceil(((m % 10) + (n % 10)) / 2),
+    })),
   );
 }
 export function merge(s: State, g: Gear, i: number) {

@@ -1,3 +1,4 @@
+import { gearArt } from "./gearArt.ts";
 import {
   umbral,
   darkStrike,
@@ -197,6 +198,7 @@ export function fresh() {
     ...review(),
     ...pressure(),
     ...umbral(),
+    ...gearArt(),
     ...growth(),
     ...formation(),
     ...fightState(),

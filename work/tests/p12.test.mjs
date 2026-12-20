@@ -79,3 +79,18 @@ test("词条合成预留原词条且潜能觉醒后翻倍", () => {
     n * 2,
   );
 });
+import { regaliaOf } from "../../src/gearArt.ts";
+test("装备外观跟随穿戴者及耐久状态", () => {
+  const s = veteran(),
+    g = s.bag[1];
+  g.dark = 1;
+  g.sockets = [4, 5, 6];
+  manage(s, "don", g.id);
+  assert.ok(regaliaOf(s, 0).rune);
+  manage(s, "don", g.id, 1);
+  assert.equal(regaliaOf(s, 0).rune, 0);
+  assert.equal(regaliaOf(s, 1).dark, 1);
+  s.mode = 1;
+  g.durability = 0;
+  assert.equal(regaliaOf(s, 1).dark, 0);
+});

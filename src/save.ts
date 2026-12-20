@@ -1,3 +1,4 @@
+import { gearArt, validGearArt } from "./gearArt.ts";
 import { umbral, validUmbral } from "./umbral.ts";
 import { pressure, validPressure } from "./pressure.ts";
 import { review, validReview } from "./review.ts";
@@ -191,6 +192,7 @@ export function restore(text: string): State {
     review(),
     pressure(),
     umbral(),
+    gearArt(),
     growth(),
     formation(),
     fightState(),
@@ -367,6 +369,7 @@ export function restore(text: string): State {
     !validReview(s) ||
     !validPressure(s) ||
     !validUmbral(s) ||
+    !validGearArt(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

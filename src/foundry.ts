@@ -66,13 +66,14 @@ export function foundry(s: State, key: string, i: number, owner: number) {
   if (!g) return back + "<p>该装备已不在行囊中。</p>";
   if (key.startsWith("millMix")) merge(s, g, Number(key.slice(7)));
   if (key === "millAwake") awaken(s, g);
+  if (key === "millShow") s.showRegalia = !s.showRegalia;
   if (key === "millHeat" || key === "millStar")
     temper(s, g, key === "millStar");
   if (key.startsWith("millSet")) socket(s, g, Number(key.slice(7)));
   if (key.startsWith("millOut")) unseat(s, g, Number(key.slice(7)));
   if (key.startsWith("millDark")) imbue(s, g, Number(key.slice(8)));
   return (
-    `<h2>天工坊</h2>${back}<article><b>${title(g)} #${g.id}</b><p>铜钱 ${s.gold} · 灵砂 ${s.dust}</p></article>` +
+    `<h2>天工坊</h2>${back}<article><b>${title(g)} #${g.id}</b><p>铜钱 ${s.gold} · 灵砂 ${s.dust}</p><p>暗金星芒 · 符文光环 · 觉醒灵翼，跟随穿戴者。</p>${tool("Show", g.id, s.showRegalia ? "隐藏灵装特效" : "显示灵装特效")}</article>` +
     temperPage(s, g) +
     soulPage(s, g) +
     holes(s, g) +

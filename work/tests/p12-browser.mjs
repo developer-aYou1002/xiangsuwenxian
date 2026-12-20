@@ -100,6 +100,16 @@ try {
       await key(p, "millAwake");
       assert.ok((await read(p)).bag.some((g) => g.soul?.[2] === 1));
       await view(p, "soul" + width);
+      const id = (await read(p)).bag.find((g) => g.soul?.[2]).id;
+      await key(p, "millShow");
+      assert.equal((await read(p)).showRegalia, false);
+      await key(p, "millShow");
+      await close();
+      await key(p, "stash");
+      await key(p, "don", id);
+      await close();
+      await p.waitForTimeout(300);
+      await view(p, "ornament" + width);
       await p.close();
     }),
   );
