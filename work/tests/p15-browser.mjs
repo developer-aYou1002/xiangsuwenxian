@@ -137,6 +137,17 @@ try {
       await play(30);
       assert.equal((await read(p)).heartstones, 3);
       await visit();
+      await page("Divine");
+      await cmd("DivineForge");
+      await cmd("DivineForge");
+      await view(p, "arm15-" + width);
+      await cmd("DivineWear");
+      await cmd("DivineWear");
+      await close();
+      await p.reload();
+      await p.waitForSelector("canvas");
+      assert.equal((await read(p)).godArm, 1);
+      assert.equal((await read(p)).divinity[0], 2);
       await p.close();
     }),
   );

@@ -1,3 +1,4 @@
+import { divine, blessingOf, arrow, mirror } from "./divine.ts";
 import { court, palacePrize } from "./court.ts";
 import { union, serve } from "./union.ts";
 import { manor, produce } from "./manor.ts";
@@ -237,6 +238,7 @@ export function fresh() {
     ...manor(),
     ...union(),
     ...court(),
+    ...divine(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -874,10 +876,15 @@ function step(s: State, dummy = false): Event | undefined {
       s,
       kit.dark,
       hero.atk,
-      exploit(s, amplify(s, 0, attune(s, screen(s, raw + art.hit)))),
+      exploit(
+        s,
+        amplify(s, 0, attune(s, screen(s, raw + art.hit + arrow(s, hero.atk)))),
+      ),
     );
     const damage = chief
-      ? Math.floor((strikeDamage * (100 + 8 * law(s, 3))) / 100)
+      ? Math.floor(
+          (strikeDamage * (100 + 8 * law(s, 3) + 12 * blessingOf(s, 3))) / 100,
+        )
       : strikeDamage;
     const amount =
       chief && !(s.twin && (s.focusTwin || !s.enemy))
@@ -895,6 +902,7 @@ function step(s: State, dummy = false): Event | undefined {
     s.pierced = Math.min(rearLimit(s), s.pierced + Math.floor(amount / 2));
     const target = s.enemy ? -1 : s.flank.findIndex((v) => v > 0);
     const sweep =
+      Math.ceil(hero.atk * blessingOf(s, 2) * 0.45) +
       art.area +
       blessing.area +
       area +
@@ -969,31 +977,38 @@ function step(s: State, dummy = false): Event | undefined {
       : sealed(s, frost)
         ? 0
         : incoming;
-    const hit = protect(
+    const hit = mirror(
       s,
-      deflect(
+      protect(
         s,
-        defender,
-        guard(
+        deflect(
           s,
           defender,
-          attune(
+          guard(
             s,
-            affixHit(
+            defender,
+            attune(
               s,
-              shelter(
+              affixHit(
                 s,
-                weaken(
+                shelter(
                   s,
-                  gateHit(
+                  weaken(
                     s,
-                    backlash(s, punish(s, rawHit), s.portal ? danger(s).hp : 0),
+                    gateHit(
+                      s,
+                      backlash(
+                        s,
+                        punish(s, rawHit),
+                        s.portal ? danger(s).hp : 0,
+                      ),
+                    ),
                   ),
                 ),
+                danger(s).hp,
               ),
-              danger(s).hp,
+              true,
             ),
-            true,
           ),
         ),
       ),

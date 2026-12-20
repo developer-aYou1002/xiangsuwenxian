@@ -154,3 +154,21 @@ test("仙宫需受封、首胜一次、独立结算不触发连续重刷", () =>
   assert.equal(s.passages[2], 1);
   assert.equal(s.thrones[0], 2);
 });
+import { castRelic, divinePage, arrow, mirror } from "../../src/divine.ts";
+test("宫主解锁神器、铸造和升阶消耗、卸下不生效", () => {
+  const s = promoted();
+  assert.ok(!castRelic(s, 0));
+  palace(s, 0);
+  assert.ok(castRelic(s, 0));
+  assert.ok(castRelic(s, 0));
+  assert.ok(!castRelic(s, 0));
+  s.turn = 3;
+  assert.equal(arrow(s, 100), 160);
+  divinePage(s, "crossDivineWear", 0);
+  assert.equal(arrow(s, 100), 0);
+  restore(backup(s));
+  s.godArm = 2;
+  assert.throws(() => restore(backup(s)));
+  s.divinity[1] = 3;
+  assert.equal(mirror(s, 100), 82);
+});

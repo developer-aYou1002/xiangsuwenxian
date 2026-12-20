@@ -1,3 +1,4 @@
+import { divine, validDivine } from "./divine.ts";
 import { court, validCourt } from "./court.ts";
 import { union, validUnion } from "./union.ts";
 import { manor, validManor } from "./manor.ts";
@@ -231,6 +232,7 @@ export function restore(text: string): State {
     manor(),
     union(),
     court(),
+    divine(),
     growth(),
     formation(),
     fightState(),
@@ -439,6 +441,7 @@ export function restore(text: string): State {
     !validManor(s) ||
     !validUnion(s) ||
     !validCourt(s) ||
+    !validDivine(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||
