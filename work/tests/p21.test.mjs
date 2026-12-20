@@ -55,3 +55,21 @@ test("还魂仅一次，禁疗阻止复活，游刺联动二号位", () => {
   enemySupport(b, 100, true, 100);
   assert.equal(b.flank[2], 10);
 });
+import { trait, coordinated } from "../../src/rivals.ts";
+import { has, rollMods } from "../../src/affixes.ts";
+test("精英词条互斥且复现", () => {
+  const s = pack(3);
+  s.rank = 4;
+  const found = new Set();
+  for (let i = 0; i < 150; i++) {
+    const b = structuredClone(s);
+    rollMods(s);
+    rollMods(b);
+    assert.equal(b.mods, s.mods);
+    assert.ok(!(has(s, 1) && has(s, 5)));
+    assert.ok(!(has(s, 6) && has(s, 4)));
+    found.add(trait(s));
+    if (trait(s) === "先袭") assert.ok(coordinated(s, 100) > 100);
+  }
+  assert.equal(found.size, 3);
+});

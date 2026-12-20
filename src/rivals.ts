@@ -23,7 +23,12 @@ export const raid = (s: State) =>
   elite(s) && !!s.flank[3] && s.rivalTurn % 2 === 1;
 export const pincer = (s: State) => raid(s) && !!s.flank[1];
 export const screen = (s: State, hit: number) =>
-  Math.ceil(hit * (elite(s) && s.flank[2] ? 0.75 : 1) * (has(s, 7) ? 0.75 : 1));
+  Math.ceil(
+    hit *
+      (trait(s) === "护心" && !s.rivalTurn ? 0.9 : 1) *
+      (elite(s) && s.flank[2] ? 0.75 : 1) *
+      (has(s, 7) ? 0.75 : 1),
+  );
 export function enemySupport(s: State, max: number, acting: boolean, cap = 0) {
   s.rivalTurn++;
   if (acting) {
@@ -63,9 +68,25 @@ export function ambush(s: State, id: number, atk: number) {
     if (k >= 0) s.flank[k] = Math.max(0, s.flank[k] - atk * 2);
   }
 }
+export function trait(s: State) {
+  if (!elite(s)) return "";
+  const pool = ["残阵"];
+  if (!has(s, 6) && !has(s, 4)) pool.push("先袭");
+  if (s.groupSize < 4 && !has(s, 7) && unitRole(s, 0) !== "还魂师")
+    pool.push("护心");
+  return pool[s.modSeed % pool.length];
+}
+export function coordinated(s: State, raw: number) {
+  const ability = trait(s);
+  if (ability === "先袭" && !s.rivalTurn) return Math.ceil(raw * 1.12);
+  if (ability === "残阵" && !s.flank.some(Boolean))
+    return Math.ceil(raw * 1.15);
+  return raw;
+}
 export const roleSummary = (s: State) =>
   elite(s)
-    ? "精英" +
+    ? "精英·" +
+      trait(s) +
       (s.flank.some(Boolean)
         ? " · " +
           s.flank

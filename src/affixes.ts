@@ -1,3 +1,4 @@
+import { terrain } from "./atlas.ts";
 import type { State } from "./world.ts";
 import { health, alive } from "./followers.ts";
 export const affixes = () => ({
@@ -34,10 +35,16 @@ export function rollMods(s: State) {
   s.mods = s.thorns = s.storms = 0;
   s.revived = s.divided = false;
   const pool = modNames.map((_, i) => i).filter((i) => s.wave !== 3 || i !== 1);
+  if (!s.rank && s.wave === 2 && terrain(s) >= 3)
+    s.modSeed = (Math.imul(s.modSeed || s.seed, 1664525) + 1013904223) >>> 0;
   for (let j = 0; j < s.rank; j++) {
     s.modSeed = (Math.imul(s.modSeed || s.seed, 1664525) + 1013904223) >>> 0;
     const k = Math.floor((s.modSeed / 4294967296) * pool.length);
-    s.mods |= 1 << pool.splice(k, 1)[0];
+    const pick = pool.splice(k, 1)[0];
+    s.mods |= 1 << pick;
+    const conflict =
+      pick === 1 ? 5 : pick === 5 ? 1 : pick === 6 ? 4 : pick === 4 ? 6 : -1;
+    if (pool.includes(conflict)) pool.splice(pool.indexOf(conflict), 1);
   }
 }
 export function afterStrike(s: State, max: number, loss: number) {
