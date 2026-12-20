@@ -133,6 +133,22 @@ try {
       await round(8);
       await act("aid");
       assert.equal((await read(p)).rescues, 1);
+      await round(9);
+      await act("help0");
+      assert.equal((await read(p)).standing[0], 4);
+      await act("trade0");
+      assert.equal((await read(p)).marketStamp, 10);
+      await view(p, "folk14-" + width);
+      await key(p, "lifeRoam1");
+      await key(p, "lifeRoam1-fly");
+      await close();
+      await play(5);
+      assert.equal((await read(p)).landing, 1);
+      await p.reload();
+      await p.waitForSelector("canvas");
+      await map();
+      assert.equal((await read(p)).standing[0], 4);
+      await close();
       await p.close();
     }),
   );

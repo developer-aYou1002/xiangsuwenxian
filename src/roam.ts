@@ -1,3 +1,4 @@
+import { peoplePage, visitors } from "./wayfarers.ts";
 import { foragePage } from "./forage.ts";
 import { salePage } from "./auction.ts";
 import { findsPage } from "./finds.ts";
@@ -70,8 +71,8 @@ export function journeyPage(s: State, key: string, stamp = 0) {
     k = sign(s, j);
   return `<h2>御剑游历</h2><div class="actions"><button data-do="extra" data-key="atlas" data-section="atlas" data-i="0">返回十地</button></div>
 <p>${flying(s) ? "飞往 " + lands[s.landing] + " · " + Math.ceil((s.arrive - s.elapsedTicks) / 10) + " 秒" : "驻足 " + lands[s.landing]}　${s.paused ? "已暂停" : "行历中"} · ${Math.ceil(remaining(s) / 10)} 秒后轮换</p>
-<section class="atlas roaming">${marker(s)}${lands.map((name, n) => `<button data-do="extra" data-section="lifeRoam${n}" data-key="lifeRoam${n}" class="${j === n ? "chosen" : openLand(s, n) ? "" : "locked"}" style="grid-row:${1 + Math.floor(n / 2)};grid-column:${[1, 2, 2, 1][n % 4]}">${openLand(s, n) ? (n === s.landing && !flying(s) ? "◆ " : "") : "锁 "}${name}<br><small>${signs[sign(s, n)]}</small></button>`).join("")}</section>
+<section class="atlas roaming">${marker(s)}${lands.map((name, n) => `<button data-do="extra" data-section="lifeRoam${n}" data-key="lifeRoam${n}" class="${j === n ? "chosen" : openLand(s, n) ? "" : "locked"}" style="grid-row:${1 + Math.floor(n / 2)};grid-column:${[1, 2, 2, 1][n % 4]}">${openLand(s, n) ? (n === s.landing && !flying(s) ? "◆ " : "") : "锁 "}${name}${visitors(s, n) ? " ●" : ""}<br><small>${signs[sign(s, n)]}</small></button>`).join("")}</section>
 <article><b>${lands[j]} · ${signs[k]}</b><p>下一轮 · ${signs[(k + 1) % 10]}</p>
 ${local ? "" : !openLand(s, j) ? "先平定" + lands[j - 1] : action(s, j, "fly", "御剑前往 · " + duration(s.landing, j) / 10 + " 秒", !flying(s))}
-${frontierPage(s, j, cmd)}${findsPage(s, j, cmd)}${salePage(s, j, cmd)}${foragePage(s, j, cmd)}</article><p>每 90 秒轮换。暂停冻结，离线继续。御剑独立于当前战斗，抵达后可参与当地事件。</p>`;
+${frontierPage(s, j, cmd)}${findsPage(s, j, cmd)}${salePage(s, j, cmd)}${foragePage(s, j, cmd)}</article>${peoplePage(s, j, cmd)}<p>每 90 秒轮换。暂停冻结，离线继续。御剑独立于当前战斗，抵达后可参与当地事件。</p>`;
 }

@@ -1,3 +1,4 @@
+import { wayfarers, validWayfarers } from "./wayfarers.ts";
 import { forage, validForage } from "./forage.ts";
 import { auction, validAuction } from "./auction.ts";
 import { finds, validFinds } from "./finds.ts";
@@ -217,6 +218,7 @@ export function restore(text: string): State {
     finds(),
     auction(),
     forage(),
+    wayfarers(),
     growth(),
     formation(),
     fightState(),
@@ -309,6 +311,7 @@ export function restore(text: string): State {
                 "bossRare",
                 "bossDark",
                 "bossKept",
+                "metAt",
                 "threat",
                 "wounds",
                 "cooldown",
@@ -411,6 +414,7 @@ export function restore(text: string): State {
     !validFinds(s) ||
     !validAuction(s) ||
     !validForage(s) ||
+    !validWayfarers(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

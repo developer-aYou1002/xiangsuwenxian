@@ -133,3 +133,23 @@ test("采集时间门槛、离线入库和星核争夺截止", () => {
   assert.ok(mine(t, 0, false));
   restore(backup(t));
 });
+import { whereabouts, encounterNpc, asking } from "../../src/wayfarers.ts";
+test("恩怨跨轮保留、拒售、赔礼、折扣与限购，行踪随解锁改变", () => {
+  const s = veteran();
+  assert.ok(encounterNpc(s, 0, "cross0"));
+  assert.ok(!encounterNpc(s, 0, "cross0"));
+  s.elapsedTicks = 900;
+  encounterNpc(s, 0, "cross0");
+  s.elapsedTicks = 8100;
+  assert.ok(!encounterNpc(s, 0, "trade0"));
+  assert.ok(encounterNpc(s, 0, "peace0"));
+  assert.ok(encounterNpc(s, 0, "trade0"));
+  assert.ok(!encounterNpc(s, 0, "trade1"));
+  s.elapsedTicks = 9000;
+  assert.ok(encounterNpc(s, 0, "help0"));
+  assert.equal(asking(s, 0), 500);
+  restore(backup(s));
+  s.conquests[0] = 1;
+  assert.equal(whereabouts(s, 0), 1);
+  assert.ok(!encounterNpc(s, 0, "help0"));
+});

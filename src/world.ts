@@ -1,3 +1,4 @@
+import { wayfarers } from "./wayfarers.ts";
 import { forage, harvest } from "./forage.ts";
 import { auction, closeLot } from "./auction.ts";
 import { finds } from "./finds.ts";
@@ -223,6 +224,7 @@ export function fresh() {
     ...finds(),
     ...auction(),
     ...forage(),
+    ...wayfarers(),
     ...growth(),
     ...formation(),
     ...fightState(),
