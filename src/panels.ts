@@ -31,6 +31,7 @@ import { bonusTiers } from "./twins.ts";
 import { elementNote, phases } from "./elements.ts";
 import { tiers, rates, change } from "./difficulty.ts";
 import { travel } from "./world.ts";
+import { nurseryPage } from "./nursery.ts";
 import { heroInterval } from "./heroSkills.ts";
 import {
   workshop,
@@ -181,7 +182,7 @@ function tacticsPanel(s: State) {
  }`;
 }
 function beastPanel(s: State) {
-  return `<h2>灵兽苑</h2><p>药草 ${s.herbs} · 玄铁 ${s.ore} · 随行 ${breeds[s.spirit - 1] ?? (s.pet ? "灵狐" : "无")}</p>
+  return `<h2>灵兽苑</h2><button data-do="extra" data-key="stable" data-section="stable">灵兽山庄 · 繁育</button><p>药草 ${s.herbs} · 玄铁 ${s.ore} · 随行 ${breeds[s.spirit - 1] ?? (s.pet ? "灵狐" : "无")}</p>
  <p>布网后下次击败目标必得灵卵。首领首次必掉幼兽，之后每次 25%。孵化消耗 3 草，资质 50～100，变异率 10%。同种合并保留最高资质与变异，每次增加一重血脉，最多六重。</p>
  ${s.trap ? button("untrap", 0, "收回捕网 · " + breeds[s.trap - 1] + " · 返还 2 草") : ""}
  ${breeds
@@ -228,6 +229,7 @@ ${["诛魔阵 +18% 攻", "御雷阵 +20% 血"].map((n, j) => button("rite", j + 
 }`;
 }
 export function panel(s: State, key: string, i: number) {
+  if (key.startsWith("stable")) return nurseryPage(s, key, i);
   if (key.startsWith("cross")) return gatePanel(s, key, i);
   if (key.startsWith("heart")) return book(s, key);
   if (key.startsWith("farm")) return farmPage(s, key);

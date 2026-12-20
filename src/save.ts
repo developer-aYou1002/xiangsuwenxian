@@ -1,3 +1,4 @@
+import { nursery, validNursery } from "./nursery.ts";
 import { pact, validPact } from "./pact.ts";
 import { envoys, validEnvoys } from "./envoys.ts";
 import { campaign, validCampaign } from "./campaign.ts";
@@ -203,6 +204,7 @@ export function restore(text: string): State {
     labyrinth(),
     layout(),
     guild(),
+    nursery(),
     pact(),
     envoys(),
     campaign(),
@@ -407,6 +409,7 @@ export function restore(text: string): State {
     !validCampaign(s) ||
     !validEnvoys(s) ||
     !validPact(s) ||
+    !validNursery(s) ||
     !validQuality(s) ||
     !validMix(s) ||
     !validAbsence(s) ||
