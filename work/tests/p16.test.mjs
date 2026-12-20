@@ -14,6 +14,8 @@ function founded() {
 test("立宗后开放战堂，势力随建设与修行变化", () => {
   const s = founded();
   assert.ok(act(s, "facility", 3));
+  assert.match(hallPanel(s), /山河沙盘/);
+  assert.ok(act(s, "facility", 4));
   assert.match(hallPanel(s), /山海宗（本宗）/);
   const rank = () => standings(s).findIndex((h) => !h.id);
   assert.equal(rank(), 4);
@@ -187,4 +189,41 @@ test("结盟唯一、借道、攻防增援、领取上限与解盟代价", () =>
   assert.ok(!act(t, "marchOn", 4));
   t.allyHouse = 1;
   assert.throws(() => restore(backup(t)));
+});
+import { advance, limit } from "../../src/save.ts";
+test("八小时离线与分段结算守土一致，无重复守城收益", () => {
+  const s = ready();
+  act(s, "marchOn", 2);
+  command(s);
+  const t = restore(backup(s));
+  advance(s, s.time + limit);
+  for (let i = 0; i < 8; i++) advance(t, t.time + limit / 8);
+  assert.deepEqual(t, s);
+  assert.equal(s.counterResult[2], 1);
+  assert.equal(s.renown, 5);
+  assert.deepEqual(restore(backup(s)).lords, s.lords);
+});
+test("六弟子三兵种能攻下全境，逐回合存档，筑防后守住全部据点", () => {
+  let s = ready();
+  s.renown = 12;
+  s.ore = 100;
+  for (let i = 0; i < 4; i++) assert.ok(act(s, "expand", 0));
+  for (let i = 2; i < 6; i++) {
+    act(s, "recruit", 0);
+    act(s, "branch", i * 3 + (i % 3));
+  }
+  for (let i = 0; i < 6; i++) assert.ok(act(s, "drill", i));
+  for (let i = 2; i < 6; i++) {
+    assert.ok(act(s, "marchOn", i));
+    while (s.marchOn) {
+      s = restore(backup(s));
+      act(s, "orderArmy", (6 - s.roundsLeft + i) % 3);
+    }
+    assert.equal(s.lords[i], 0);
+    assert.ok(act(s, "fortify", i));
+  }
+  s.elapsedTicks += 1200;
+  retaliate(s);
+  assert.deepEqual(s.counterResult.slice(2), [1, 1, 1, 1]);
+  assert.equal(standings(s)[0].id, 0);
 });

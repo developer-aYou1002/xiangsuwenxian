@@ -63,7 +63,7 @@ export function manageGuild(s: State, action: string, i: number, name = "") {
     return true;
   }
   if (!s.hall) return false;
-  if (action === "facility" && [0, 1, 2, 3].includes(i)) {
+  if (action === "facility" && [0, 1, 2, 3, 4, 5].includes(i)) {
     if (s.marchOn && i !== 3) return false;
     page = i;
     return true;
@@ -143,10 +143,10 @@ export function hallPanel(s: State) {
  <label>宗门名 <input id="houseName" maxlength="8" value="青岚宗"></label>
  <p id="naming">输入 2～8 个汉字、英文字母或数字。</p>${guildButton("found", 0, "立宗", !!s.unlocked && s.gold >= 300)}`;
   if (s.marchOn) page = 3;
-  const header = `<h2>${s.house} · ${ranks[s.hall]}</h2><div class="estate"></div>
+  const header = `<h2>${s.house} · ${ranks[s.hall]}</h2>${page < 3 ? '<div class="estate"></div>' : ""}
  <p>铜钱 ${s.gold} · 声望 ${s.renown} · 弟子 ${s.followers}/${capacity(s)}${s.paused ? " · 已暂停" : ""}</p>
  <div class="actions">${guildButton("facility", 0, "弟子", !s.marchOn && page !== 0)}${guildButton("facility", 1, "灵田炼丹", !s.marchOn && page !== 1)}${guildButton("facility", 2, "护山阵", !s.marchOn && page !== 2)}${guildButton("facility", 3, "宗门战争", page !== 3)}</div>`;
-  if (page === 3) return header + council(s);
+  if (page >= 3) return header + council(s, page);
   if (page === 2) return header + wardPanel(s);
   if (page === 1) return header + production(s);
   return (

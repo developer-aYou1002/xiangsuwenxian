@@ -322,7 +322,7 @@ body.theater main > :is(.extra, .columns, .gates, footer) {
 
 .warMap {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 .warMap article {
@@ -376,4 +376,23 @@ body.theater main > :is(.extra, .columns, .gates, footer) {
 .ramparts i:nth-child(2) {
   height: 44px;
   width: 27%;
+}
+.warMap .landArt {
+  height: 54px;
+  background: url("./art/atlas/scenery.png") 0 0 / 200% 500%;
+  image-rendering: pixelated;
+  margin-bottom: 6px;
+}
+.warMap article {
+  min-width: 0;
+  padding: 8px;
+}
+.warMap p {
+  font-size: 13px;
+  margin: 4px 0;
+}
+.warMap button {
+  font-size: 13px;
+  padding: 5px 2px;
+  white-space: normal;
 }

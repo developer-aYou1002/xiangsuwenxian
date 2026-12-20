@@ -40,6 +40,7 @@ export function validCampaign(s: State) {
         s.lastOutcome >= 1 &&
         s.lastOutcome <= 3
       : !s.lastOutcome) &&
+    s.warWins >= s.lords.slice(2).filter((v) => !v).length &&
     (!!s.hall || (!i && !s.lastTarget && !s.warWins && !s.warLosses)) &&
     s.counterAt.every((t, j) =>
       t
@@ -48,8 +49,9 @@ export function validCampaign(s: State) {
           t <= s.elapsedTicks + 1200 &&
           !s.counterResult[j]
         : s.counterResult[j] <= 3 &&
-          (!s.counterResult[j] ||
+          ((!s.counterResult[j] && (j < 2 || !!s.lords[j])) ||
             (j >= 2 &&
+              s.counterResult[j] > 0 &&
               (s.counterResult[j] !== 2 ? !s.lords[j] : !!s.lords[j]))),
     )
   );
@@ -175,12 +177,12 @@ export function campaignView(s: State) {
   const i = s.marchOn;
   if (!i)
     return `<p>攻城 ${s.warWins} 胜 ${s.warLosses} 败 · ${s.lastTarget ? towns[s.lastTarget] + ["", " 夺城，声望 +" + origin[s.lastTarget] * 3, " 败退", " 撤军"][s.lastOutcome] : "尚未出征"}</p>
- <p>${s.allyHouse ? "盟军破城 +" + aid(s)[0] + "，守备 +" + aid(s)[1] + "。" : ""}空闲弟子沿两路进军，夺城 120 秒后原主反攻一次。城防每级 8、护山阵每阶 4、留守每人 3，另加兵种护甲。失守收取到期税，守住获得 2 声望。</p>`;
+ <p>${s.allyHouse ? "盟军破城 +" + aid(s)[0] + "，守备 +" + aid(s)[1] + "。" : ""}空闲弟子沿两路进军，交战消耗军费并降低关系，夺城 120 秒后原主反攻一次。城防每级 8、护山阵每阶 4、留守每人 3，另加兵种护甲。失守收取到期税，守住获得 2 声望。</p>`;
   return `<article class="assault"><h3>${towns[i]} · 余 ${s.roundsLeft} 回合</h3>
  <div class="ramparts" aria-hidden="true"><i></i><i></i><i></i></div>
  <label>我方士气 ${s.morale}<progress max="100" value="${s.morale}"></progress></label>
  <label>城门耐久 ${s.gateHP}<progress max="${strength(i)}" value="${s.gateHP}"></progress></label>
- <p>敌情 · ${threats[intent(s)]}。士气耗尽或回合用尽前破门即胜，同归于尽算胜。攻城期间暂停调兵。</p>
+ <p>敌情 · ${threats[intent(s)]}。士气耗尽或回合用尽前破门即胜，同归于尽算胜。锐士擅突击，盾卫擅盾阵，工匠擅破门。攻城期间暂停调兵。</p>
  ${orders
    .map((name, k) => {
      const { hit, harm } = forecastOrder(s, k);
