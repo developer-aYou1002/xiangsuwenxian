@@ -458,7 +458,10 @@ function render() {
     s.region
       ? lands[s.region - 1]
       : s.mode
-        ? challenges[s.mode] + (s.mode === 2 ? " " + (s.tower + 1) + "层" : "")
+        ? s.climbing
+          ? "无尽塔 " + (s.peak + 1) + "层"
+          : challenges[s.mode] +
+            (s.mode === 2 ? " " + (s.tower + 1) + "层" : "")
         : w.areas[w.zone(s)],
   );
   document.body.classList.toggle("compact", s.compact);
@@ -635,6 +638,7 @@ function action(b: HTMLButtonElement) {
             b.dataset.section ||
             b.dataset.key === "guild" ||
             b.dataset.key === "atlas" ||
+            b.dataset.key === "chronicle" ||
             b.dataset.key === "catalog" ||
             s.fork ||
             b.dataset.key === "adventures"

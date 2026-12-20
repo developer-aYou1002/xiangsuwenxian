@@ -1,3 +1,4 @@
+import { spire, spiritIndex, towerTier, gateHit } from "./spire.ts";
 import { blades } from "./blades.ts";
 import { protection } from "./protection.ts";
 import { fragments } from "./fragments.ts";
@@ -152,6 +153,7 @@ export function fresh() {
     ...fragments(),
     ...protection(),
     ...blades(),
+    ...spire(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -223,7 +225,7 @@ export function stats(s: State) {
 export function danger(s: State) {
   const rank =
     s.mode === 2
-      ? 2 + s.tower * 1.6
+      ? towerTier(s)
       : terrain(s) +
         (s.region ? Math.max(0, s.region - 5) * 0.85 : 0) +
         (s.mode === 1 ? 2 : 0);
@@ -346,6 +348,7 @@ export function travel(s: State, to: number, result = 3, region = 0) {
     return false;
   wearDown(s);
   closeBattle(s, result);
+  s.climbing = false;
   s.mode = 0;
   if (region !== s.region) s.target = 0;
   s.region = region;
@@ -359,6 +362,24 @@ export function travel(s: State, to: number, result = 3, region = 0) {
   rest(s);
   s.barrier = s.bastion = 0;
   s.hp = stats(s).hp;
+  return true;
+}
+export function climb(s: State) {
+  if (
+    !s.clears ||
+    s.mode ||
+    s.region ||
+    s.venture ||
+    s.trial ||
+    !s.unlocked ||
+    !travel(s, s.stage)
+  )
+    return false;
+  s.climbing = true;
+  s.mode = 2;
+  s.wave = 3;
+  spawn(s);
+  s.enemy = danger(s).hp;
   return true;
 }
 export function challenge(s: State, mode: number) {
@@ -471,6 +492,18 @@ function reward(s: State): Event {
         1,
         s.auto && !s.target ? Math.min(lands.length, s.region + 1) : s.region,
       );
+      return msg;
+    }
+    if (s.climbing) {
+      const special = spiritIndex(s) >= 0;
+      const floor = ++s.peak;
+      const dust = special ? 30 : 3;
+      const coins = 100 + floor * 50;
+      s.dust += dust;
+      s.gold += coins;
+      msg.trial = "无尽塔 " + floor + " 层 · 铜钱 +" + coins + " 灵砂 +" + dust;
+      travel(s, s.stage, 1);
+      if (s.chainTower) climb(s);
       return msg;
     }
     if (s.mode) {
@@ -660,7 +693,11 @@ function step(s: State): Event | undefined {
           defender,
           attune(
             s,
-            affixHit(s, shelter(s, weaken(s, rawHit)), danger(s).hp),
+            affixHit(
+              s,
+              shelter(s, weaken(s, gateHit(s, rawHit))),
+              danger(s).hp,
+            ),
             true,
           ),
         ),

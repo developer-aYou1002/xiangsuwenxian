@@ -1,4 +1,5 @@
 import { paintDepth } from "./depth.ts";
+import { spiritIndex, gateName } from "./spire.ts";
 import { impact, knockout } from "./impact.ts";
 import { dropStyle, illuminate } from "./dropArt.ts";
 import { bossAura, shatter } from "./bossArt.ts";
@@ -361,7 +362,7 @@ export class Battle extends Phaser.Scene {
         f,
       )
       .setDisplaySize(size, size);
-    if (s.region && boss(s)) {
+    if ((s.region && boss(s)) || spiritIndex(s) >= 0) {
       const pose =
         swinging && p >= 12 && p <= 16
           ? p < 15
@@ -369,7 +370,10 @@ export class Battle extends Phaser.Scene {
             : 3
           : Math.floor(this.clock / 380) % 2;
       this.mob
-        .setTexture("lords", (s.region - 1) * 4 + pose)
+        .setTexture(
+          "lords",
+          (s.region ? s.region - 1 : spiritIndex(s)) * 4 + pose,
+        )
         .setDisplaySize(size, size);
     }
     this.guards.forEach((sprite, i) => {
@@ -663,7 +667,11 @@ export class Battle extends Phaser.Scene {
           : elite(s)
             ? "精英 · "
             : "") +
-          (s.region && boss(s) ? lords[s.region - 1][0] : foes[f]) +
+          (spiritIndex(s) >= 0
+            ? lords[spiritIndex(s)][0] + " · " + gateName(s.peak)
+            : s.region && boss(s)
+              ? lords[s.region - 1][0]
+              : foes[f]) +
           "  " +
           s.enemy +
           "/" +

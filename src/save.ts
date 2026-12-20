@@ -1,3 +1,4 @@
+import { spire, validSpire } from "./spire.ts";
 import { blades, validBlades } from "./blades.ts";
 import { protection, validProtection } from "./protection.ts";
 import { fragments, validFragments } from "./fragments.ts";
@@ -152,6 +153,7 @@ export function restore(text: string): State {
     fragments(),
     protection(),
     blades(),
+    spire(),
     growth(),
     formation(),
     fightState(),
@@ -296,6 +298,7 @@ export function restore(text: string): State {
     !validFragments(s) ||
     !validProtection(s) ||
     !validBlades(s) ||
+    !validSpire(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

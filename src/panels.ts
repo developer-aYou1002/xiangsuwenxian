@@ -1,3 +1,4 @@
+import { chronicle } from "./chronicle.ts";
 import { selectBlade, colors } from "./blades.ts";
 import { exchange, setText } from "./loot.ts";
 import { track, catalog } from "./catalog.ts";
@@ -215,6 +216,12 @@ ${["诛魔阵 +18% 攻", "御雷阵 +20% 血"].map((n, j) => button("rite", j + 
 }`;
 }
 export function panel(s: State, key: string, i: number) {
+  if (
+    key === "chronicle" ||
+    key.startsWith("bookP8") ||
+    ["bookChain", "bookClimb", "bookLeave"].includes(key)
+  )
+    return chronicle(s, key, i);
   if (key === "exchange") {
     exchange(s, i);
     return catalog(s);

@@ -1,0 +1,16 @@
+import { climb, travel, type State } from "./world.ts";
+import { gateName } from "./spire.ts";
+import { lords } from "./landlords.ts";
+export function control(key: string, i: number, label: string, on = true) {
+  return `<button data-do="extra" data-key="${key}" data-i="${i}" ${on ? "" : "disabled"}>${label}</button>`;
+}
+export function chronicle(s: State, key: string, i: number) {
+  if (key === "bookClimb" && climb(s)) return "";
+  if (key === "bookLeave" && s.climbing && travel(s, s.stage)) return "";
+  if (key === "bookChain") s.chainTower = !s.chainTower;
+  const gate = Math.floor(s.peak / 10);
+  return `<h2>问仙录</h2>
+ <article><b>无尽塔 · 已过 ${s.peak} 层</b><p>主线通关后开放，独立于洛水城十层试炼塔。逐层增强，失败或离塔保留进度。连战会持续到失败，离线也可推进。</p>
+ <p>第 ${gate * 10 + 10} 层 · ${lords[gate % 10][0]} · ${gateName(s.peak)}。反击时${["获得剩余气血 5% 的盾", "伤害提高 35%", "扣除 25 内力"][gate % 3]}。守关层获 30 灵砂，普通层获 3 灵砂。</p>
+ <div class="actions">${s.climbing ? control("bookLeave", 0, "离塔", !s.trial) : control("bookClimb", 0, s.clears ? "挑战第 " + (s.peak + 1) + " 层" : "通关主线解锁", !!s.clears && !s.mode && !s.trial && !s.region && !s.venture)}${control("bookChain", 0, s.chainTower ? "连战 ✓" : "单层挑战")}</div></article>`;
+}
