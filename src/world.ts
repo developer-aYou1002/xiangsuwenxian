@@ -90,7 +90,7 @@ import { pulse, guard, treasures } from "./treasures.ts";
 import { teamLifeDelta, closeBattle, enemyLife, metrics } from "./metrics.ts";
 import { prepare } from "./tactics.ts";
 import { tactics } from "./tactics.ts";
-import { formation, focus, provoke } from "./formation.ts";
+import { reachHit, formation, focus, provoke } from "./formation.ts";
 import { allyStats, growth, earn } from "./followers.ts";
 import { fightState, rest, act, injure } from "./squad.ts";
 import { journey } from "./journey.ts";
@@ -878,7 +878,15 @@ function step(s: State, dummy = false): Event | undefined {
       hero.atk,
       exploit(
         s,
-        amplify(s, 0, attune(s, screen(s, raw + art.hit + arrow(s, hero.atk)))),
+        reachHit(
+          s,
+          0,
+          amplify(
+            s,
+            0,
+            attune(s, screen(s, raw + art.hit + arrow(s, hero.atk))),
+          ),
+        ),
       ),
     );
     const damage = chief

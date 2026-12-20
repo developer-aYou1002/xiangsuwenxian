@@ -1,3 +1,4 @@
+import { reachHit } from "./formation.ts";
 import { talent } from "./heirlooms.ts";
 import { hasDark } from "./umbral.ts";
 import { exploit } from "./pressure.ts";
@@ -117,7 +118,7 @@ export function act(
     assist(s, heroMax(), [id]) * (critical ? 2 : 1) +
     (critical ? storm * 9 : 0) +
     (count % 5 === 0 ? fire * 18 : 0);
-  const base = exploit(s, amplify(s, id, attune(s, unscaled)));
+  const base = reachHit(s, id, exploit(s, amplify(s, id, attune(s, unscaled))));
   const boss = s.wave === 3;
   const amount =
     boss && !(s.twin && (s.focusTwin || !s.enemy))

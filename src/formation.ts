@@ -4,6 +4,7 @@ export const formation = () => ({
   front: [1, 0, 0, 0, 0],
   threat: [0, 0, 0, 0, 0],
   focused: 0,
+  spacing: 0,
 });
 export const maxAllies = (s: State) =>
   s.laps ? 4 : 2 + Number(s.level >= 4) + Number(s.level >= 5);
@@ -12,6 +13,7 @@ export function validFormation(s: State) {
   const ids = membersOnField(s),
     count = ids.filter((id) => s.front[id]).length;
   return (
+    s.spacing <= 2 &&
     s.focused <= s.bond.length &&
     s.front.every((v, id) => !v || (v === 1 && ids.includes(id))) &&
     count >= 1 &&
@@ -76,7 +78,17 @@ export function position(s: State, id: number) {
   if (s.front[id])
     return { x: row.length === 1 ? 365 : k ? 388 : 327, y: k ? 228 : 272 };
   return {
-    x: row.length === 1 ? 245 : [237, 163, 93][k],
+    x: (row.length === 1 ? 245 : [237, 163, 93][k]) + [0, 42, -30][s.spacing],
     y: k === 1 ? 225 : 270,
   };
+}
+
+// 阵距只修正后排的直接伤害，近战仍可突进，不会因换排停摆。
+export const longReach = (id: number) =>
+  [2, 3, 4, 5, 6, 7, 10, 12].includes(id);
+export function reachHit(s: State, id: number, n: number) {
+  if (s.front[id] || !s.spacing) return n;
+  return Math.round(
+    n * (longReach(id) ? [1, 0.95, 1.15] : [1, 1.15, 0.85])[s.spacing],
+  );
 }
