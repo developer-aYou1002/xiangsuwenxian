@@ -124,6 +124,15 @@ try {
       await view(p, "auction14-" + width);
       await round(6);
       assert.equal((await read(p)).lastPrice, 1200);
+      const timber = (await read(p)).timber;
+      await act("pick1");
+      await round(7);
+      assert.equal((await read(p)).timber, timber + 12);
+      await act("core");
+      assert.equal((await read(p)).cores, 1);
+      await round(8);
+      await act("aid");
+      assert.equal((await read(p)).rescues, 1);
       await p.close();
     }),
   );

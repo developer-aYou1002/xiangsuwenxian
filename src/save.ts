@@ -1,3 +1,4 @@
+import { forage, validForage } from "./forage.ts";
 import { auction, validAuction } from "./auction.ts";
 import { finds, validFinds } from "./finds.ts";
 import { frontier, validFrontier } from "./frontier.ts";
@@ -215,6 +216,7 @@ export function restore(text: string): State {
     frontier(),
     finds(),
     auction(),
+    forage(),
     growth(),
     formation(),
     fightState(),
@@ -408,6 +410,7 @@ export function restore(text: string): State {
     !validFrontier(s) ||
     !validFinds(s) ||
     !validAuction(s) ||
+    !validForage(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

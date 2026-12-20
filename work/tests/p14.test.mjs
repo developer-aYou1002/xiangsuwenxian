@@ -113,3 +113,23 @@ test("出价只扣差价、跨轮成交、退款与读档不重复", () => {
     assert.equal(s.farmGold, t.farmGold);
   }
 });
+import { gather, mine } from "../../src/forage.ts";
+test("采集时间门槛、离线入库和星核争夺截止", () => {
+  const s = veteran();
+  s.elapsedTicks = 6181;
+  assert.ok(!gather(s, 0, 1));
+  s.elapsedTicks--;
+  const timber = s.timber;
+  assert.ok(gather(s, 0, 1));
+  assert.ok(!gather(s, 0, 0));
+  s.paused = false;
+  advance(s, s.time + 12000);
+  assert.equal(s.timber, timber + 12);
+  const t = restore(backup(s));
+  assert.ok(mine(s, 0, true));
+  assert.ok(!mine(s, 0, false));
+  t.elapsedTicks += 550;
+  assert.ok(!mine(t, 0, true));
+  assert.ok(mine(t, 0, false));
+  restore(backup(t));
+});
