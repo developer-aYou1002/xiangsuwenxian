@@ -138,3 +138,12 @@ test("演武场可重复且不影响真实进度", () => {
   assert.deepEqual(restore(backup(s)).priorDrill, a);
   assert.ok(s.recentDrill[0] > a[0]);
 });
+import { recap } from "../../src/review.ts";
+test("自然败退记录留存并可复盘", () => {
+  const s = w.fresh();
+  for (let j = 0; j < 10000 && !s.deaths; j++) w.tick(s);
+  assert.ok(s.deaths);
+  assert.ok(s.trailLost.some(Boolean));
+  assert.equal(s.trailLost.at(-2), 0);
+  assert.match(recap(restore(backup(s))), /致命一击/);
+});

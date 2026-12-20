@@ -318,6 +318,7 @@ function inventory() {
   const html =
     tab === 3
       ? '<div class="log">' +
+        '<button data-do="extra" data-section="studyLog" data-key="studyLog">战斗复盘</button>' +
         (s.lostTo ? "<p>" + report(s, w.foes) + "</p>" : "") +
         logs.map((v) => "<p>" + v + "</p>").join("") +
         "</div>"

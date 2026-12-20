@@ -1,3 +1,4 @@
+import { review, archive, record } from "./review.ts";
 import { drills } from "./drills.ts";
 import { decks } from "./decks.ts";
 import { orders } from "./orders.ts";
@@ -184,6 +185,7 @@ export function fresh() {
     ...orders(),
     ...decks(),
     ...drills(),
+    ...review(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -396,6 +398,7 @@ export function travel(s: State, to: number, result = 3, region = 0) {
   wearDown(s);
   s.raidTicks = 0;
   if (result === 1) finishRank(s);
+  archive(s, result);
   closeBattle(s, result);
   s.climbing = false;
   s.nightRun = 0;
@@ -655,6 +658,7 @@ export function tick(s: State): Event | undefined {
     return;
   }
   const event = combatStep(s);
+  record(s, event);
   if (s.raidTicks) {
     if (s.raidTicks === 1 || !s.hp || !s.enemy)
       travel(s, s.stage, s.hp ? 1 : 2);

@@ -1,3 +1,4 @@
+import { review, validReview } from "./review.ts";
 import { drills, validDrills } from "./drills.ts";
 import { decks, validDecks } from "./decks.ts";
 import { orders, validOrders } from "./orders.ts";
@@ -185,6 +186,7 @@ export function restore(text: string): State {
     orders(),
     decks(),
     drills(),
+    review(),
     growth(),
     formation(),
     fightState(),
@@ -268,6 +270,10 @@ export function restore(text: string): State {
                 "caught",
                 "recentDrill",
                 "priorDrill",
+                "trailNow",
+                "trailLast",
+                "trailLost",
+                "defeat",
                 "threat",
                 "wounds",
                 "cooldown",
@@ -354,6 +360,7 @@ export function restore(text: string): State {
     !validOrders(s) ||
     !validDecks(s) ||
     !validDrills(s) ||
+    !validReview(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

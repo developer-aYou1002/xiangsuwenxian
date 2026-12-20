@@ -121,6 +121,10 @@ try {
       await key(p, "studyRun", 5);
       assert.ok((await read(p)).priorDrill[0]);
       await view(p, "drill" + width);
+      await key(p, "studyLog");
+      assert.match(await p.locator("dialog").innerText(), /主角余血/);
+      await view(p, "review" + width);
+      await close();
       await p.close();
     }),
   );
