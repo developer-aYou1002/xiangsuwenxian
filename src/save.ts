@@ -1,3 +1,4 @@
+import { envoys, validEnvoys } from "./envoys.ts";
 import { campaign, validCampaign } from "./campaign.ts";
 import { fiefs, validFiefs } from "./fiefs.ts";
 import { regiment, validRegiment } from "./regiment.ts";
@@ -201,6 +202,7 @@ export function restore(text: string): State {
     labyrinth(),
     layout(),
     guild(),
+    envoys(),
     campaign(),
     fiefs(),
     regiment(),
@@ -334,6 +336,7 @@ export function restore(text: string): State {
                 "assignUntil",
                 "taxStart",
                 "counterAt",
+                "peaceUntil",
                 "ripe",
                 "shards",
                 "hitBoard",
@@ -400,6 +403,7 @@ export function restore(text: string): State {
     !validRegiment(s) ||
     !validFiefs(s) ||
     !validCampaign(s) ||
+    !validEnvoys(s) ||
     !validQuality(s) ||
     !validMix(s) ||
     !validAbsence(s) ||

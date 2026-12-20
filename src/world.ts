@@ -1,3 +1,4 @@
+import { envoys } from "./envoys.ts";
 import { campaign, retaliate } from "./campaign.ts";
 import { fiefs } from "./fiefs.ts";
 import { regiment } from "./regiment.ts";
@@ -209,6 +210,7 @@ export function fresh() {
     ...labyrinth(),
     ...layout(),
     ...guild(),
+    ...envoys(),
     ...campaign(),
     ...fiefs(),
     ...regiment(),
@@ -805,21 +807,24 @@ function reward(s: State): Event {
   }
   return msg;
 }
+function clockStep(s: State) {
+  s.elapsedTicks++;
+  if (s.warWins && s.counterAt.some((t) => t && t <= s.elapsedTicks))
+    retaliate(s);
+}
 // 一个逻辑步长为 100 毫秒。接敌、命中、反击与下一次起手在相同时间线上，离线也走同样的规则。
 export function tick(s: State): Event | undefined {
   if (s.paused) return;
-  if (s.warWins && s.counterAt.some((t) => t > 0 && t <= s.elapsedTicks + 1))
-    retaliate(s, s.elapsedTicks + 1);
   produce(s);
   if (s.cropDue) harvest(s);
   if (s.bidRound) closeLot(s);
   if (s.venture) {
-    s.elapsedTicks++;
+    clockStep(s);
     siegeTick(s);
     return;
   }
   if (s.trial) {
-    s.elapsedTicks++;
+    clockStep(s);
     if (resolveTrial(s)) promote(s);
     return;
   }
@@ -850,7 +855,7 @@ function combatStep(s: State) {
 export const trainingStep = (s: State) => step(s, true);
 function step(s: State, dummy = false): Event | undefined {
   if (s.flameTicks) s.flameTicks--;
-  s.elapsedTicks++;
+  clockStep(s);
   s.duration++;
   if (s.breach) s.breach--;
   coolPairs(s);

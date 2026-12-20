@@ -1,3 +1,4 @@
+import { truce } from "./envoys.ts";
 import type { State } from "./world.ts";
 import { guildButton as button } from "./guild.ts";
 import { army } from "./regiment.ts";
@@ -45,10 +46,10 @@ export function validCampaign(s: State) {
           !s.lords[j] &&
           t <= s.elapsedTicks + 1200 &&
           !s.counterResult[j]
-        : s.counterResult[j] <= 2 &&
+        : s.counterResult[j] <= 3 &&
           (!s.counterResult[j] ||
             (j >= 2 &&
-              (s.counterResult[j] === 1 ? !s.lords[j] : !!s.lords[j]))),
+              (s.counterResult[j] !== 2 ? !s.lords[j] : !!s.lords[j]))),
     )
   );
 }
@@ -107,6 +108,7 @@ export function canMarch(s: State, i: number) {
     i >= 2 &&
     i < 6 &&
     !s.marchOn &&
+    !truce(s, i - 2) &&
     s.lords[i] === origin[i] &&
     !s.lords[i - 2] &&
     s.venture !== 7 &&
@@ -117,6 +119,7 @@ export function canMarch(s: State, i: number) {
 export function campaignAction(s: State, key: string, i: number) {
   if (key === "marchOn" && canMarch(s, i)) {
     s.gold -= price(i);
+    s.relations[i - 2] = Math.max(0, s.relations[i - 2] - 2);
     s.marchOn = i;
     s.gateHP = strength(i);
     s.roundsLeft = 6;
@@ -142,13 +145,19 @@ export function front(s: State, i: number) {
   if (!s.lords[i])
     return s.counterAt[i]
       ? `<p>反攻倒计时 ${Math.ceil((s.counterAt[i] - s.elapsedTicks) / 10)} 秒 · 守备 ${defense(s, i)} / 需 ${pressure(i)}</p>`
-      : "<p>已守住 · 声望 +2</p>";
+      : s.counterResult[i] === 3
+        ? "<p>议和保城</p>"
+        : "<p>已守住 · 声望 +2</p>";
   return (
     (s.counterResult[i] === 2 ? "<p>失守 · 已收取到期税</p>" : "") +
     button(
       "marchOn",
       i,
-      s.lords[i - 2] ? "先占" + towns[i - 2] : "出征 · " + price(i) + " 铜",
+      truce(s, i - 2)
+        ? "停战中"
+        : s.lords[i - 2]
+          ? "先占" + towns[i - 2]
+          : "出征 · " + price(i) + " 铜",
       canMarch(s, i),
     )
   );

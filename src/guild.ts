@@ -1,3 +1,4 @@
+import { negotiate } from "./envoys.ts";
 import { campaignAction } from "./campaign.ts";
 import { govern } from "./fiefs.ts";
 import { drill, school } from "./regiment.ts";
@@ -67,7 +68,7 @@ export function manageGuild(s: State, action: string, i: number, name = "") {
     page = i;
     return true;
   }
-  if (campaignAction(s, action, i)) return true;
+  if (negotiate(s, action, i) || campaignAction(s, action, i)) return true;
   if (
     s.marchOn &&
     [
