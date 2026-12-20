@@ -1,3 +1,4 @@
+import { quality, validQuality } from "./quality.ts";
 import { mixer, validMix } from "./soundscape.ts";
 import { absence, validAbsence } from "./away.ts";
 import { mentoring } from "./guide.ts";
@@ -252,6 +253,7 @@ export function restore(text: string): State {
     mentoring(),
     absence(),
     mixer(),
+    quality(),
     { spacing: 0 },
     (({ spacing, ...legacy }) => legacy)(formation()),
     fightState(),
@@ -387,6 +389,7 @@ export function restore(text: string): State {
       throw Error("存档数据异常");
   }
   if (
+    !validQuality(s) ||
     !validMix(s) ||
     !validAbsence(s) ||
     !validPins(s) ||

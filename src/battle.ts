@@ -1,3 +1,4 @@
+import { motes, refreshMs } from "./quality.ts";
 import { field, colors as zoneColors, forecast } from "./battlefield.ts";
 import { membersOnField } from "./formation.ts";
 import { gates } from "./beyond.ts";
@@ -186,20 +187,31 @@ export class Battle extends Phaser.Scene {
     this.bladeArt = this.add.graphics();
     this.weaponArt = this.add.graphics();
   }
+  private pending = 0;
   update(_time: number, delta: number) {
     const s = this.state;
-    if (!s) return;
+    if (!s || document.hidden) return;
+    this.pending += delta;
+    const interval = refreshMs[s.detailLevel];
+    if (this.pending < interval) return;
+    delta = this.pending;
+    this.pending = 0;
+    const minimal = s.detailLevel === 2;
     if (!s.paused) this.clock += delta;
     const f = monster(s),
       p = s.phase;
     const t = s.paused ? 0 : Math.max(0, Math.min(99, Date.now() - s.time));
     if (!s.paused && !s.venture && !s.trial)
       this.scroll += delta * (p < 6 ? 1 : 0.045);
-    paintDepth(s, this, {
-      step: this.scroll,
-      clock: this.clock,
-      zone: zone(s),
-    });
+    if (minimal) {
+      this.mist.clear();
+      this.near.clear();
+    } else
+      paintDepth(s, this, {
+        step: this.scroll,
+        clock: this.clock,
+        zone: zone(s),
+      });
     this.back
       .setTexture(
         s.portal || s.region ? "scenery" : "sky",
@@ -211,10 +223,13 @@ export class Battle extends Phaser.Scene {
       [0, 0.24, 0.38, 0.18, 0.24][weather(s)],
     );
 
-    paintSky(s, this.weatherLayer, this.reducedSky ? 900 : this.clock);
+    if (minimal) this.weatherLayer.clear();
+    else paintSky(s, this.weatherLayer, this.reducedSky ? 900 : this.clock);
     const rain = [1, 2].includes(weather(s));
 
     this.dust.forEach((a, i) => {
+      a.setVisible(i < motes[s.detailLevel]);
+      if (!a.visible) return;
       a.x =
         (1050 +
           i * 133 -
@@ -879,7 +894,12 @@ export class Battle extends Phaser.Scene {
     if (e.type === "hurt" && e.amount)
       this.struck = { tick: this.state.elapsedTicks, id: e.target || 0 };
     const side = e.side === undefined ? undefined : this.guards[e.side];
-    if (hit.crit && this.shakeEnabled && !this.state.paused)
+    if (
+      this.state.detailLevel !== 2 &&
+      hit.crit &&
+      this.shakeEnabled &&
+      !this.state.paused
+    )
       this.cameras.main.shake(90, 0.003, false);
     if (
       e.type === "hit" &&
@@ -900,10 +920,11 @@ export class Battle extends Phaser.Scene {
     if (e.type === "hurt")
       this.spark(victim ?? this.hero.x + 20, 217, 0xffb759);
     if (e.type === "finish" || e.type === "win") {
-      knockout(this, this.mob.x);
+      if (this.state.detailLevel !== 2) knockout(this, this.mob.x);
       this.reward();
       const style = dropStyle(this.state, e);
-      if (style) illuminate(this, this.mob.x, style);
+      if (style && this.state.detailLevel !== 2)
+        illuminate(this, this.mob.x, style);
     }
     if (!this.state.numbers || !["hit", "hurt"].includes(e.type)) return;
     const x =
@@ -971,6 +992,7 @@ export class Battle extends Phaser.Scene {
     ascendArt(this, this.hero, this.state);
   }
   reward() {
+    if (this.state.detailLevel === 2) return;
     if (!this.mob) return;
     for (let i = 0; i < 5; i++) {
       const orb = this.add.rectangle(
@@ -992,7 +1014,7 @@ export class Battle extends Phaser.Scene {
     }
   }
   spark(x: number, y: number, c: number) {
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < [10, 5, 0][this.state.detailLevel]; i++) {
       const a = i * 0.628,
         bit = this.add.rectangle(x, y, 12, 4, c).setRotation(a);
       this.tweens.add({

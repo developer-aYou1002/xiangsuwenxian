@@ -1,3 +1,4 @@
+import { quality as graphicsOptions } from "./quality.ts";
 import { mixer } from "./soundscape.ts";
 import { absence } from "./away.ts";
 import { mentoring } from "./guide.ts";
@@ -261,6 +262,7 @@ export function fresh() {
     ...mentoring(),
     ...absence(),
     ...mixer(),
+    ...graphicsOptions(),
     ...fightState(),
     ...training(),
     ...town(),

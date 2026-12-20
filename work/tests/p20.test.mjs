@@ -131,3 +131,15 @@ test("六组旋律按区域、城镇、首领和跨界切换，分轨音量有�
   );
   assert.throws(() => restore(backup({ ...w.fresh(), fxVolume: 5 })));
 });
+test("所有画质的离线推进完全相同", () => {
+  const s = w.fresh(),
+    copies = [0, 1, 2].map((detailLevel) =>
+      restore(backup({ ...s, detailLevel })),
+    );
+  for (const a of copies) {
+    advance(a, s.time + 60000);
+    a.detailLevel = 0;
+    assert.deepEqual(a, copies[0]);
+  }
+  assert.throws(() => restore(backup({ ...s, detailLevel: 3 })));
+});
