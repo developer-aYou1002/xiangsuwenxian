@@ -92,3 +92,24 @@ test("魔将入侵与宗门救援互斥结算", () => {
   assert.ok(!relief(s, 0, true));
   assert.equal(restore(backup(s)).rescues, 1);
 });
+import { bid } from "../../src/auction.ts";
+test("出价只扣差价、跨轮成交、退款与读档不重复", () => {
+  for (const win of [false, true]) {
+    const s = veteran();
+    s.elapsedTicks = 4500;
+    const t = structuredClone(s);
+    assert.ok(bid(s, 0, 400));
+    assert.ok(!bid(s, 0, 400));
+    if (win) assert.ok(bid(s, 0, 1200));
+    assert.equal(t.gold - s.gold, s.escrow);
+    advance(s, s.time + 90000);
+    assert.equal(s.bidRound, 6);
+    s.paused = t.paused = false;
+    advance(s, s.time + 91000);
+    advance(t, t.time + 91000);
+    assert.equal(t.gold - s.gold, win ? 1200 : 0);
+    assert.equal(s.jade - t.jade, win ? 4 : 0);
+    assert.equal(restore(backup(s)).escrow, 0);
+    assert.equal(s.farmGold, t.farmGold);
+  }
+});

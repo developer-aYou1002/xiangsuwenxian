@@ -1,3 +1,4 @@
+import { salePage } from "./auction.ts";
 import { findsPage } from "./finds.ts";
 import { frontierPage } from "./frontier.ts";
 import { lands, openLand } from "./atlas.ts";
@@ -71,5 +72,5 @@ export function journeyPage(s: State, key: string, stamp = 0) {
 <section class="atlas roaming">${marker(s)}${lands.map((name, n) => `<button data-do="extra" data-section="lifeRoam${n}" data-key="lifeRoam${n}" class="${j === n ? "chosen" : openLand(s, n) ? "" : "locked"}" style="grid-row:${1 + Math.floor(n / 2)};grid-column:${[1, 2, 2, 1][n % 4]}">${openLand(s, n) ? (n === s.landing && !flying(s) ? "◆ " : "") : "锁 "}${name}<br><small>${signs[sign(s, n)]}</small></button>`).join("")}</section>
 <article><b>${lands[j]} · ${signs[k]}</b><p>下一轮 · ${signs[(k + 1) % 10]}</p>
 ${local ? "" : !openLand(s, j) ? "先平定" + lands[j - 1] : action(s, j, "fly", "御剑前往 · " + duration(s.landing, j) / 10 + " 秒", !flying(s))}
-${frontierPage(s, j, cmd)}${findsPage(s, j, cmd)}</article><p>每 90 秒轮换。暂停冻结，离线继续。御剑独立于当前战斗，抵达后可参与当地事件。</p>`;
+${frontierPage(s, j, cmd)}${findsPage(s, j, cmd)}${salePage(s, j, cmd)}</article><p>每 90 秒轮换。暂停冻结，离线继续。御剑独立于当前战斗，抵达后可参与当地事件。</p>`;
 }

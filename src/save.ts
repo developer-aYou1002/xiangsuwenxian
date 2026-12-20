@@ -1,3 +1,4 @@
+import { auction, validAuction } from "./auction.ts";
 import { finds, validFinds } from "./finds.ts";
 import { frontier, validFrontier } from "./frontier.ts";
 import { roam, validRoam } from "./roam.ts";
@@ -213,6 +214,7 @@ export function restore(text: string): State {
     roam(),
     frontier(),
     finds(),
+    auction(),
     growth(),
     formation(),
     fightState(),
@@ -405,6 +407,7 @@ export function restore(text: string): State {
     !validRoam(s) ||
     !validFrontier(s) ||
     !validFinds(s) ||
+    !validAuction(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

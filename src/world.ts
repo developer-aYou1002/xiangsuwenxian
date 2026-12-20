@@ -1,3 +1,4 @@
+import { auction, closeLot } from "./auction.ts";
 import { finds } from "./finds.ts";
 import { frontier, clash, victory } from "./frontier.ts";
 import { roam } from "./roam.ts";
@@ -219,6 +220,7 @@ export function fresh() {
     ...roam(),
     ...frontier(),
     ...finds(),
+    ...auction(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -701,6 +703,7 @@ function reward(s: State): Event {
 // 一个逻辑步长为 100 毫秒。接敌、命中、反击与下一次起手在相同时间线上，离线也走同样的规则。
 export function tick(s: State): Event | undefined {
   if (s.paused) return;
+  if (s.bidRound) closeLot(s);
   if (s.venture) {
     s.elapsedTicks++;
     siegeTick(s);

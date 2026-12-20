@@ -118,6 +118,12 @@ try {
       await play(35);
       assert.equal((await read(p)).repelled, 1);
       await map();
+      await round(5);
+      for (const n of [600, 900, 1200]) await act("bid" + n);
+      assert.equal((await read(p)).escrow, 1200);
+      await view(p, "auction14-" + width);
+      await round(6);
+      assert.equal((await read(p)).lastPrice, 1200);
       await p.close();
     }),
   );
