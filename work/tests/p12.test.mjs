@@ -60,3 +60,22 @@ test("精炼升星门槛、上限、原子扣款、转交", () => {
   g.temper = [1, 3];
   assert.throws(() => restore(backup(s)));
 });
+import { merge, awaken, spiritValue } from "../../src/potential.ts";
+test("词条合成预留原词条且潜能觉醒后翻倍", () => {
+  const s = veteran(),
+    g = s.bag.find((g) => g.grade >= 2);
+  const before = g.mods.slice();
+  assert.ok(merge(s, g, 0));
+  assert.deepEqual(g.mods, before);
+  assert.ok(!merge(s, g, 0));
+  assert.ok(!awaken(s, g));
+  for (const star of [false, false, true]) assert.ok(temper(s, g, star));
+  const n = spiritValue(g);
+  assert.ok(awaken(s, g));
+  assert.ok(!awaken(s, g));
+  manage(s, "reroll", g.id);
+  assert.equal(
+    spiritValue(restore(backup(s)).bag.find((v) => v.id === g.id)),
+    n * 2,
+  );
+});

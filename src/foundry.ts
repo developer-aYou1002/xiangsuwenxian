@@ -1,3 +1,4 @@
+import { merge, awaken, formulas, spiritValue } from "./potential.ts";
 import { quote, temper, power } from "./temper.ts";
 import { stones, words, word, socket, unseat, inlays } from "./sockets.ts";
 import type { State } from "./world.ts";
@@ -8,6 +9,21 @@ export function tool(key: string, id: number, name: string, on = true) {
 }
 export const entry = (g: Gear) =>
   `<button data-do="extra" data-key="millItem${g.id}" data-section="millItem${g.id}" data-i="${g.id}">天工坊</button>`;
+function soulPage(s: State, g: Gear) {
+  const line = (m: number) => bonuses[Math.floor(m / 10)] + "+" + (m % 10);
+  if (g.soul)
+    return `<article><b>${g.soul[2] ? "已觉醒" : "合成潜能"} · ${bonuses[g.soul[0]]} +${spiritValue(g)}</b><p>保留原始词条，洗炼不会改变潜能。</p>${g.soul[2] ? "" : tool("Awake", g.id, g.temper?.[1] ? "潜能翻倍 · 1000 铜 15 砂" : "升至一星后觉醒", !!g.temper?.[1] && s.dust >= 15 && s.gold >= 1000)}</article>`;
+  return `<article><b>词条合成</b><p>选择两条原属性合成一条独立潜能。保留原词条，每件限选一次，消耗 10 砂。</p>${
+    g.mods.length < 2
+      ? "先重铸至宝器。"
+      : formulas(g)
+          .map(
+            ({ from, with: n, stat, value }, j) =>
+              `<div class="actions">${tool("Mix" + j, g.id, line(from) + " 和 " + line(n) + " → " + bonuses[stat] + "+" + value, s.dust >= 10)}</div>`,
+          )
+          .join("")
+  }</article>`;
+}
 function temperPage(s: State, g: Gear) {
   const [l, k] = g.temper || [0, 0];
   return `<article><b>精炼 +${l}/6　升星 ${k}/3</b><p>主属性额外 +${power(g)}。每次精炼 +1，每颗星 +2。转交保留。玄铁 ${s.ore}</p><div class="actions">${[
@@ -48,6 +64,8 @@ export function foundry(s: State, key: string, i: number, owner: number) {
   const back =
     '<button data-do="extra" data-key="stash" data-section="stash">返回行囊</button>';
   if (!g) return back + "<p>该装备已不在行囊中。</p>";
+  if (key.startsWith("millMix")) merge(s, g, Number(key.slice(7)));
+  if (key === "millAwake") awaken(s, g);
   if (key === "millHeat" || key === "millStar")
     temper(s, g, key === "millStar");
   if (key.startsWith("millSet")) socket(s, g, Number(key.slice(7)));
@@ -56,6 +74,7 @@ export function foundry(s: State, key: string, i: number, owner: number) {
   return (
     `<h2>天工坊</h2>${back}<article><b>${title(g)} #${g.id}</b><p>铜钱 ${s.gold} · 灵砂 ${s.dust}</p></article>` +
     temperPage(s, g) +
+    soulPage(s, g) +
     holes(s, g) +
     darkPage(s, g)
   );

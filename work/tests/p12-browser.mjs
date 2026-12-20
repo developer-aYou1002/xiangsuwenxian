@@ -96,6 +96,10 @@ try {
       await key(p, "millStar");
       assert.ok((await read(p)).bag.some((g) => g.temper?.[1] === 1));
       await view(p, "heat" + width);
+      await key(p, "millMix0");
+      await key(p, "millAwake");
+      assert.ok((await read(p)).bag.some((g) => g.soul?.[2] === 1));
+      await view(p, "soul" + width);
       await p.close();
     }),
   );

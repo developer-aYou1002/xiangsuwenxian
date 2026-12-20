@@ -1,3 +1,4 @@
+import { validSoul, spiritValue } from "./potential.ts";
 import { validTemper, power } from "./temper.ts";
 import { validSockets, inlays } from "./sockets.ts";
 import { legends } from "./umbral.ts";
@@ -61,6 +62,7 @@ export type Gear = {
   mods: number[];
   mark: number;
   durability: number;
+  soul?: number[];
   temper?: number[];
   sockets?: number[];
   dark?: number;
@@ -93,9 +95,11 @@ export function validBag(s: State) {
       typeof g !== "object" ||
       Object.keys(g).length !==
         9 +
+          Number("soul" in g) +
           Number("temper" in g) +
           Number("dark" in g) +
           Number("sockets" in g) ||
+      !validSoul(g) ||
       !validTemper(g) ||
       !validSockets(g) ||
       ("dark" in g && (!g.dark || !within(g.dark, legends.length))) ||
@@ -157,6 +161,7 @@ function roll(s: State, n: number) {
   return Math.floor((s.seed / 4294967296) * n);
 }
 export const title = (g: Gear) =>
+  (g.soul?.[2] ? "觉醒 · " : "") +
   (g.dark ? "暗金 · " + legends[g.dark - 1][0] + " · " : "") +
   (g.temper ? "★".repeat(g.temper[1]) + " +" + g.temper[0] + " " : "") +
   grades[g.grade] +
@@ -262,6 +267,7 @@ function storeItem(
     for (const old of s.bag)
       if (
         !old.locked &&
+        !old.soul &&
         !old.temper &&
         !old.sockets &&
         !old.dark &&
@@ -367,6 +373,7 @@ export function score(g: Gear, owner: number) {
   return (
     intrinsic(g) * weights[mainStat[g.slot]] +
     g.grade * 3 +
+    (g.soul ? spiritValue(g) * weights[g.soul[0]] : 0) +
     (g.sockets ? inlays(g).reduce((a, v, i) => a + v * weights[i], 0) : 0) +
     g.mods.reduce((sum, v) => sum + (v % 10) * weights[Math.floor(v / 10)], 0)
   );
@@ -409,6 +416,7 @@ export function loadout(s: State, owner = 0) {
     if (!id) continue;
     const g = s.bag.find((x) => x.id === id)!;
     if (s.mode && !g.durability) continue;
+    if (g.soul) values[g.soul[0]] += spiritValue(g);
     if (g.sockets) inlays(g).forEach((v, i) => (values[i] += v));
     if (g.dark) dark.push(g.dark);
     if (g.mark === mark) matching++;
