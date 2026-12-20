@@ -161,3 +161,8 @@ test("道友入住占位、外派离家、茶礼偏好与迁出冷却", () => {
   s.residents[1] = 2;
   assert.throws(() => restore(backup(s)));
 });
+import { sprite } from "../../src/yardUI.ts";
+test("四行生活图集不回卷，星砂兰成熟使用右下角", () => {
+  assert.match(sprite(15, "sprout", 0, 0), /background-position:100% 100%/);
+  assert.match(sprite(4, "swim", 0, 0), /background-position:0% 33\./);
+});

@@ -58,7 +58,7 @@ dialog:has(.yard) {
 }
 .grounds .site {
   position: absolute;
-  transform: translate(-50%, -50%);
+  translate: -50% -50%;
   font-size: 13px;
   padding: 4px 9px;
   background: #0c2328e8;
@@ -122,13 +122,15 @@ dialog:has(.yard) {
   background: #fff2;
 }
 .piece {
+  height: auto;
   display: block;
   aspect-ratio: 4/3;
   background: url("./art/yard/furniture.png") 0 0/400% 200%;
   image-rendering: pixelated;
 }
 .floor .piece {
-  height: 100%;
+  width: 84%;
+  height: auto;
   max-width: 100%;
   position: absolute;
   pointer-events: none;
@@ -163,6 +165,7 @@ dialog:has(.yard) {
   top: 59%;
 }
 .yardSprite {
+  height: auto;
   display: block;
   position: absolute;
   width: 6%;

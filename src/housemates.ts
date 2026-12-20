@@ -44,7 +44,7 @@ export function guestArt(s: State) {
     .map((id, j) =>
       !id || s.jobs[id - 1]
         ? ""
-        : `<i title="${companions[id - 1][0]}" class="${portrait(id + 3)}" style="left:${[31, 53, 43][j]}%;top:${[40, 46, 67][j]}%"></i>`,
+        : `<i title="${companions[id - 1][0]}" class="${portrait(id + 3)}" style="left:${[30, 51, 31][j]}%;top:${[39, 39, 58][j]}%"></i>`,
     )
     .join("");
 }
