@@ -51,3 +51,15 @@ test("三榜记录实战扣血、最高塔层、末关最快时间，撤退不�
   assert.equal(s.timeBoard[0], best);
   assert.match(standings(restore(backup(s))), /第十二关/);
 });
+import { award, goals } from "../../src/merits.ts";
+test("成就沿用旧档战果，拒绝未达成和重领", () => {
+  const s = veteran(),
+    g = s.gold;
+  assert.equal(goals.length, 12);
+  assert.ok(!award(w.fresh(), 0));
+  assert.ok(award(s, 0));
+  assert.equal(s.gold, g + 300);
+  assert.ok(!award(restore(backup(s)), 0));
+  s.medals[5] = 1;
+  assert.throws(() => restore(backup(s)));
+});

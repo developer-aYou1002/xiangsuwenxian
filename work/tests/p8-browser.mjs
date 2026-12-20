@@ -97,6 +97,12 @@ try {
       assert.match(await p.locator("dialog").innerText(), /普通.*层/);
       await view(p, "ranks" + width);
       await close();
+      await book();
+      await key(p, "bookP8Goals");
+      await key(p, "bookP8Award", 0);
+      assert.ok((await read(p)).medals[0]);
+      await view(p, "goals" + width);
+      await close();
       await p.close();
     }),
   );

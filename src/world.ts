@@ -1,3 +1,4 @@
+import { merits } from "./merits.ts";
 import { bestHit, finishRank, boards } from "./boards.ts";
 import { spire, spiritIndex, towerTier, gateHit } from "./spire.ts";
 import { blades } from "./blades.ts";
@@ -156,6 +157,7 @@ export function fresh() {
     ...blades(),
     ...spire(),
     ...boards(),
+    ...merits(),
     ...growth(),
     ...formation(),
     ...fightState(),
