@@ -1,3 +1,4 @@
+import { epithet } from "./honors.ts";
 import { manageGuild, hallPanel } from "./guild.ts";
 import { progress, summary, castOrder, finish } from "./surge.ts";
 import { lords, foretold } from "./landlords.ts";
@@ -426,7 +427,7 @@ function render() {
   }
   text("battleInfo", tiers[s.rank] + " · " + elementNote(s));
   text("enemyMods", modText(s));
-  text("skin", skins[skin]);
+  text("skin", (s.honor ? "「" + epithet(s) + "」" : "") + skins[skin]);
   text("pathChoice", s.path ? pathsInfo[s.path][0] : "流派");
   const pic = document.querySelector(".portrait")!;
   const cls = "portrait " + portrait(skin);

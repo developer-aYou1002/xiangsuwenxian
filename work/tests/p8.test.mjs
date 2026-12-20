@@ -63,3 +63,18 @@ test("成就沿用旧档战果，拒绝未达成和重领", () => {
   s.medals[5] = 1;
   assert.throws(() => restore(backup(s)));
 });
+import { wearHonor } from "../../src/honors.ts";
+test("称号有门槛、互斥加成、可卸下与存档", () => {
+  const s = veteran(),
+    b = w.stats(s);
+  assert.ok(!wearHonor(s, 0));
+  award(s, 0);
+  wearHonor(s, 0);
+  assert.equal(w.stats(restore(backup(s))).atk, b.atk + 3);
+  award(s, 1);
+  wearHonor(s, 1);
+  assert.equal(w.stats(s).def, b.def + 2);
+  assert.equal(w.stats(s).atk, b.atk);
+  wearHonor(s, 1);
+  assert.deepEqual(w.stats(s), b);
+});

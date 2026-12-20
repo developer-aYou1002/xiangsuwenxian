@@ -1,3 +1,4 @@
+import { boon, honors } from "./honors.ts";
 import { merits } from "./merits.ts";
 import { bestHit, finishRank, boards } from "./boards.ts";
 import { spire, spiritIndex, towerTier, gateHit } from "./spire.ts";
@@ -158,6 +159,7 @@ export function fresh() {
     ...spire(),
     ...boards(),
     ...merits(),
+    ...honors(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -199,6 +201,7 @@ export function stats(s: State) {
     atk:
       10 +
       kit.atk +
+      boon(s, 0) +
       seals[0] +
       (s.sect === 1 ? 12 : 0) +
       traits(s).power +
@@ -217,13 +220,17 @@ export function stats(s: State) {
       s.skill[1] * 20,
     def:
       kit.def +
+      boon(s, 1) +
       seals[2] +
       (s.sect === 2 ? 6 : 0) +
       traits(s).guard +
       armor +
       s.level * 2 +
       Math.floor(s.skill[1] / 2),
-    crit: Math.min(80, 5 + seals[3] + kit.crit + jewel * 3 + s.skill[2] * 4),
+    crit: Math.min(
+      80,
+      5 + boon(s, 2) + seals[3] + kit.crit + jewel * 3 + s.skill[2] * 4,
+    ),
   };
 }
 export function danger(s: State) {

@@ -103,6 +103,11 @@ try {
       assert.ok((await read(p)).medals[0]);
       await view(p, "goals" + width);
       await close();
+      await book();
+      await key(p, "bookP8Honors");
+      await key(p, "bookP8Wear", 0);
+      await close();
+      assert.match(await p.locator("#skin").innerText(), /百战不殆/);
       await p.close();
     }),
   );

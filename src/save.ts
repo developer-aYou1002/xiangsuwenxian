@@ -1,3 +1,4 @@
+import { honors, validHonors } from "./honors.ts";
 import { merits, validMerits } from "./merits.ts";
 import { boards, validBoards } from "./boards.ts";
 import { spire, validSpire } from "./spire.ts";
@@ -158,6 +159,7 @@ export function restore(text: string): State {
     spire(),
     boards(),
     merits(),
+    honors(),
     growth(),
     formation(),
     fightState(),
@@ -308,6 +310,7 @@ export function restore(text: string): State {
     !validSpire(s) ||
     !validBoards(s) ||
     !validMerits(s) ||
+    !validHonors(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||
