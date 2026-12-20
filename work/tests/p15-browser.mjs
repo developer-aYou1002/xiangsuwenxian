@@ -98,6 +98,14 @@ try {
       await view(p, "spirit15-" + width);
       await win(3);
       assert.match(await p.locator("dialog").innerText(), /混沌天尊/);
+      const page = async (k) => key(p, "cross" + k);
+      await page("Law");
+      await cmd("LawLearn");
+      await cmd("LawLearn", 1);
+      await cmd("LawUse", 1);
+      assert.equal((await read(p)).lawFocus, 2);
+      await view(p, "law15-" + width);
+      await page("");
       await p.close();
     }),
   );

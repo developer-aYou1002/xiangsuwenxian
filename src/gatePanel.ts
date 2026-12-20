@@ -1,15 +1,15 @@
+import { lawsPage } from "./laws.ts";
+import { control, tab } from "./crossUI.ts";
+export { door } from "./crossUI.ts";
 import { enterGate, travel, type State } from "./world.ts";
 import { edicts, gates, accessible, titleOf, skiesAbove } from "./beyond.ts";
-export const door =
-  '<button data-do="extra" data-key="cross" data-section="cross">跨界探索</button>';
-export function control(key: string, i: number, label: string, ok = true) {
-  return `<button data-do="extra" data-key="cross${key}" data-i="${i}" ${ok ? "" : "disabled"}>${label}</button>`;
-}
 export function gatePanel(s: State, key: string, i: number) {
+  if (key.startsWith("crossLaw")) return lawsPage(s, key, i);
   if (key === "crossGo" && enterGate(s, i)) return "";
   if (key === "crossExit" && s.portal) travel(s, s.stage);
   if (key === "crossRepeat") s.repeatGate = !s.repeatGate;
   return `<h2>跨界探索</h2><p>${s.level !== 8 ? "飞升后开放" : s.portal ? "当前 · " + titleOf(s.portal) : "飞升 · 可入界"}　界源 ${s.essence}</p>
+<div class="actions">${tab("Law", "法则")}</div>
 <div class="actions">${control("Repeat", 0, s.repeatGate ? "连续重刷 · 开" : "连续重刷 · 关")}${s.portal ? control("Exit", 0, "撤回人间") : ""}</div>
 <p>三波守卫后挑战界主。首通额外 12 界源。胜利默认回原关，重刷仅在胜利时继续。每次结算按秘境扣耐久。</p>
 ${skiesAbove

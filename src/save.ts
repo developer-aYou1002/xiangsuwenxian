@@ -1,3 +1,4 @@
+import { laws, validLaws } from "./laws.ts";
 import { beyond, validBeyond } from "./beyond.ts";
 import { wayfarers, validWayfarers } from "./wayfarers.ts";
 import { forage, validForage } from "./forage.ts";
@@ -221,6 +222,7 @@ export function restore(text: string): State {
     forage(),
     wayfarers(),
     beyond(),
+    laws(),
     growth(),
     formation(),
     fightState(),
@@ -419,6 +421,7 @@ export function restore(text: string): State {
     !validForage(s) ||
     !validWayfarers(s) ||
     !validBeyond(s) ||
+    !validLaws(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

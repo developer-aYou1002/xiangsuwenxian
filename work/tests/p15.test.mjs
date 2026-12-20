@@ -62,3 +62,19 @@ test("四界路线与界主反击、打断和禁疗", () => {
   backlash(s, 10, 100);
   assert.equal(s.inner, 15);
 });
+import { study, lawsPage } from "../../src/laws.ts";
+test("法则按关卡解锁、资源与主修校验", () => {
+  const s = veteran();
+  assert.ok(!study(s, 0));
+  for (let j = 0; j < 4; j++) clear(s, j);
+  const before = stats(s);
+  assert.ok(study(s, 0));
+  assert.equal(stats(s).atk, before.atk + 6);
+  assert.ok(study(s, 1));
+  lawsPage(s, "crossLawUse", 1);
+  assert.equal(stats(s).atk, before.atk);
+  assert.equal(stats(s).def, before.def + 5);
+  restore(backup(s));
+  s.lawFocus = 3;
+  assert.throws(() => restore(backup(s)));
+});

@@ -1,3 +1,4 @@
+import { laws, law } from "./laws.ts";
 import { backlash, beyond, accessible, rewardGate } from "./beyond.ts";
 import { wayfarers } from "./wayfarers.ts";
 import { forage, harvest } from "./forage.ts";
@@ -227,6 +228,7 @@ export function fresh() {
     ...forage(),
     ...wayfarers(),
     ...beyond(),
+    ...laws(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -269,6 +271,7 @@ export function stats(s: State) {
     atk:
       10 +
       kit.atk +
+      6 * law(s, 0) +
       s.keepsakes[0] * 4 +
       implementBonus(s, 0) +
       s.talents[0] * 5 +
@@ -294,6 +297,7 @@ export function stats(s: State) {
       s.skill[1] * 20,
     def:
       kit.def +
+      5 * law(s, 1) +
       s.keepsakes[1] * 3 +
       implementBonus(s, 1) +
       s.talents[1] * 3 +
@@ -306,7 +310,13 @@ export function stats(s: State) {
       Math.floor(s.skill[1] / 2),
     crit: Math.min(
       80,
-      5 + boon(s, 2) + seals[3] + kit.crit + jewel * 3 + s.skill[2] * 4,
+      5 +
+        4 * law(s, 2) +
+        boon(s, 2) +
+        seals[3] +
+        kit.crit +
+        jewel * 3 +
+        s.skill[2] * 4,
     ),
   };
 }
@@ -830,12 +840,15 @@ function step(s: State, dummy = false): Event | undefined {
       deer = monster(s) === 3;
     const armor =
       chief && !deer ? Math.max(0, Math.ceil(raw * 0.1) - kit.pierce) : 0;
-    const damage = darkStrike(
+    const strikeDamage = darkStrike(
       s,
       kit.dark,
       hero.atk,
       exploit(s, amplify(s, 0, attune(s, screen(s, raw + art.hit)))),
     );
+    const damage = chief
+      ? Math.floor((strikeDamage * (100 + 8 * law(s, 3))) / 100)
+      : strikeDamage;
     const amount =
       chief && !(s.twin && (s.focusTwin || !s.enemy))
         ? absorb(s, damage - armor, kit.pierce, true)
