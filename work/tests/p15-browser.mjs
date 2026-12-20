@@ -110,6 +110,16 @@ try {
       await cmd("OfficeUp");
       assert.equal((await read(p)).office, 1);
       await page("");
+      await page("Home");
+      await cmd("HomeBuild");
+      await close();
+      await play(62);
+      await visit();
+      await page("Home");
+      assert.equal((await read(p)).stockpile[0], 1);
+      await view(p, "home15-" + width);
+      await cmd("HomeClaim");
+      await page("");
       await p.close();
     }),
   );

@@ -1,3 +1,4 @@
+import { manor, produce } from "./manor.ts";
 import { mandate } from "./mandate.ts";
 import { laws, law } from "./laws.ts";
 import { backlash, beyond, accessible, rewardGate } from "./beyond.ts";
@@ -231,6 +232,7 @@ export function fresh() {
     ...beyond(),
     ...laws(),
     ...mandate(),
+    ...manor(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -748,6 +750,7 @@ function reward(s: State): Event {
 // 一个逻辑步长为 100 毫秒。接敌、命中、反击与下一次起手在相同时间线上，离线也走同样的规则。
 export function tick(s: State): Event | undefined {
   if (s.paused) return;
+  produce(s);
   if (s.cropDue) harvest(s);
   if (s.bidRound) closeLot(s);
   if (s.venture) {

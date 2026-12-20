@@ -91,3 +91,22 @@ test("仙位受封校验与满血上限一致", () => {
   assert.equal(stats(s).def, a.def + 3);
   assert.equal(restore(backup(s)).office, 1);
 });
+import { build, collect, produce } from "../../src/manor.ts";
+test("仙府不追溯建造前时间，暂停停产，收取幂等，仓储封顶", () => {
+  const s = veteran();
+  assert.ok(!build(s, 0));
+  clear(s, 0);
+  assert.ok(build(s, 0));
+  s.paused = true;
+  advance(s, s.time + 60000);
+  assert.equal(s.stockpile[0], 0);
+  s.paused = false;
+  advance(s, s.time + 60000);
+  assert.equal(s.stockpile[0], 1);
+  const e = s.essence;
+  collect(s);
+  collect(s);
+  assert.equal(s.essence, e + 1);
+  for (let i = 0; i < 300000; i++) produce(s);
+  assert.equal(restore(backup(s)).stockpile[0], 480);
+});

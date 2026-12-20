@@ -233,7 +233,7 @@ function run() {
     currentPanel &&
     (currentPanel === "guild"
       ? !!s.hall && Math.floor(s.elapsedTicks / 10) !== teamRefresh
-      : (currentPanel.startsWith("life") &&
+      : ((currentPanel.startsWith("life") || currentPanel === "crossHome") &&
           Math.floor(s.elapsedTicks / 10) !== Math.floor(teamRefresh / 10)) ||
         oldDay !== s.calendar ||
         s.kills !== kills ||
@@ -243,11 +243,12 @@ function run() {
           s.phase === 16 &&
           s.time !== teamRefresh))
   ) {
-    teamRefresh = currentPanel.startsWith("life")
-      ? s.elapsedTicks
-      : currentPanel === "guild"
-        ? Math.floor(s.elapsedTicks / 10)
-        : s.time;
+    teamRefresh =
+      currentPanel.startsWith("life") || currentPanel === "crossHome"
+        ? s.elapsedTicks
+        : currentPanel === "guild"
+          ? Math.floor(s.elapsedTicks / 10)
+          : s.time;
     const pos = dialog.scrollTop;
     popup(panel(s, currentPanel, NaN), currentPanel);
     dialog.scrollTop = pos;

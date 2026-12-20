@@ -1,3 +1,4 @@
+import { manor, validManor } from "./manor.ts";
 import { mandate, validMandate } from "./mandate.ts";
 import { laws, validLaws } from "./laws.ts";
 import { beyond, validBeyond } from "./beyond.ts";
@@ -225,6 +226,7 @@ export function restore(text: string): State {
     beyond(),
     laws(),
     mandate(),
+    manor(),
     growth(),
     formation(),
     fightState(),
@@ -319,6 +321,8 @@ export function restore(text: string): State {
                 "bossKept",
                 "metAt",
                 "passages",
+                "stockpile",
+                "workTicks",
                 "threat",
                 "wounds",
                 "cooldown",
@@ -425,6 +429,7 @@ export function restore(text: string): State {
     !validBeyond(s) ||
     !validLaws(s) ||
     !validMandate(s) ||
+    !validManor(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||
