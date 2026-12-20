@@ -1,3 +1,4 @@
+import { campaign, validCampaign } from "./campaign.ts";
 import { fiefs, validFiefs } from "./fiefs.ts";
 import { regiment, validRegiment } from "./regiment.ts";
 import { quality, validQuality } from "./quality.ts";
@@ -200,6 +201,7 @@ export function restore(text: string): State {
     labyrinth(),
     layout(),
     guild(),
+    campaign(),
     fiefs(),
     regiment(),
     garden(),
@@ -331,6 +333,7 @@ export function restore(text: string): State {
                 "march",
                 "assignUntil",
                 "taxStart",
+                "counterAt",
                 "ripe",
                 "shards",
                 "hitBoard",
@@ -396,6 +399,7 @@ export function restore(text: string): State {
   if (
     !validRegiment(s) ||
     !validFiefs(s) ||
+    !validCampaign(s) ||
     !validQuality(s) ||
     !validMix(s) ||
     !validAbsence(s) ||

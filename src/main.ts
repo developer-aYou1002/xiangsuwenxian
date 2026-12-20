@@ -751,7 +751,11 @@ function action(b: HTMLButtonElement) {
         el("field").scrollIntoView({ block: "center" });
         break;
       }
-      const pos = b.dataset.act === "facility" ? 0 : dialog.scrollTop;
+      const pos = ["facility", "marchOn", "withdrawArmy"].includes(
+        b.dataset.act!,
+      )
+        ? 0
+        : dialog.scrollTop;
       popup(hallPanel(s), "guild");
       dialog.scrollTop = pos;
       break;

@@ -1,3 +1,4 @@
+import { front } from "./campaign.ts";
 import type { State } from "./world.ts";
 import { guildButton as button } from "./guild.ts";
 import { army } from "./regiment.ts";
@@ -78,7 +79,7 @@ export function territory(s: State) {
      const owner = id === 5 ? "荒地" : id ? rivals[id - 1] : "本宗";
      const fee = level * 4;
      return `<article class="land${id}"><b>${name}</b><p>${owner} · 城防 ${level}</p><p>${goods[i]} × ${base[i] * Math.max(1, level)} / 分</p>
- ${id === 5 ? button("settle", i, "拓荒 · 120 铜", s.gold >= 120 && !!army(s).count && s.venture !== 7) : id ? "" : button("tax", i, due(s, i) ? "征收 " + due(s, i) * value(s, i) + goods[i] : Math.ceil((600 - s.elapsedTicks + s.taxStart[i]) / 10) + " 秒后可收", !!due(s, i)) + button("fortify", i, level === 3 ? "城防已满" : "筑防 · " + fee + " 铁", level < 3 && s.ore >= fee)}</article>`;
+ ${id === 5 ? button("settle", i, "拓荒 · 120 铜", s.gold >= 120 && !s.marchOn && !!army(s).count && s.venture !== 7) : id ? front(s, i) : front(s, i) + button("tax", i, due(s, i) ? "征收 " + due(s, i) * value(s, i) + goods[i] : Math.ceil((600 - s.elapsedTicks + s.taxStart[i]) / 10) + " 秒后可收", !!due(s, i)) + button("fortify", i, level === 3 ? "城防已满" : "筑防 · " + fee + " 铁", level < 3 && s.ore >= fee)}</article>`;
    })
    .join("")}</div>`;
 }

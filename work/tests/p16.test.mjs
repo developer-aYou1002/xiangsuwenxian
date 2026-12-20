@@ -67,3 +67,54 @@ test("拓荒需要空闲弟子，税收有上限，筑防不追溯加成", () =>
   s.taxStart[1]++;
   assert.throws(() => restore(backup(s)));
 });
+import { campaignAction, retaliate } from "../../src/campaign.ts";
+function ready() {
+  const s = founded();
+  for (let i = 0; i < 2; i++) {
+    act(s, "recruit", 0);
+    act(s, "branch", i * 3 + 1);
+    act(s, "settle", i);
+  }
+  return s;
+}
+function command(s) {
+  while (s.marchOn)
+    assert.ok(act(s, "orderArmy", (s.marchOn + 6 - s.roundsLeft) % 3));
+}
+test("攻城需前哨，战中读档、锁兵、胜利和守土单次结算", () => {
+  const s = ready();
+  assert.ok(!act(s, "marchOn", 4));
+  assert.ok(act(s, "marchOn", 2));
+  assert.ok(!act(s, "send", 0));
+  assert.ok(!campaignAction(s, "orderArmy", 3));
+  act(s, "orderArmy", 2);
+  const t = restore(backup(s));
+  command(t);
+  assert.equal(t.lords[2], 0);
+  assert.ok(!act(t, "orderArmy", 0));
+  t.elapsedTicks += 1200;
+  retaliate(t);
+  const score = t.renown;
+  retaliate(t);
+  assert.equal(t.renown, score);
+  assert.equal(restore(backup(t)).counterResult[2], 1);
+});
+test("主动撤军、强攻失败与无人守土失城", () => {
+  const s = ready();
+  act(s, "marchOn", 3);
+  act(s, "withdrawArmy", 0);
+  assert.equal(s.warLosses, 1);
+  act(s, "send", 0);
+  act(s, "marchOn", 3);
+  while (s.marchOn) act(s, "orderArmy", 0);
+  assert.equal(s.warLosses, 2);
+  act(s, "recall", 0);
+  act(s, "marchOn", 2);
+  command(s);
+  act(s, "send", 0);
+  act(s, "send", 3);
+  s.elapsedTicks += 1200;
+  retaliate(s);
+  assert.equal(s.lords[2], 1);
+  assert.equal(restore(backup(s)).counterResult[2], 2);
+});

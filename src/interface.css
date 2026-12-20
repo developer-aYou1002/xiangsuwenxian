@@ -341,3 +341,39 @@ body.theater main > :is(.extra, .columns, .gates, footer) {
   width: 100%;
   margin-top: 4px;
 }
+
+.assault label,
+.assault button {
+  display: block;
+  width: 100%;
+  margin: 5px 0;
+}
+.assault progress {
+  display: block;
+  width: 100%;
+  accent-color: var(--green);
+}
+.assault label + label progress {
+  accent-color: #efad73;
+}
+.ramparts {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  height: 70px;
+  background: linear-gradient(#263d50, #805546 72%, #253335 72%);
+  border-bottom: 5px solid #0a2024;
+}
+.ramparts i {
+  width: 17%;
+  height: 31px;
+  background: linear-gradient(90deg, #263437 35%, #101f25 35% 65%, #263437 65%);
+  box-shadow:
+    0 -4px #c59865,
+    0 -10px #15282b,
+    0 -14px #6b5140;
+}
+.ramparts i:nth-child(2) {
+  height: 44px;
+  width: 27%;
+}
