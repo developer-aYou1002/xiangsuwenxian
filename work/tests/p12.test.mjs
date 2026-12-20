@@ -105,3 +105,25 @@ test("试穿和实穿属性一致，模拟不改变资源与阵容", () => {
   manage(s, "don", g.id);
   assert.deepEqual(w.stats(s), w.stats(t));
 });
+import { pickupDecision, matches, pickupPage } from "../../src/pickup.ts";
+test("规则交集、流派优先、已有装备不变", () => {
+  const s = veteran(),
+    old = backup(s);
+  const g = { ...s.bag[0], slot: 0, mods: [4], family: 2, locked: false };
+  s.seekStat = 1;
+  s.seekValue = 4;
+  s.seekSlot = 1;
+  s.restrictDrops = true;
+  s.salvage = 6;
+  assert.ok(matches(s, g));
+  assert.equal(pickupDecision(s, g), "lock");
+  g.slot = 1;
+  assert.equal(pickupDecision(s, g), "salvage");
+  s.keepPath = 1;
+  assert.equal(pickupDecision(s, g), "lock");
+  pickupPage(s, "pickStat");
+  assert.ok(!s.restrictDrops);
+  pickupPage(s, "pickReset");
+  assert.equal(old, backup(s));
+  restore(backup(s));
+});

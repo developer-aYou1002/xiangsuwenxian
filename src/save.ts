@@ -1,3 +1,4 @@
+import { pickup, validPickup } from "./pickup.ts";
 import { gearArt, validGearArt } from "./gearArt.ts";
 import { umbral, validUmbral } from "./umbral.ts";
 import { pressure, validPressure } from "./pressure.ts";
@@ -193,6 +194,7 @@ export function restore(text: string): State {
     pressure(),
     umbral(),
     gearArt(),
+    pickup(),
     growth(),
     formation(),
     fightState(),
@@ -370,6 +372,7 @@ export function restore(text: string): State {
     !validPressure(s) ||
     !validUmbral(s) ||
     !validGearArt(s) ||
+    !validPickup(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

@@ -56,6 +56,7 @@ const links = [
   [1, 4, 1, 3],
   [3, 2, 3, 2],
 ];
+export const suit = (id: number) => links[id][2];
 export function resonance(s: State, id: number, sets = loadout(s).sets) {
   const [book, friend, family, root] = links[id];
   return (

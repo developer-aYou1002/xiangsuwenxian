@@ -120,6 +120,14 @@ try {
       assert.match(await p.locator("dialog").innerText(), /5 桩/);
       await view(p, "compare" + width);
       await close();
+      await key(p, "stash");
+      await key(p, "pick");
+      for (const k of ["Path", "Grade", "Stat", "Value", "Apply", "View"])
+        await key(p, "pick" + k);
+      assert.ok((await read(p)).restrictDrops);
+      await view(p, "pickup" + width);
+      await key(p, "pickReset");
+      await close();
       await p.close();
     }),
   );

@@ -1,3 +1,4 @@
+import { pickup } from "./pickup.ts";
 import { gearArt } from "./gearArt.ts";
 import {
   umbral,
@@ -199,6 +200,7 @@ export function fresh() {
     ...pressure(),
     ...umbral(),
     ...gearArt(),
+    ...pickup(),
     ...growth(),
     ...formation(),
     ...fightState(),

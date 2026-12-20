@@ -1,3 +1,4 @@
+import { pickupDecision } from "./pickup.ts";
 import { validSoul, spiritValue } from "./potential.ts";
 import { validTemper, power } from "./temper.ts";
 import { validSockets, inlays } from "./sockets.ts";
@@ -81,7 +82,7 @@ export function inventory(seed: number) {
 export function validBag(s: State) {
   if (
     s.seed > 0xffffffff ||
-    s.salvage > 3 ||
+    s.salvage > 6 ||
     !Array.isArray(s.bag) ||
     s.bag.length > capacity
   )
@@ -257,7 +258,9 @@ function storeItem(
     if (g.slot === 0) s.blades[g.family] = 1;
     return title(g);
   };
-  if (g.locked || grade >= s.salvage) {
+  const decision = pickupDecision(s, g);
+  if (decision === "lock") g.locked = true;
+  if (decision !== "salvage") {
     if (s.bag.length < capacity) {
       s.bag.push(g);
       return acquired();
@@ -315,7 +318,7 @@ export function manage(s: State, key: string, id: number, owner = 0) {
     return true;
   }
   if (key === "filter") {
-    s.salvage = (s.salvage + 1) % 4;
+    s.salvage = (s.salvage + 1) % 7;
     return true;
   }
   const g = s.bag.find((x) => x.id === id);

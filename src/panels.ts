@@ -1,3 +1,4 @@
+import { pickupPage, matches, condition } from "./pickup.ts";
 import { comparePage, compareLink } from "./compare.ts";
 import { foundry, entry } from "./foundry.ts";
 import { reserved } from "./decks.ts";
@@ -221,6 +222,7 @@ ${["诛魔阵 +18% 攻", "御雷阵 +20% 血"].map((n, j) => button("rite", j + 
 }`;
 }
 export function panel(s: State, key: string, i: number) {
+  if (key.startsWith("pick")) return pickupPage(s, key);
   if (key.startsWith("compare")) return comparePage(s, key, owner);
   if (key.startsWith("mill")) return foundry(s, key, i, owner);
   if (key.startsWith("life")) return living(s, key, i);
@@ -580,13 +582,14 @@ function gearPanel(s: State, g: State["bag"][number], on: boolean) {
 }
 function stash(s: State) {
   const kit = loadout(s, owner);
-  return `<h2>行囊 <small>${s.bag.length}/${capacity}</small></h2><div class="actions">${members.map((v, i) => (!i || s.bond[i - 1] ? button("owner", i, v, owner !== i) : "")).join("")}</div><p><b>${members[owner]} · ${equipped(s, owner).filter(Boolean).length}/10 件</b>　灵砂 ${s.dust}　攻击 +${kit.atk} · 防御 +${kit.def} · 暴击 +${kit.crit}%<br>每件仅供一人使用。转交会卸下原持有者的装备。推荐仅从闲置和本人装备中选择。法器起激活专效。同系两件攻击 +3，三件再触发两重专效。满包时高阶替换未锁定、未镶嵌、未穿戴的最低阶，其余化砂。自动锁定只影响新入囊装备。加工、兑换与追踪目标入囊自动锁定，满包无可替换项仍会化砂。</p>
+  return `<h2>行囊 <small>${s.bag.length}/${capacity}</small></h2><div class="actions"><button data-do="extra" data-section="pick" data-key="pick">拾取规则</button></div>${s.viewMatches ? "<p>只看 · " + condition(s) + "</p>" : ""}<div class="actions">${members.map((v, i) => (!i || s.bond[i - 1] ? button("owner", i, v, owner !== i) : "")).join("")}</div><p><b>${members[owner]} · ${equipped(s, owner).filter(Boolean).length}/10 件</b>　灵砂 ${s.dust}　攻击 +${kit.atk} · 防御 +${kit.def} · 暴击 +${kit.crit}%<br>每件仅供一人使用。转交会卸下原持有者的装备。推荐仅从闲置和本人装备中选择。法器起激活专效。同系两件攻击 +3，三件再触发两重专效。满包时高阶替换未锁定、未镶嵌、未穿戴的最低阶，其余化砂。自动锁定只影响新入囊装备。加工、兑换与追踪目标入囊自动锁定，满包无可替换项仍会化砂。</p>
 <div class="actions">${button("recommend", 0, "一键推荐")}${button("strip", 0, "全部卸下")}${button("autoLock", 0, "自动锁定 · " + ["关", "图鉴", "仙器以上", "法器以上"][s.autoLock])}${button("filter", 0, s.salvage ? "自动分解 ≤ " + grades[s.salvage - 1] : "自动分解 · 关")}</div>
 ${wardrobePanel(s, kit.matching)}<p>指定洗炼每次消耗 3 灵砂，只替换所选词条并自动锁定。快洗更换末条属性，重铸升一品，镶嵌每级 +1 基础属性。破甲按首领额外伤害计算。</p>
 ${s.bag.length ? "" : "<p>击败普通敌群有机会掉落，首领必掉。</p>"}
 ${kit.sets.map((count, i) => (count >= 2 ? "<p>✦ " + families[i] + " " + count + " 件 · 攻击 +3 " + setText(i, count) + (count >= 3 ? " · " + gearEffects[i] + " ×2" : "") + "</p>" : "")).join("")}
 <div class="actions">${["全部", ...parts, "已穿", "已锁"].map((v, i) => button("category", i, v, category !== i)).join("")}</div>
 ${s.bag
+  .filter((g) => !s.viewMatches || matches(s, g))
   .filter(
     (g) =>
       !category ||
