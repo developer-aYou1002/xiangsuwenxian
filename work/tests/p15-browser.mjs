@@ -120,6 +120,16 @@ try {
       await view(p, "home15-" + width);
       await cmd("HomeClaim");
       await page("");
+      await page("Union");
+      await cmd("UnionJoin");
+      await page("");
+      await win(0);
+      await page("Union");
+      await cmd("UnionClaim");
+      await view(p, "union15-" + width);
+      await cmd("UnionTrade");
+      assert.equal((await read(p)).contracts[0], 1);
+      await page("");
       await p.close();
     }),
   );

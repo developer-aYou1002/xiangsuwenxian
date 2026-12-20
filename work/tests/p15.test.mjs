@@ -110,3 +110,21 @@ test("仙府不追溯建造前时间，暂停停产，收取幂等，仓储封�
   for (let i = 0; i < 300000; i++) produce(s);
   assert.equal(restore(backup(s)).stockpile[0], 480);
 });
+import { serve, pledge } from "../../src/union.ts";
+test("仙盟任务按实际跨界进度结算，转盟保留、贡献不通用", () => {
+  const s = veteran();
+  assert.ok(!pledge(s, "crossUnionJoin", 0));
+  clear(s, 0);
+  for (let i = 0; i < 3; i++) {
+    assert.ok(pledge(s, "crossUnionJoin", i));
+    serve(s, true);
+    assert.equal(s.commissions[i], 0);
+    clear(s, 0);
+    if (i === 1) clear(s, 0);
+    assert.ok(pledge(s, "crossUnionClaim", i));
+    assert.ok(!pledge(s, "crossUnionClaim", i));
+  }
+  assert.ok(!pledge(s, "crossUnionTrade", 0));
+  assert.ok(pledge(s, "crossUnionTrade", 2));
+  assert.deepEqual(restore(backup(s)).credits, [1, 1, 0]);
+});

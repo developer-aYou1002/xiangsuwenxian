@@ -1,3 +1,4 @@
+import { union, serve } from "./union.ts";
 import { manor, produce } from "./manor.ts";
 import { mandate } from "./mandate.ts";
 import { laws, law } from "./laws.ts";
@@ -233,6 +234,7 @@ export function fresh() {
     ...laws(),
     ...mandate(),
     ...manor(),
+    ...union(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -630,6 +632,7 @@ function reward(s: State): Event {
   ]);
   if (!s.region || !chief) hunt(s, monster(s));
   s.xp += xp * (s.clears && s.level === 7 ? 3 : 1);
+  serve(s, chief);
   accompany(s, chief);
   earn(s, xp);
   s.gold += value * 2;
