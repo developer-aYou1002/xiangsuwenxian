@@ -1,3 +1,4 @@
+import { absence } from "./away.ts";
 import { mentoring } from "./guide.ts";
 import { shortcuts } from "./hub.ts";
 import { policy, marshal } from "./marshal.ts";
@@ -257,6 +258,7 @@ export function fresh() {
     ...policy(),
     ...shortcuts(),
     ...mentoring(),
+    ...absence(),
     ...fightState(),
     ...training(),
     ...town(),

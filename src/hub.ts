@@ -58,7 +58,7 @@ export const favoritesBar = (s: State) =>
 export function directory(s: State) {
   const saved = favorites(s);
   return (
-    "<h2>问仙导航</h2><p>点星标固定至战场下方 · " +
+    "<h2>问仙导航</h2><button data-do=away>离线战报</button><p>点星标固定至战场下方 · " +
     saved.length +
     "/3</p>" +
     sections

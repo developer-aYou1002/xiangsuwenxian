@@ -39,3 +39,15 @@ test("诊断读取实际掉落、材料和关卡，保护在途探索", () => {
   assert.ok(!gather(s, 0));
   assert.equal(s.stage, 5);
 });
+import { snapshot, remember, awayPage } from "../../src/away.ts";
+test("离线报告只用实际收益，保存前后相同，短暂离开不覆盖", () => {
+  const s = w.fresh(),
+    before = snapshot(s);
+  const result = advance(s, s.time + 90000);
+  remember(s, before, result.seconds);
+  assert.ok(awayPage(s).includes("铜钱 +" + result.gold));
+  assert.ok(awayPage(s).includes("掉落时入袋 " + s.bagged));
+  remember(s, snapshot(s), 5);
+  assert.equal(s.awaySeconds, 90);
+  assert.equal(awayPage(restore(backup(s))), awayPage(s));
+});

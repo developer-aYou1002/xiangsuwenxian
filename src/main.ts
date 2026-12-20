@@ -1,3 +1,4 @@
+import { snapshot, remember, awayPage } from "./away.ts";
 import { gather, guide, objective } from "./guide.ts";
 import { halls } from "./court.ts";
 import { edicts, gates, titleOf } from "./beyond.ts";
@@ -170,6 +171,7 @@ function run() {
   const previousRaid = s.raidTicks;
   const oldDay = s.calendar;
   if (!oldDay) rotate(s, s.time);
+  const prior = away ? snapshot(s) : undefined;
   const res = advance(s, now, away ? undefined : receive);
   if (previousRaid && !s.raidTicks) {
     log(receipt(s));
@@ -194,7 +196,8 @@ function run() {
     notify(msg);
     if (won < s.victories) scene.ascend();
   }
-  if (away && res.seconds) {
+  if (away && res.seconds && prior) {
+    remember(s, prior, res.seconds);
     const msg =
       "离开 " +
       Math.floor(res.seconds) +
@@ -329,7 +332,7 @@ function map() {
 function inventory() {
   const html =
     tab === 3
-      ? '<div class="log">' +
+      ? '<div class="log"><button data-do="away">离线战报</button>' +
         '<button data-do="extra" data-section="studyLog" data-key="studyLog">战斗复盘</button>' +
         (s.lostTo ? "<p>" + report(s, w.foes) + "</p>" : "") +
         logs.map((v) => "<p>" + v + "</p>").join("") +
@@ -648,6 +651,9 @@ function action(b: HTMLButtonElement) {
         notify("已设置循环 · 第 " + (i + 1) + " 关");
       } else popup(guide(s), "guide");
       break;
+    case "away":
+      popup(awayPage(s), "away");
+      return;
     case "guide":
       popup(guide(s), "guide");
       return;
