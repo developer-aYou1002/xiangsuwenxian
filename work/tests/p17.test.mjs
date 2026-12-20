@@ -60,3 +60,39 @@ test("繁育变异保底、异色继承与定向强化", () => {
   s.mutation[0] = 0;
   assert.throws(() => restore(backup(s)));
 });
+import { transmit, talent, fieldTalent } from "../../src/beasts.ts";
+import { mitigate, pathHit } from "../../src/paths.ts";
+test("副天赋覆盖八种能力，双向传承不套娃，不重复扣铁", () => {
+  for (let i = 0; i < 8; i++) {
+    const s = pair();
+    s.spirit = i === 0 ? 2 : 1;
+    s.aptitude[i] = 90;
+    s.blood[i] = 1;
+    assert.ok(!transmit(s) && breed(s, i));
+    s.elapsedTicks = 600;
+    deliver(s);
+    assert.ok(transmit(s) && !transmit(s));
+    assert.equal(s.ore, 94);
+    const n = Math.ceil(talent(s, i) / 2);
+    assert.equal(fieldTalent(restore(backup(s)), i), n);
+    s.turn = 3;
+    s.wave = 3;
+    s.hp = 1;
+    s.inner = 0;
+    s.poison = 0;
+    const dmg = companionStrike(s, 200);
+    if (i === 1 || i === 7) assert.ok(dmg >= n);
+    if (i === 0 || i === 3) assert.ok(s.hp >= 1 + n);
+    if (i === 2) assert.equal(s.poison, n);
+    if (i === 4) assert.equal(mitigate(s, 100), 100 - n);
+    if (i === 5) assert.ok(s.inner >= n);
+    if (i === 6) assert.equal(pathHit(s, 20, false, 100, []).area, n);
+    const old = s.spirit;
+    s.spirit = i + 1;
+    breed(s, old - 1);
+    s.elapsedTicks += 600;
+    deliver(s);
+    assert.ok(transmit(s));
+    assert.equal(fieldTalent(s, old - 1), Math.ceil(talent(s, old - 1) / 2));
+  }
+});

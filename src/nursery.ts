@@ -1,6 +1,13 @@
 import { inheritColor, tune, variantLabels, chance } from "./variants.ts";
 import type { State } from "./world.ts";
-import { breeds, roll } from "./beasts.ts";
+import {
+  breeds,
+  roll,
+  transmit,
+  talents,
+  talent,
+  fieldTalent,
+} from "./beasts.ts";
 export const nursery = () => ({
   dam: 0,
   sire: 0,
@@ -74,12 +81,22 @@ export function nurseryPage(s: State, key: string, i: number) {
   if (key === "stablePair") breed(s, i);
   if (key === "stableBirth") deliver(s);
   if (key === "stableTune") tune(s, i);
+  if (key === "stablePass") transmit(s);
   const pet = s.spirit - 1;
+  const donor = s.parentage[pet] - 1,
+    echo = s.echoBlood[pet] - 1;
   const wait = Math.ceil((s.hatchAt - s.elapsedTicks) / 10);
   return `<h2>灵兽山庄</h2><button data-do="extra" data-section="beasts" data-key="beasts">返回灵兽苑</button>
  <p>随行 · ${breeds[s.spirit - 1] ?? "未选择"}　药草 ${s.herbs} · 铜钱 ${s.gold}${s.paused ? " · 已暂停" : ""}</p>
+ ${
+   donor >= 0
+     ? `<article><b>传承 · ${echo >= 0 ? breeds[echo] + " · " + talents[echo] + " +" + fieldTalent(s, echo) : "尚未传承"}</b>
+ <p>最近配对 · ${breeds[donor]} · ${talents[donor]} +${Math.ceil(talent(s, donor) / 2)}。副天赋按另一亲本当前天赋的半值向上取整，不递归。新传承会替换原副天赋。持有玄铁 ${s.ore}。</p>
+ ${control("stablePass", 0, echo === donor ? "已传承" : "传承副天赋 · 6 铁", echo !== donor && s.ore >= 6)}</article>`
+     : ""
+ }
  <article><b>育灵池 · 累计 ${s.litters} 胎</b>
- <p>选随行灵兽和另一只已契约灵兽，花 8 草、180 铜繁育 60 秒。幼兽与随行亲本同种，资质为双亲平均向下取整再加 0～10，上限 100。同种合并保留较高资质并提升一重血脉。双亲保留，离线可培育。变异基础 10%，每位变异亲本再加 25%，同种连续四次未变异后下胎必变。</p>
+ <p>选随行灵兽和另一只已契约灵兽，花 8 草、180 铜繁育 60 秒。幼兽与随行亲本同种，资质为双亲平均向下取整再加 0～10，上限 100。同种合并保留较高资质并提升一重血脉。双亲保留，离线可培育。出生后可传承另一亲本的天赋。变异基础 10%，每位变异亲本再加 25%，同种连续四次未变异后下胎必变。</p>
  ${s.hatchAt ? `<p>${breeds[s.dam - 1]} × ${breeds[s.sire - 1]}</p>` + control("stableBirth", 0, wait > 0 ? "还需 " + wait + " 秒" : "迎接幼兽", wait <= 0) : !s.spirit || s.aptitude.filter(Boolean).length < 2 ? "先契约两种灵兽并选一只随行。" : '<div class="actions">' + breeds.map((name, k) => (s.aptitude[k] && k !== s.spirit - 1 ? control("stablePair", k, "配对 · " + name + " " + s.aptitude[k] + " · 变异 " + chance(s, pet, k) + "%", canPair(s, k)) : "")).join("") + "</div>"}
  ${s.litters ? `<p>最近出生 · ${breeds[s.offspring - 1]}　资质 ${s.birthGrade}${s.bornRare ? " · 新生变异" : ""} · 血脉 ${s.blood[s.offspring - 1]}</p>` : ""}</article>
  ${

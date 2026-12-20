@@ -118,12 +118,47 @@ export function talent(s: State, i: number) {
     p * 2,
   ][i];
 }
+export const lineage = () => ({ echoBlood: Array<number>(8).fill(0) });
+export const validLineage = (s: State) =>
+  s.echoBlood.every(
+    (v, i) =>
+      !v ||
+      (v <= 8 &&
+        v !== i + 1 &&
+        !!s.aptitude[v - 1] &&
+        !!s.parentage[i] &&
+        s.blood[i] >= 2),
+  );
+export function transmit(s: State) {
+  const i = s.spirit - 1;
+  if (
+    !s.parentage[i] ||
+    s.blood[i] < 2 ||
+    s.parentage[i] === s.echoBlood[i] ||
+    s.ore < 6
+  )
+    return false;
+  s.ore -= 6;
+  s.echoBlood[i] = s.parentage[i];
+  return true;
+}
+export function fieldTalent(s: State, i: number) {
+  if (!s.spirit) return 0;
+  if (s.spirit === i + 1) return talent(s, i);
+  return s.echoBlood[s.spirit - 1] === i + 1 ? Math.ceil(talent(s, i) / 2) : 0;
+}
 export function companionStrike(s: State, max: number) {
   const i = s.spirit - 1;
   if (i < 0) return 0;
-  const n = talent(s, i);
-  if (i === 0 || (i === 3 && s.turn % 3 === 0)) s.hp = Math.min(max, s.hp + n);
-  if (i === 2) s.poison = Math.min(60, s.poison + n);
-  if (i === 5) s.inner = Math.min(100, s.inner + n);
-  return variantHit(s, max) + (i === 1 || (i === 7 && s.wave === 3) ? n : 0);
+  let hit = variantHit(s, max);
+  for (const k of [i, s.echoBlood[i] - 1]) {
+    if (k < 0) continue;
+    const n = fieldTalent(s, k);
+    if (k === 0 || (k === 3 && s.turn % 3 === 0))
+      s.hp = Math.min(max, s.hp + n);
+    if (k === 2) s.poison = Math.min(60, s.poison + n);
+    if (k === 5) s.inner = Math.min(100, s.inner + n);
+    if (k === 1 || (k === 7 && s.wave === 3)) hit += n;
+  }
+  return hit;
 }

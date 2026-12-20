@@ -1,6 +1,6 @@
 import { develop } from "./branches.ts";
 import { elementBoost } from "./climate.ts";
-import { talent } from "./beasts.ts";
+import { fieldTalent } from "./beasts.ts";
 import { alive } from "./followers.ts";
 import type { State } from "./world.ts";
 import { active } from "./training.ts";
@@ -78,7 +78,7 @@ export const stunned = (s: State) =>
   ((s.path === 4 && s.charges % 4 === 0) ||
     (s.path === 7 && s.charges % 3 === 0));
 export function mitigate(s: State, incoming: number) {
-  if (s.spirit === 5) incoming = Math.max(0, incoming - talent(s, 4));
+  incoming = Math.max(0, incoming - fieldTalent(s, 4));
   if (s.wave !== 3 && stunned(s)) return 0;
   if (s.path !== 2) return incoming;
   const blocked = Math.floor(incoming * (0.15 + resonance(s, 2) * 0.06));
@@ -93,7 +93,7 @@ export function pathHit(
   sets: number[],
 ) {
   let amount = base,
-    area = s.spirit === 7 ? talent(s, 6) : 0;
+    area = fieldTalent(s, 6);
   if (!s.path) return { amount, area };
   const n = (s.charges = (s.charges % 60) + 1);
   const power = 0.4 + 0.28 * resonance(s, s.path, sets);
@@ -144,9 +144,7 @@ export function pathHit(
   if (boost) {
     amount += Math.floor((amount * boost) / 100);
     if (s.path === 4)
-      area += Math.floor(
-        ((area - (s.spirit === 7 ? talent(s, 6) : 0)) * boost) / 100,
-      );
+      area += Math.floor(((area - fieldTalent(s, 6)) * boost) / 100);
   }
   return { amount, area };
 }

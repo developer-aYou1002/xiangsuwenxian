@@ -1,3 +1,4 @@
+import { lineage, validLineage } from "./beasts.ts";
 import { variants, validVariants } from "./variants.ts";
 import { nursery, validNursery } from "./nursery.ts";
 import { pact, validPact } from "./pact.ts";
@@ -205,6 +206,7 @@ export function restore(text: string): State {
     labyrinth(),
     layout(),
     guild(),
+    lineage(),
     variants(),
     nursery(),
     pact(),
@@ -413,6 +415,7 @@ export function restore(text: string): State {
     !validPact(s) ||
     !validNursery(s) ||
     !validVariants(s) ||
+    !validLineage(s) ||
     !validQuality(s) ||
     !validMix(s) ||
     !validAbsence(s) ||
