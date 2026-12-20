@@ -143,3 +143,12 @@ test("所有画质的离线推进完全相同", () => {
   }
   assert.throws(() => restore(backup({ ...s, detailLevel: 3 })));
 });
+import { quickStatus, bindings } from "../../src/mobile.ts";
+test("手机战况跟随集火与模式，键盘绑定独立", () => {
+  const s = w.fresh();
+  s.markSide = 1;
+  assert.match(quickStatus(s, 100), /随从 9/);
+  s.trial = 1;
+  assert.match(quickStatus(s, 100), /渡劫/);
+  assert.equal(new Set(Object.values(bindings)).size, 7);
+});

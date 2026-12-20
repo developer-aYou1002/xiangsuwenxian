@@ -8,3 +8,23 @@
 .destinations button+button{border-radius:0 6px 6px 0;border-left:none;min-width:40px}
 body.theater #quick{display:none}
 #transferText{display:block;width:100%;resize:vertical;margin:14px 0;height:9em;background:#081d20;color:#aee5d0;border:1px solid #557878;padding:9px;border-radius:6px;font-size:16px}
+#guide{color:#b2f5d7;flex:1;min-width:0;text-align:left;overflow-wrap:anywhere;background:linear-gradient(95deg,#224a42,#162f34);border-color:#437569}
+#guide:after{content:"›";float:right;padding-left:4px}
+#quickStatus{display:none}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:870px){
+ #quick{margin-top:5px}
+ #quick #favorites:not(:empty){width:100%}
+ #favorites button{flex:1;padding:5px 2px}
+ #quick button,dialog button{min-height:42px}
+ #quickStatus{display:block;color:#a6eacc;padding:5px 3px;font-size:12px;font-variant-numeric:tabular-nums}
+ .theater #quickStatus{display:none}
+ #quick #guide{font-size:13px}
+ dialog{overscroll-behavior:contain;scroll-padding-block:54px 12px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #quick #favorites:not(:empty){width:auto;flex:1}
+ #quick #favorites button{white-space:nowrap}
+ #quick #guide{min-width:145px}
+ #quickStatus{font-size:13px}
+}

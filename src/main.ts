@@ -45,10 +45,11 @@ import "./interface.css";
 import "./mobile.css";
 import "./utility.css";
 import { directory, pin, favoritesBar } from "./hub.ts";
-import { battleReadout } from "./mobile.ts";
+import { quickStatus, enableKeys, battleReadout } from "./mobile.ts";
 import { setupIcons } from "./icons.ts";
 import { setupFullScreen } from "./fullscreen.ts";
 setupIcons();
+enableKeys();
 setupFullScreen(render);
 import { report, warning as bossWarning } from "./chiefs.ts";
 import { pathsInfo } from "./paths.ts";
@@ -449,6 +450,7 @@ function render() {
   }
   const hero = w.stats(s),
     n = w.need(s);
+  if (innerWidth <= 870) text("quickStatus", quickStatus(s, hero.hp));
   el("field").classList.toggle("squad", s.team.some(Boolean) || !!s.twin);
   el("field").classList.toggle("dual", !!s.twin);
   const skin = look(s) - 1;
@@ -605,7 +607,7 @@ function bag(i: number) {
 }
 function settings() {
   popup(
-    `<h2>设置与存档</h2><button data-do='slots'>角色 ${activeSlot + 1} · 存档与恢复</button><button data-do='transfer'>跨端迁移</button><p>击败三波敌群后挑战首领。败退会回到本关起点，保留战利品。点击「自动推进」可改为本关循环。</p><p>挂机时自动存档，离线最多结算 8 小时。暂停后停止收益。切换浏览器或打开另一版本前，请先导出。</p><button class="choice" data-do="shake">暴击震屏（本次）<b>${scene.shakeEnabled ? "开启" : "关闭"}</b></button><button class="choice" data-do="numbers">伤害数字<b>${s.numbers ? "开启" : "关闭"}</b></button><button class="choice" data-do="music">五音乐曲 · 随音效开关<b>${s.music ? "开启" : "关闭"}</b></button>${qualityPanel(s.detailLevel)}${soundSettings(s)}<div class="actions"><button data-do="export">导出存档</button><button data-do="import">导入存档</button><button data-do="reset">重新开始</button></div>`,
+    `<h2>设置与存档</h2><details><summary>键盘快捷键</summary><p>N 导航 · G 指引 · P 暂停或继续 · F 全屏 · 1 至 3 预约技能。弹窗中停用，Esc 关闭。</p></details><button data-do='slots'>角色 ${activeSlot + 1} · 存档与恢复</button><button data-do='transfer'>跨端迁移</button><p>击败三波敌群后挑战首领。败退会回到本关起点，保留战利品。点击「自动推进」可改为本关循环。</p><p>挂机时自动存档，离线最多结算 8 小时。暂停后停止收益。切换浏览器或打开另一版本前，请先导出。</p><button class="choice" data-do="shake">暴击震屏（本次）<b>${scene.shakeEnabled ? "开启" : "关闭"}</b></button><button class="choice" data-do="numbers">伤害数字<b>${s.numbers ? "开启" : "关闭"}</b></button><button class="choice" data-do="music">五音乐曲 · 随音效开关<b>${s.music ? "开启" : "关闭"}</b></button>${qualityPanel(s.detailLevel)}${soundSettings(s)}<div class="actions"><button data-do="export">导出存档</button><button data-do="import">导入存档</button><button data-do="reset">重新开始</button></div>`,
   );
 }
 function download(data = backup(s)) {
@@ -996,6 +998,7 @@ if (warning) notify(warning);
 if (locked) text("save", "存储不可用，请导出备份");
 chooseTab(0);
 run();
+window.addEventListener("resize", render);
 setInterval(() => {
   if (!document.hidden) run();
 }, 80);
