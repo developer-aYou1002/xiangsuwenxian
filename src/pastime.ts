@@ -1,3 +1,4 @@
+import { trade, stall } from "./peddler.ts";
 import { moonPage } from "./moon.ts";
 import { moonGate } from "./world.ts";
 import { outlook } from "./climate.ts";
@@ -72,6 +73,7 @@ const pages = [
   ["lifeForge", "炼器"],
   ["lifeSky", "天象"],
   ["lifeMoon", "夜猎"],
+  ["lifeMarket", "云游商人"],
 ];
 export function living(s: State, key: string, i: number) {
   const tabs =
@@ -83,6 +85,10 @@ export function living(s: State, key: string, i: number) {
       )
       .join("") +
     "</div>";
+  if (key === "lifeMarket" || key === "lifeBuy") {
+    if (key === "lifeBuy") trade(s, i);
+    return tabs + stall(s);
+  }
   if (key === "lifeHunt" && moonGate(s)) return "";
   if (key === "lifeMoon" || key === "lifeHunt") return tabs + moonPage(s);
   if (key === "lifeSky") return tabs + outlook(s);

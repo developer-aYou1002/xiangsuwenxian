@@ -115,3 +115,23 @@ test("隐藏首领昼间锁定，夜间开战跨昼击败，撤退可重试", ()
   assert.equal(t.timber, 8);
   restore(backup(t));
 });
+import { trade } from "../../src/peddler.ts";
+test("云商拒绝赊购、过期订单、跨档重复和离场交易", () => {
+  const s = w.fresh();
+  assert.ok(!trade(s, 3));
+  const t = veteran();
+  t.paused = false;
+  const code = () => 3 * (Math.floor(t.elapsedTicks / 1200) + 1);
+  advance(t, t.time + (1200 - (t.elapsedTicks % 1200)) * 100);
+  const id = code(),
+    g = t.gold;
+  assert.ok(trade(t, id));
+  assert.ok(g > t.gold);
+  assert.ok(!trade(restore(backup(t)), id));
+  advance(t, t.time + 60000);
+  assert.ok(!trade(t, id + 1));
+  advance(t, t.time + 60000);
+  assert.ok(!trade(t, id + 1));
+  assert.ok(trade(t, code()));
+  restore(backup(t));
+});

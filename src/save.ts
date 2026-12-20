@@ -1,3 +1,4 @@
+import { peddler, validPeddler } from "./peddler.ts";
 import { moon, validMoon } from "./moon.ts";
 import { smith, validSmith } from "./smith.ts";
 import { pastime, validPastime } from "./pastime.ts";
@@ -173,6 +174,7 @@ export function restore(text: string): State {
     pastime(),
     smith(),
     moon(),
+    peddler(),
     growth(),
     formation(),
     fightState(),
@@ -334,6 +336,7 @@ export function restore(text: string): State {
     !validPastime(s) ||
     !validSmith(s) ||
     !validMoon(s) ||
+    !validPeddler(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

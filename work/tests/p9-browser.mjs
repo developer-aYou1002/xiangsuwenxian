@@ -140,6 +140,14 @@ try {
       assert.ok(await p.locator('[data-key="lifeHunt"]').isDisabled());
       await view(p, "moon" + width);
       await close();
+      await align(1200, 0);
+      await life();
+      await key(p, "lifeMarket");
+      await key(p, "lifeBuy");
+      assert.ok((await read(p)).purchases[0]);
+      assert.ok(await p.locator('[data-key="lifeBuy"]').first().isDisabled());
+      await view(p, "trade" + width);
+      await close();
       await p.close();
     }),
   );

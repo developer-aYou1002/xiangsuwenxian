@@ -1,3 +1,4 @@
+import { peddler } from "./peddler.ts";
 import { moon, moonStart, canHunt, moonLoot } from "./moon.ts";
 import { smith } from "./smith.ts";
 import { pastime } from "./pastime.ts";
@@ -172,6 +173,7 @@ export function fresh() {
     ...pastime(),
     ...smith(),
     ...moon(),
+    ...peddler(),
     ...growth(),
     ...formation(),
     ...fightState(),
