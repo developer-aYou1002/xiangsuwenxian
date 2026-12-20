@@ -1,3 +1,4 @@
+import { actionPose, signatureArt } from "./allyArt.ts";
 import { strikeArt, weaponStep } from "./weaponArt.ts";
 import { frameAt, poseTime, stride } from "./motion.ts";
 import { drawBlade } from "./blades.ts";
@@ -222,7 +223,10 @@ export class Battle extends Phaser.Scene {
         aStats = allyStats(s, i);
       const ready = alive(s, id),
         elapsed = aStats.interval - s.cooldown[i];
-      const attack = ready && (elapsed < 4 || joint(s, id));
+      const attack =
+        ready &&
+        ((s.attacks[i] > 0 && elapsed >= 0 && elapsed < 4) || joint(s, id));
+      const motion = actionPose(id, elapsed + (t % 1));
       const frame = !ready
         ? 0
         : attack
@@ -233,39 +237,29 @@ export class Battle extends Phaser.Scene {
               ? 1
               : 0;
       const spot = position(s, id);
-      const x = spot.x + (attack ? 6 : 0);
+      const x = spot.x + (attack ? motion.step : 0);
       a.setTexture("cast" + (1 + Math.floor(i / 4)), (i % 4) + frame * 4)
         .setAlpha(ready ? 1 : 0.38)
-        .setAngle(ready ? 0 : -50)
+        .setAngle(ready ? (attack ? motion.step / 4 : 0) : -50)
         .setDisplaySize(94, 94)
-        .setPosition(x, spot.y);
+        .setPosition(
+          x,
+          spot.y -
+            (attack
+              ? motion.lift
+              : ready
+                ? Math.sin(this.clock / 390 + id) * 2
+                : 0),
+        );
       this.meter(x, a.y - 79, [health(s, i) / aStats.hp, 0x99ffc5, 54]);
       if (!attack || s.paused) return;
-      const u = Math.min(1, (elapsed + (t % 1)) / 2),
-        end = this.mob.x;
-      if (id === 2) {
-        const healed = this.allies[s.team.indexOf(s.healed)];
-        this.magic
-          .lineStyle(3, 0x6affb3)
-          .strokeCircle(
-            s.healed && healed ? healed.x : this.hero.x,
-            210,
-            18 + u * 22,
-          );
-      }
-      const color = [
-        0xff754b, 0x66ffbd, 0xe4ff67, 0xdc98ff, 0xa5dbff, 0x65e7d8, 0xaef181,
-        0x9174ff, 0xffbd48, 0xe670ce, 0xf04331, 0xffc9f4,
-      ][id - 1];
-      this.magic
-        .lineStyle(4, color)
-        .lineBetween(
-          x + (end - x) * u - 15,
-          196 - 48 * Math.sin(u * Math.PI),
-          x + (end - x) * u,
-          196 - 48 * Math.sin(u * Math.PI),
-        );
-      if (u === 1) this.magic.strokeCircle(end, 212, 30);
+      signatureArt(this.magic, s, id, {
+        x,
+        y: a.y - 41,
+        end: s.twin && (s.focusTwin || !s.enemy) ? 806 : this.mob.x,
+        u: motion.u,
+        heal: position(s, s.healed && s.team.includes(s.healed) ? s.healed : 0),
+      });
     });
   }
   pose(p: number) {

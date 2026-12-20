@@ -31,3 +31,12 @@ test("四种持握发力轨迹，十八把幻剑归位", () => {
     assert.ok(Math.abs(weaponStep(s, 16).advance) < 0.001);
   }
 });
+import { actionPose } from "../../src/allyArt.ts";
+test("十二位道友各自发力，收招归位", () => {
+  const moves = new Set();
+  for (let id = 1; id <= 12; id++) {
+    moves.add(JSON.stringify(actionPose(id, 2)));
+    assert.ok(actionPose(id, 4).step < 0.01);
+  }
+  assert.equal(moves.size, 12);
+});
