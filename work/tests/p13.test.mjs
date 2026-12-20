@@ -93,3 +93,28 @@ test("两条专武路线的属性、独立天赋和铸造上限", () => {
     assert.throws(() => restore(backup(s)));
   }
 });
+import { vow, relation } from "../../src/oaths.ts";
+test("好感与委托门槛、道侣唯一、金兰共存、解除与坏档拦截", () => {
+  const s = veteran();
+  assert.ok(!vow(s, 0, 1));
+  for (let i = 0; i < 2; i++) {
+    s.warmth[i] = 12;
+    s.bond[i] = 5;
+    s.questWins[i] = letters[i][1];
+    s.questStep[i] = 2;
+  }
+  const base = allyStats(s, 0);
+  book(s, "heart0-ask1");
+  assert.equal(relation(s, 0), "知己");
+  assert.ok(vow(s, 0, 1));
+  assert.equal(allyStats(s, 0).crit, base.crit + 6);
+  assert.ok(!vow(s, 1, 1));
+  assert.ok(vow(s, 1, 2));
+  assert.equal(relation(restore(backup(s)), 1), "金兰");
+  assert.ok(vow(s, 0, 0));
+  assert.deepEqual(allyStats(s, 0), base);
+  assert.ok(vow(s, 0, 2));
+  assert.equal(allyStats(s, 0).def, base.def + 4);
+  s.vows[0] = s.vows[1] = 1;
+  assert.throws(() => restore(backup(s)));
+});

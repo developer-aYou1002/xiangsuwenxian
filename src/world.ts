@@ -1,3 +1,4 @@
+import { oaths } from "./oaths.ts";
 import { heirlooms } from "./heirlooms.ts";
 import { personal, accompany } from "./personal.ts";
 import { affection } from "./affection.ts";
@@ -209,6 +210,7 @@ export function fresh() {
     ...affection(),
     ...personal(),
     ...heirlooms(),
+    ...oaths(),
     ...growth(),
     ...formation(),
     ...fightState(),

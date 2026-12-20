@@ -40,6 +40,7 @@ export function allyStats(s: State, i: number) {
   return {
     atk:
       kit.atk +
+      (s.bond[i] === 5 ? 2 : 0) +
       edge(s, i) +
       s.bond[i] * 2 +
       s.relic[i] * 3 +
@@ -52,11 +53,16 @@ export function allyStats(s: State, i: number) {
       s.bond[i] * 6,
     def:
       kit.def +
+      (s.vows[i] === 2 ? 4 : 0) +
       (s.questStep[i] === 3 ? s.personalArms[i] : 0) +
       [5, 2, 3, 3, 4, 2, 3, 3, 6, 2, 4, 3][i] +
       Math.floor(level / 3) +
       realm * 2,
-    crit: kit.crit + [7, 4, 14, 6, 8, 6, 5, 18, 4, 8, 13, 10][i] + realm * 2,
+    crit:
+      kit.crit +
+      (s.vows[i] === 1 ? 6 : 0) +
+      [7, 4, 14, 6, 8, 6, 5, 18, 4, 8, 13, 10][i] +
+      realm * 2,
     interval:
       [14, 19, 12, 16, 16, 14, 17, 11, 18, 15, 14, 16][i] -
       Math.floor(realm / 3),

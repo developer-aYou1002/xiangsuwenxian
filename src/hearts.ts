@@ -1,3 +1,4 @@
+import { vow, oathPage, relation } from "./oaths.ts";
 import { forgeArm, armsPage } from "./heirlooms.ts";
 import { resolveLetter, letterPage } from "./personal.ts";
 import { present, giftsPage } from "./affection.ts";
@@ -103,7 +104,9 @@ export function book(s: State, key: string) {
               profiles[j][1] +
               " · 好感 " +
               s.bond[j] +
-              "/5</p>" +
+              "/5 · " +
+              relation(s, j) +
+              "</p>" +
               leaf(j, "翻阅") +
               "</article>"
             : "<article>未结识 · " + (j < 4 ? name : "隐世奇遇") + "</article>",
@@ -113,8 +116,9 @@ export function book(s: State, key: string) {
   if (/^give[0-3]$/.test(cmd)) present(s, i, Number(cmd.slice(4)));
   resolveLetter(s, i, cmd);
   if (cmd === "forge") forgeArm(s, i);
+  if (/^seal[012]$/.test(cmd)) vow(s, i, Number(cmd.slice(4)));
   const [root, trait, history] = profiles[i];
   const [name, skill, line] = companions[i];
   return `<h2>情缘簿 · ${name}</h2><div class="actions">${leaf("List", "返回情缘簿")}</div>
-<article><i class="${portrait(i + 4)}"></i><b>${professions[i]} · ${root}灵根 · ${trait}</b><p>好感 ${s.bond[i]}/5 · ${skill}</p><p>${history}</p>${s.bond[i] >= 3 ? "「" + line + "」" : ""}</article>${letterPage(s, i)}${armsPage(s, i)}${giftsPage(s, i)}`;
+<article><i class="${portrait(i + 4)}"></i><b>${professions[i]} · ${root}灵根 · ${trait}</b><p>好感 ${s.bond[i]}/5 · ${skill}</p><p>${history}</p>${s.bond[i] >= 3 ? "「" + line + "」" : ""}</article>${oathPage(s, i, cmd)}${letterPage(s, i)}${armsPage(s, i)}${giftsPage(s, i)}`;
 }

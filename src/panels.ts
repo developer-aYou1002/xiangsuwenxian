@@ -1,3 +1,4 @@
+import { relation } from "./oaths.ts";
 import { book, leaf } from "./hearts.ts";
 import { farmPage } from "./farm.ts";
 import { pickupPage, matches, condition } from "./pickup.ts";
@@ -495,7 +496,7 @@ function team(s: State) {
         const rank = s.bond[i],
           gear = s.relic[i],
           active = s.team.includes(i + 1);
-        return `<article><i class="${portrait(i + 4)}"></i><b>${name} · 好感 ${rank}</b><p>${skill}</p>${rank ? profile(s, i) : ""}${rank >= 3 ? "<p>「" + story + "」</p>" : ""}<div class="actions">${rank ? leaf(i, "情缘") : ""}${button("invite", i, i < 4 && s.unlocked < i ? "通关第 " + i + " 关" : rank === 5 ? "知己" : (rank ? "赠礼 " : "结识 ") + price(rank), (i >= 4 || s.unlocked >= i) && rank < 5 && s.gold >= price(rank))}${rank ? button("swap", i, s.jobs[i] ? "派遣中" : active ? "离队" : "上阵", !s.jobs[i] && (active || s.team.includes(0) || s.team.length < maxAllies(s))) + button("gift", i, "法器 +" + gear + (gear < 5 ? " ↑ " + price(gear) : ""), gear < 5 && s.gold >= price(gear)) : ""}</div></article>`;
+        return `<article><i class="${portrait(i + 4)}"></i><b>${name} · 好感 ${rank}</b><p>${skill}</p>${rank ? profile(s, i) : ""}${rank >= 3 ? "<p>「" + story + "」</p>" : ""}<div class="actions">${rank ? leaf(i, "情缘") : ""}${button("invite", i, i < 4 && s.unlocked < i ? "通关第 " + i + " 关" : rank === 5 ? relation(s, i) : (rank ? "赠礼 " : "结识 ") + price(rank), (i >= 4 || s.unlocked >= i) && rank < 5 && s.gold >= price(rank))}${rank ? button("swap", i, s.jobs[i] ? "派遣中" : active ? "离队" : "上阵", !s.jobs[i] && (active || s.team.includes(0) || s.team.length < maxAllies(s))) + button("gift", i, "法器 +" + gear + (gear < 5 ? " ↑ " + price(gear) : ""), gear < 5 && s.gold >= price(gear)) : ""}</div></article>`;
       })
       .join("")
   );

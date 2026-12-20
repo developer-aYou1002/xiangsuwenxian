@@ -101,6 +101,15 @@ try {
       for (let j = 0; j < 3; j++) await key(p, "heart0-forge");
       assert.equal((await read(p)).personalArms[0], 3);
       await view(p, "arms13-" + width);
+      const pledge = async (n) => {
+        await key(p, "heart0-ask" + n);
+        await key(p, "heart0-seal" + n);
+        assert.equal((await read(p)).vows[0], n);
+      };
+      await pledge(2);
+      await pledge(0);
+      await pledge(1);
+      await view(p, "oath13-" + width);
       await p.close();
     }),
   );
