@@ -27,7 +27,9 @@ import { drawTechnique } from "./skillArt.ts";
 import { drawArray } from "./arrays.ts";
 import { drawDuet, joint } from "./comboArt.ts";
 import { twinLimit } from "./twins.ts";
-import { elite } from "./rivals.ts";
+import { sortie, knockback } from "./motion.ts";
+import { marked } from "./commands.ts";
+import { elite, raid } from "./rivals.ts";
 import { drawBeast } from "./beastArt.ts";
 import { floatTreasures } from "./treasureArt.ts";
 import { alive, health, allyStats } from "./followers.ts";
@@ -83,6 +85,21 @@ export class Battle extends Phaser.Scene {
   twinLabel!: Phaser.GameObjects.Text;
   rear!: Phaser.GameObjects.Sprite;
   scroll = 0;
+  struck = { tick: -10, id: -1 };
+  recoil(id: number) {
+    return this.reducedSky || this.struck.id !== id
+      ? 0
+      : knockback(this.state.elapsedTicks - this.struck.tick);
+  }
+  aimX() {
+    const s = this.state,
+      i = marked(s);
+    return i >= 0
+      ? this.guards[i].x
+      : s.twin && (s.focusTwin || !s.enemy)
+        ? 806
+        : this.mob.x;
+  }
   mob!: Phaser.GameObjects.Sprite;
   mist!: Phaser.GameObjects.Graphics;
   near!: Phaser.GameObjects.Graphics;
@@ -298,7 +315,9 @@ export class Battle extends Phaser.Scene {
               ? 1
               : 0;
       const spot = position(s, id);
-      const x = spot.x + (attack ? motion.step : 0);
+      const x = spot.x + (attack ? motion.step : 0) - this.recoil(id);
+      if (this.recoil(id)) a.setTintFill(0xffbd99);
+      else a.clearTint();
       a.setTexture("cast" + (1 + Math.floor(i / 4)), (i % 4) + frame * 4)
         .setAlpha(ready ? 1 : 0.38)
         .setAngle(ready ? (attack ? motion.step / 4 : 0) : -50)
@@ -335,7 +354,7 @@ export class Battle extends Phaser.Scene {
       signatureArt(this.magic, s, id, {
         x,
         y: a.y - 41,
-        end: s.twin && (s.focusTwin || !s.enemy) ? 806 : this.mob.x,
+        end: this.aimX(),
         u: motion.u,
         heal: position(s, s.healed && s.team.includes(s.healed) ? s.healed : 0),
       });
@@ -364,7 +383,7 @@ export class Battle extends Phaser.Scene {
     const spot = position(s, 0);
     const weapon = weaponStep(s, p);
     this.hero.y = spot.y - step.lift - weapon.lift;
-    this.hero.x = spot.x + step.dx + weapon.advance;
+    this.hero.x = spot.x + step.dx + weapon.advance - this.recoil(0);
     robe(this.regalia, s, this.hero.x, this.hero.y, this.clock);
     const flight = attack && !waiting ? Math.sin(((p - 7) * Math.PI) / 9) : 0;
     drawBlade(this.bladeArt, s, {
@@ -435,6 +454,7 @@ export class Battle extends Phaser.Scene {
         )
         .setDisplaySize(size, size);
     }
+    const dest = position(s, p >= 16 ? s.focused : incomingTarget(s));
     this.guards.forEach((sprite, i) => {
       const shadow = boss(s) && f === 7 && s.phaseBoss >= 2;
       sprite.setAlpha(shadow ? 0.7 : 1);
@@ -461,16 +481,24 @@ export class Battle extends Phaser.Scene {
         (i >= 2 ? 117 : airborne ? 198 : 229) -
         side * 2 +
         (airborne ? 5 * Math.sin(this.clock / 420 + i) : 0);
+      const dive =
+        i === 3 &&
+        elite(s) &&
+        (p < 16 ? raid(s) : s.rivalTurn > 0 && s.rivalTurn % 2 === 0) &&
+        !this.reducedSky;
+      const arc = sortie(p + t / 100, x, Math.max(44, dest.x - 45));
       const width = heights[id] * (shadow ? 0.48 : 0.68);
       sprite
         .setVisible(s.flank[i] > 0)
         .setTexture(shoot ? "strike" : "mob", id)
         .setDisplaySize(width, width)
         .setPosition(
-          (shadow ? 687 + i * 97 : boss(s) ? [653, 695, 673, 710][i] : x) +
-            (hit ? 5 : 0) -
-            (shoot ? 8 : 0),
-          y,
+          dive
+            ? arc.x
+            : (shadow ? 687 + i * 97 : boss(s) ? [653, 695, 673, 710][i] : x) +
+                (hit ? 5 : 0) -
+                (shoot ? 8 : 0),
+          dive ? y + (dest.y - 42 - y) * arc.k - arc.lift : y,
         );
     });
     this.rear.setVisible(!!rearLimit(s));
@@ -486,7 +514,14 @@ export class Battle extends Phaser.Scene {
         );
     }
     this.mob.setPosition(
-      x + (hit ? 9 : 0) - lunge * (airborne ? 5 : 50),
+      x +
+        (hit ? 9 : 0) -
+        lunge *
+          (airborne
+            ? 5
+            : this.reducedSky
+              ? 20
+              : Math.min(155, x - dest.x - 90)),
       base - lift - lunge * 9,
     );
     this.mob.angle = (f === 3 ? -9 : f === 6 ? -38 : -5) * lunge;
@@ -522,11 +557,43 @@ export class Battle extends Phaser.Scene {
           );
       }
     }
+    const mark = this.guards[marked(s)];
+    if (mark) g.lineStyle(3, 0xffdd69).strokeCircle(mark.x, mark.y, 37);
+    if (s.coverTicks || s.tauntTicks) {
+      const pt = position(s, s.tauntTicks ? s.tauntId : s.coverId);
+      g.lineStyle(3, s.tauntTicks ? 0xff8652 : 0x7feaff).strokeEllipse(
+        pt.x,
+        pt.y - 44,
+        84,
+        106,
+      );
+    }
+    if (
+      s.casting ||
+      s.sealNext ||
+      (elite(s) && s.flank[1] && s.rivalTurn % 3 === 2)
+    ) {
+      const caster = s.sealNext
+        ? this.hero
+        : s.casting
+          ? this.mob
+          : this.guards[1];
+      const cx = caster.x,
+        cy = caster.y - (caster === this.hero ? 46 : 0);
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4 + (this.reducedSky ? 0 : this.clock / 260);
+        g.fillStyle(s.sealNext ? 0x80ffe5 : 0xdca4ff).fillRect(
+          cx + Math.cos(a) * 40,
+          cy + Math.sin(a) * 28,
+          6,
+          6,
+        );
+      }
+    }
     floatTreasures(g, s, this.clock);
     if (s.paused) return;
     drawDuet(g, s, t);
-    const targetX =
-      s.twin && (s.focusTwin || !s.enemy) ? this.twin.x : this.mob.x;
+    const targetX = this.aimX();
     drawTechnique(g, s, this.hero.x, targetX, t % 1);
     const swing = s.elapsedTicks - s.lastSwing + (t % 1);
     const target = t >= 16 ? s.focused : incomingTarget(s);
@@ -793,6 +860,9 @@ export class Battle extends Phaser.Scene {
   effect(e: Event) {
     if (!this.mob) return;
     const hit = impact(e);
+    if (e.type === "hurt" && e.amount)
+      this.struck = { tick: this.state.elapsedTicks, id: e.target || 0 };
+    const side = e.side === undefined ? undefined : this.guards[e.side];
     if (hit.crit && this.shakeEnabled && !this.state.paused)
       this.cameras.main.shake(90, 0.003, false);
     if (
@@ -803,7 +873,11 @@ export class Battle extends Phaser.Scene {
     )
       this.spark(this.mob.x, 190, 0xff842c);
     if (e.type === "hit")
-      this.spark(this.mob.x - 32, 209, hit.crit ? 0xffc54d : 0x9ffff2);
+      this.spark(
+        side?.x ?? this.mob.x - 32,
+        side?.y ?? 209,
+        hit.crit ? 0xffc54d : 0x9ffff2,
+      );
     const victim = e.target
       ? this.allies[this.state.team.indexOf(e.target)]?.x
       : undefined;
@@ -818,12 +892,14 @@ export class Battle extends Phaser.Scene {
     if (!this.state.numbers || !["hit", "hurt"].includes(e.type)) return;
     const x =
       e.type === "hit"
-        ? this.state.twin && (this.state.focusTwin || !this.state.enemy)
-          ? 806
-          : this.mob.x
+        ? side
+          ? side.x
+          : this.state.twin && (this.state.focusTwin || !this.state.enemy)
+            ? 806
+            : this.mob.x
         : (victim ?? this.hero.x);
     const offset = e.actor ? this.state.team.indexOf(e.actor) * 56 - 76 : -24;
-    const y = e.actor ? 134 - (e.actor % 2) * 26 : 175;
+    const y = side ? side.y - 18 : e.actor ? 134 - (e.actor % 2) * 26 : 175;
     const text = this.add.text(
       x + offset,
       y,

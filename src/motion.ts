@@ -31,3 +31,12 @@ export function stride(p: number, clock: number) {
     angle: attack ? Math.sin((u - 0.38) * Math.PI * 2) * 5 : 0,
   };
 }
+
+// 13 拍离位，16 拍命中，19 拍恢复。侧袭沿弧线绕过前排。
+export function sortie(t: number, from: number, to: number) {
+  const u = Math.max(0, 1 - Math.abs(t - 16) / 3);
+  const k = u * u * (3 - 2 * u);
+  return { x: from + (to - from) * k, lift: Math.sin(k * Math.PI) * 52, k };
+}
+export const knockback = (age: number) =>
+  age < 0 || age >= 3 ? 0 : Math.sin((Math.PI * age) / 3) * 16;

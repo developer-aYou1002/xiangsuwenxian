@@ -163,5 +163,11 @@ export function act(
   if (boss) transition(s, deer, enemyMax());
   if (!s.twin && !s.enemy && !s.flank.some(Boolean) && s.phase < 12)
     s.phase = 12;
-  return { type: "hit", amount, actor: id, critical };
+  return {
+    type: "hit",
+    ...(target >= 0 ? { side: target } : {}),
+    amount,
+    actor: id,
+    critical,
+  };
 }

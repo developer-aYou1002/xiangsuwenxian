@@ -614,6 +614,7 @@ export function challenge(s: State, mode: number) {
 }
 export type Event = {
   actor?: number;
+  side?: number;
   target?: number;
   type: "hit" | "hurt" | "win" | "lose" | "finish";
   amount: number;
@@ -956,7 +957,12 @@ function step(s: State, dummy = false): Event | undefined {
       (s.phase < 12 || s.phase > 16)
     )
       s.phase = 12;
-    return { type: "hit", amount, critical };
+    return {
+      type: "hit",
+      ...(target >= 0 ? { side: target } : {}),
+      amount,
+      critical,
+    };
   }
   if (s.phase === 16) {
     if (dummy) {

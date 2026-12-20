@@ -161,3 +161,16 @@ test("切后被嘲讽或保护拦截，嘲讽者离队时重新索敌，硬打�
   issue(s, "cut", 0);
   assert.equal(retaliation(s, true, 100, 10, 0), 0);
 });
+import { sortie, knockback } from "../../src/motion.ts";
+test("绕后与击退有确定命中点并回位，命中事件携带侧翼编号", () => {
+  assert.equal(sortie(13, 600, 120).x, 600);
+  assert.equal(sortie(16, 600, 120).x, 120);
+  assert.ok(sortie(14.5, 600, 120).lift > 50);
+  assert.equal(sortie(19, 600, 120).x, 600);
+  assert.ok(knockback(1) > 0);
+  assert.equal(knockback(3), 0);
+  const s = w.fresh();
+  issue(s, "aim", 2);
+  s.phase = 11;
+  assert.equal(w.tick(s).side, 1);
+});
