@@ -40,3 +40,15 @@ test("十二位道友各自发力，收招归位", () => {
   }
   assert.equal(moves.size, 12);
 });
+import { bossStage } from "../../src/bossArt.ts";
+test("出场、蓄力、封招和狂暴分别取实战状态", () => {
+  const s = fresh();
+  assert.ok(bossStage(s, 1).entry);
+  assert.ok(bossStage(s, 12).charge);
+  s.interrupted = true;
+  assert.equal(bossStage(s, 12).charge, 0);
+  s.round = 18;
+  assert.ok(bossStage(s, 12).rage);
+  s.enemy = 0;
+  assert.ok(!bossStage(s, 12).rage);
+});

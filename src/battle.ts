@@ -1,3 +1,4 @@
+import { bossAura, shatter } from "./bossArt.ts";
 import { actionPose, signatureArt } from "./allyArt.ts";
 import { strikeArt, weaponStep } from "./weaponArt.ts";
 import { frameAt, poseTime, stride } from "./motion.ts";
@@ -69,6 +70,8 @@ export class Battle extends Phaser.Scene {
   rear!: Phaser.GameObjects.Sprite;
   scroll = 0;
   mob!: Phaser.GameObjects.Sprite;
+  aura!: Phaser.GameObjects.Graphics;
+  living = [false, false];
   bars!: Phaser.GameObjects.Graphics;
   label!: Phaser.GameObjects.Text;
   back!: Phaser.GameObjects.Image;
@@ -123,6 +126,7 @@ export class Battle extends Phaser.Scene {
         strokeThickness: 4,
       })
       .setOrigin(0.5);
+    this.aura = this.add.graphics();
     this.mob = this.add.sprite(600, ground, "mob", 0);
     this.magic = this.add.graphics();
     this.label = this.add
@@ -205,7 +209,23 @@ export class Battle extends Phaser.Scene {
       return;
     }
 
+    this.aura.clear();
+    if (boss(s)) {
+      if (this.living[0] && !s.enemy) shatter(this, this.mob);
+      if (this.living[1] && !s.twin) shatter(this, this.twin);
+    }
+    this.living[0] = boss(s) && !!s.enemy;
+    this.living[1] = boss(s) && !!s.twin;
     this.enemyPose(f, p, t);
+    if (boss(s)) {
+      if (s.enemy)
+        bossAura(this.aura, s, {
+          mob: this.mob,
+          p: p + t / 100,
+          clock: this.clock,
+        });
+      else this.mob.setAlpha(0);
+    }
     this.status(f);
     this.spells(f, p + t / 100);
     this.party(p + t / 100);
@@ -622,7 +642,13 @@ export class Battle extends Phaser.Scene {
     const y = this.mob.y - heights[f] * 0.48;
     this.label
       .setText(
-        (boss(s) ? "首领 · " : elite(s) ? "精英 · " : "") +
+        (boss(s)
+          ? s.furious || s.round >= 18
+            ? "狂暴 · "
+            : "首领 · "
+          : elite(s)
+            ? "精英 · "
+            : "") +
           (s.region && boss(s) ? lords[s.region - 1][0] : foes[f]) +
           "  " +
           s.enemy +

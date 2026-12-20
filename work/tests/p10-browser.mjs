@@ -79,6 +79,12 @@ try {
     await click(p, "#pause");
     await p.waitForTimeout(1450);
     await view(p, "party10" + width);
+    await p.waitForFunction(
+      () => JSON.parse(localStorage.getItem("wenxian.local.1")).wave === 3,
+      null,
+      { timeout: 14000 },
+    );
+    await view(p, "boss10" + width);
     await p.close();
   }
   assert.deepEqual(errors, []);
