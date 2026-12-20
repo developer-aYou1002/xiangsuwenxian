@@ -1,4 +1,4 @@
-import { guide, objective } from "./guide.ts";
+import { gather, guide, objective } from "./guide.ts";
 import { halls } from "./court.ts";
 import { edicts, gates, titleOf } from "./beyond.ts";
 import { stance } from "./pressure.ts";
@@ -642,6 +642,12 @@ function chooseTab(i: number) {
 function action(b: HTMLButtonElement) {
   const i = Number(b.dataset.i);
   switch (b.dataset.do || b.id) {
+    case "gather":
+      if (gather(s, i)) {
+        dialog.close();
+        notify("已设置循环 · 第 " + (i + 1) + " 关");
+      } else popup(guide(s), "guide");
+      break;
     case "guide":
       popup(guide(s), "guide");
       return;

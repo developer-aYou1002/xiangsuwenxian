@@ -25,3 +25,17 @@ test("真实新手步骤、跳过与飞升指引", () => {
   s.level = 8;
   assert.match(objective(s)[0], /探索四界/);
 });
+import { gather, resources, diagnosis } from "../../src/guide.ts";
+test("诊断读取实际掉落、材料和关卡，保护在途探索", () => {
+  const s = w.fresh();
+  s.found[1] = 1;
+  assert.match(diagnosis(s), /换装/);
+  s.unlocked = 6;
+  assert.match(resources(s), /循环第 6 关/);
+  assert.ok(!gather(s, 7));
+  assert.ok(gather(s, 5));
+  assert.equal(s.auto, false);
+  s.mode = 1;
+  assert.ok(!gather(s, 0));
+  assert.equal(s.stage, 5);
+});
