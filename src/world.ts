@@ -437,7 +437,13 @@ export function explore(s: State, i: number) {
   if (s.trial || s.mode || !openLand(s, i)) return false;
   return travel(s, s.stage, 3, i + 1);
 }
-export function travel(s: State, to: number, result = 3, region = 0) {
+export function travel(
+  s: State,
+  to: number,
+  result = 3,
+  region = 0,
+  fieldRound = 0,
+) {
   if (region && (!openLand(s, region - 1) || s.mode)) return false;
   if (
     s.venture ||
@@ -459,7 +465,7 @@ export function travel(s: State, to: number, result = 3, region = 0) {
   s.nightRun = 0;
   s.mode = 0;
   if (region !== s.region) s.target = 0;
-  s.fieldRound = 0;
+  s.fieldRound = fieldRound;
   s.region = region;
   s.stage = to;
   s.wave = 0;

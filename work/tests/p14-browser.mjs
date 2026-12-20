@@ -142,7 +142,11 @@ try {
       await key(p, "lifeRoam1");
       await key(p, "lifeRoam1-fly");
       await close();
-      await play(5);
+      await play(1);
+      await map();
+      await view(p, "flight14-" + width);
+      await close();
+      await play(4);
       assert.equal((await read(p)).landing, 1);
       await p.reload();
       await p.waitForSelector("canvas");

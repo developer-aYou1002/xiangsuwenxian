@@ -1,15 +1,9 @@
+import { journeyPage } from "../../src/roamPanel.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { restore, advance, backup } from "../../src/save.ts";
-import {
-  fly,
-  here,
-  sign,
-  season,
-  flying,
-  journeyPage,
-} from "../../src/roam.ts";
+import { fly, here, sign, season, flying } from "../../src/roam.ts";
 const veteran = () =>
   restore(readFileSync("work/tests/party-save.json", "utf8"));
 test("御剑遵循解锁、暂停与离线，地图轮换", () => {
@@ -152,4 +146,34 @@ test("恩怨跨轮保留、拒售、赔礼、折扣与限购，行踪随解锁�
   s.conquests[0] = 1;
   assert.equal(whereabouts(s, 0), 1);
   assert.ok(!encounterNpc(s, 0, "help0"));
+});
+import { travel, tick } from "../../src/world.ts";
+test("跨轮保留入场战斗、退场清理、所有十地事件取址", () => {
+  for (let j = 0; j < 10; j++) {
+    const s = veteran();
+    s.conquests.fill(1);
+    s.landing = s.depart = j;
+    s.elapsedTicks = (10 - j) * 900 + 899;
+    assert.ok(enlist(s, j));
+    s.paused = false;
+    tick(s);
+    assert.equal(restore(backup(s)).fieldRound, 11 - j);
+    assert.ok(travel(s, s.stage));
+    assert.equal(s.fieldRound, 0);
+    assert.equal(s.kings, 0);
+    assert.equal(new Set(s.conquests.map((_, k) => sign(s, k))).size, 10);
+  }
+});
+test("拒绝伪造冻结款、采集、跨轮命令和非法恩怨", () => {
+  for (const edits of [
+    { escrow: 500 },
+    { cropDue: 1 },
+    { metAt: [3, 0, 0, 0] },
+    { auraUntil: 2 },
+    { fieldRound: 1 },
+    { keepsakes: [1, 0, 0] },
+  ]) {
+    const s = Object.assign(veteran(), edits);
+    assert.throws(() => restore(backup(s)));
+  }
 });

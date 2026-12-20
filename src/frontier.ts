@@ -1,4 +1,4 @@
-import { explore, spawn, danger, type State } from "./world.ts";
+import { travel, type State } from "./world.ts";
 import { action, here, season, sign, signs } from "./roam.ts";
 export const frontier = () => ({
   fieldRound: 0,
@@ -14,6 +14,9 @@ export const frontier = () => ({
 export const clash = (s: State) =>
   s.fieldRound ? (s.fieldRound + s.region - 2) % 10 : -1;
 export const validFrontier = (s: State) =>
+  !!s.rescues === !!s.rescueStamp &&
+  !!s.repelled === !!s.demonStamp &&
+  !!s.auraStamp === !!s.auraUntil &&
   s.rescues <= s.rescueStamp &&
   s.rescueStamp <= season(s) &&
   s.repelled <= s.demonStamp &&
@@ -35,12 +38,10 @@ export function enlist(s: State, j: number, kind = 0) {
     sign(s, j) !== kind ||
     (kind ? s.demonStamp : s.kingStamp) === season(s) ||
     s.fieldRound ||
-    !explore(s, j)
+    s.mode ||
+    !travel(s, s.stage, 3, j + 1, season(s))
   )
     return false;
-  s.fieldRound = season(s);
-  s.enemy = danger(s).hp;
-  spawn(s);
   return true;
 }
 export function victory(s: State) {

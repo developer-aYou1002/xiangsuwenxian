@@ -1,4 +1,4 @@
-import { journeyPage } from "./roam.ts";
+import { journeyPage } from "./roamPanel.ts";
 import { relation } from "./oaths.ts";
 import { book, leaf } from "./hearts.ts";
 import { farmPage } from "./farm.ts";
