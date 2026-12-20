@@ -1,3 +1,4 @@
+import skyblade from "./art/steeds/sword.png";
 import kirin from "./art/steeds/kirin.png";
 import { shades } from "./variants.ts";
 import { motes, refreshMs } from "./quality.ts";
@@ -81,6 +82,8 @@ export class Battle extends Phaser.Scene {
   weaponArt!: Phaser.GameObjects.Graphics;
   ornaments!: Phaser.GameObjects.Graphics;
   bladeArt!: Phaser.GameObjects.Graphics;
+  skyblade!: Phaser.GameObjects.Image;
+  pursuit!: Phaser.GameObjects.Image;
   steed!: Phaser.GameObjects.Sprite;
   regalia!: Phaser.GameObjects.Graphics;
   hero!: Phaser.GameObjects.Sprite;
@@ -120,6 +123,7 @@ export class Battle extends Phaser.Scene {
   weatherLayer!: Phaser.GameObjects.Graphics;
   skyShade!: Phaser.GameObjects.Rectangle;
   preload() {
+    this.load.image("skyblade", skyblade);
     this.load.spritesheet("kirin", kirin, { frameWidth: 34, frameHeight: 22 });
     this.load.spritesheet("lords", guardians, {
       frameWidth: 64,
@@ -158,6 +162,14 @@ export class Battle extends Phaser.Scene {
       this.add.sprite(0, 0, "cast1", 0).setOrigin(0.5, 0.88),
     );
     this.regalia = this.add.graphics();
+    this.skyblade = this.add
+      .image(heroX, ground, "skyblade")
+      .setScale(3)
+      .setVisible(false);
+    this.pursuit = this.add
+      .image(heroX, ground, "skyblade")
+      .setScale(1.6)
+      .setVisible(false);
     this.steed = this.add
       .sprite(heroX, ground, "kirin")
       .setOrigin(0.44, 1)
@@ -409,6 +421,24 @@ export class Battle extends Phaser.Scene {
     this.hero.y = spot.y - step.lift - weapon.lift;
     this.hero.x = spot.x + step.dx + weapon.advance - this.recoil(0);
     const riding = s.travelForm === 1 && !!s.hp && !s.venture && !s.trial;
+    const flying = s.travelForm === 2 && !!s.hp && !s.venture && !s.trial;
+    this.skyblade.setVisible(flying);
+    const age = s.elapsedTicks - s.lastSwing;
+    const chasing = flying && !!s.lastSwing && s.turn % 3 === 0 && age < 5;
+    this.pursuit.setVisible(chasing);
+    if (flying) {
+      this.hero.y -= 22 + Math.round(5 * Math.sin(this.clock / 310));
+      this.skyblade.setPosition(this.hero.x, this.hero.y - 4).setAngle(-4);
+      if (chasing) {
+        const u = (age + 0.5) / 5;
+        this.pursuit
+          .setPosition(
+            this.hero.x + 45 + (this.aimX() - this.hero.x - 45) * u,
+            this.hero.y - 60 - Math.sin(u * Math.PI) * 20,
+          )
+          .setAngle((u - 0.5) * 35);
+      }
+    }
     this.steed.setVisible(riding);
     if (riding) {
       const stride = Math.floor(this.clock / 120) % 4;

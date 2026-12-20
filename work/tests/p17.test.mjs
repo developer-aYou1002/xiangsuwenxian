@@ -112,3 +112,26 @@ test("骑乘要求进化，防护随灵兽战力成长，召回与换幼兽自�
   assert.equal(s.spirit, 0);
   assert.equal(s.travelForm, 0);
 });
+import { swordHit } from "../../src/riding.ts";
+test("御剑炼气解锁、每三击追击、与骑乘互斥且轮回保留", () => {
+  const s = pair();
+  assert.ok(!ride(s, 2));
+  s.level = 3;
+  s.evolution[0] = 1;
+  ride(s, 1);
+  assert.ok(ride(s, 2));
+  s.turn = 2;
+  assert.equal(swordHit(s, 100), 0);
+  s.turn = 3;
+  assert.equal(swordHit(s, 100), 45);
+  assert.equal(mitigate(s, 100), 100);
+  follow(s, 0);
+  assert.equal(s.travelForm, 2);
+  s.level = 0;
+  s.laps = 1;
+  s.talents[0] = 1;
+  assert.equal(restore(backup(s)).travelForm, 2);
+  assert.ok(!ride(s, 3));
+  ride(s, 0);
+  assert.equal(swordHit(s, 100), 0);
+});

@@ -1,5 +1,5 @@
 import { inheritColor, tune, variantLabels, chance } from "./variants.ts";
-import { canRide, ride, wardRate } from "./riding.ts";
+import { canFly, canRide, ride, wardRate } from "./riding.ts";
 import type { State } from "./world.ts";
 import {
   breeds,
@@ -90,8 +90,8 @@ export function nurseryPage(s: State, key: string, i: number) {
   const wait = Math.ceil((s.hatchAt - s.elapsedTicks) / 10);
   return `<h2>灵兽山庄</h2><button data-do="extra" data-section="beasts" data-key="beasts">返回灵兽苑</button>
  <p>随行 · ${breeds[s.spirit - 1] ?? "未选择"}　药草 ${s.herbs} · 铜钱 ${s.gold}${s.paused ? " · 已暂停" : ""}</p>
- <article><b>身法 · ${s.travelForm === 1 ? "灵麟骑乘" : "步行"}</b><p>随行灵兽首次进化后可化为灵麟。常规战斗中骑乘${canRide(s) ? "减伤 " + wardRate(s) + "%" : "可减伤"}，随行天赋继续生效。</p>
- <div class="actions">${control("stableRide", 0, "步行", !!s.travelForm)}${control("stableRide", 1, "骑乘", canRide(s) && s.travelForm !== 1)}</div></article>
+ <article><b>身法 · ${s.travelForm === 1 ? "灵麟骑乘" : s.travelForm === 2 ? "御剑" : "步行"}</b><p>随行灵兽首次进化后可化为灵麟。常规战斗中骑乘${canRide(s) ? "减伤 " + wardRate(s) + "%" : "可减伤"}，随行天赋继续生效。炼气后可改为御剑，主角每三击追加攻击力 45% 的飞剑伤害，轮回后保留。</p>
+ <div class="actions">${control("stableRide", 0, "步行", !!s.travelForm)}${control("stableRide", 1, "骑乘", canRide(s) && s.travelForm !== 1)}${control("stableRide", 2, canFly(s) ? "御剑" : "炼气后御剑", canFly(s) && s.travelForm !== 2)}</div></article>
  ${
    donor >= 0
      ? `<article><b>传承 · ${echo >= 0 ? breeds[echo] + " · " + talents[echo] + " +" + fieldTalent(s, echo) : "尚未传承"}</b>

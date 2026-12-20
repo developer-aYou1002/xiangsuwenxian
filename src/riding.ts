@@ -3,10 +3,16 @@ import { beastPower } from "./beasts.ts";
 export const riding = () => ({ travelForm: 0 });
 export const canRide = (s: State) =>
   !!s.spirit && s.evolution[s.spirit - 1] >= 1;
+export const canFly = (s: State) => s.level >= 3 || s.laps > 0;
+export const swordHit = (s: State, atk: number) =>
+  s.travelForm === 2 && s.turn % 3 === 0 ? Math.ceil(atk * 0.45) : 0;
 export const validRiding = (s: State) =>
-  !s.travelForm || (s.travelForm === 1 && canRide(s));
+  !s.travelForm ||
+  (s.travelForm === 2 && canFly(s)) ||
+  (s.travelForm === 1 && canRide(s));
 export function ride(s: State, form: number) {
-  if (form !== 0 && (form !== 1 || !canRide(s))) return false;
+  if (form !== 0 && !(form === 2 && canFly(s)) && (form !== 1 || !canRide(s)))
+    return false;
   s.travelForm = form;
   return true;
 }

@@ -1,4 +1,4 @@
-import { riding } from "./riding.ts";
+import { riding, swordHit } from "./riding.ts";
 import { lineage } from "./beasts.ts";
 import { variants } from "./variants.ts";
 import { nursery } from "./nursery.ts";
@@ -912,6 +912,7 @@ function step(s: State, dummy = false): Event | undefined {
       (boss(s) ? general * 6 + kit.pierce : 0);
     const blessing = pulse(s, 0, hero.hp);
     const base =
+      swordHit(s, hero.atk) +
       incarnate(s, hero.atk) +
       active +
       blessing.damage +
