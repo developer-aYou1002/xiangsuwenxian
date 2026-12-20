@@ -100,6 +100,14 @@ try {
       await click(p, "#fullscreen");
       await p.waitForSelector("body.theater");
       assert.ok(await p.locator(".columns").isHidden());
+      if (width === 320) {
+        await p.waitForSelector("#battleReadout progress");
+        await view(p, "portrait10");
+        await p.setViewportSize({ width: 844, height: 390 });
+        await view(p, "wide10");
+        assert.ok(await p.locator("#combat").isVisible());
+        await p.setViewportSize({ width, height: 900 });
+      }
       await view(p, "full10" + width);
       await click(p, "#fullscreen");
       await p.waitForSelector("body:not(.theater)");

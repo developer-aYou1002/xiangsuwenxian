@@ -76,3 +76,12 @@ test("视差远慢近快，长时间移动循环边界在画面外", () => {
   for (const t of [0, 1200, 28800000])
     assert.ok(layerX(80, t, 0.165) >= -110 && layerX(80, t, 0.165) < 1090);
 });
+import { battleReadout } from "../../src/mobile.ts";
+test("竖屏实时战况按战斗模式显示资源", () => {
+  const s = fresh();
+  assert.match(battleReadout(s, 100), /内力/);
+  s.venture = 2;
+  s.fortMax = 300;
+  s.fort = 77;
+  assert.match(battleReadout(s, 100), /77 \/ 300/);
+});

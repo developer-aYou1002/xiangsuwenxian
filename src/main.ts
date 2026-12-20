@@ -13,6 +13,8 @@ import { roleSummary } from "./rivals.ts";
 import { recovery, techniques, queue, heroInterval } from "./heroSkills.ts";
 import "./style.css";
 import "./interface.css";
+import "./mobile.css";
+import { battleReadout } from "./mobile.ts";
 import { setupIcons } from "./icons.ts";
 import { setupFullScreen } from "./fullscreen.ts";
 setupIcons();
@@ -413,6 +415,15 @@ function render() {
             : ""),
     );
   });
+  if (
+    document.body.classList.contains("theater") &&
+    innerWidth <= 870 &&
+    innerHeight > innerWidth
+  ) {
+    const hud = battleReadout(s, hero.hp);
+    if (el("battleReadout").innerHTML !== hud)
+      el("battleReadout").innerHTML = hud;
+  }
   text("battleInfo", tiers[s.rank] + " · " + elementNote(s));
   text("enemyMods", modText(s));
   text("skin", skins[skin]);
