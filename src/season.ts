@@ -1,0 +1,25 @@
+import type { State } from "./world.ts";
+import { dayAt } from "./bounties.ts";
+export const realmsOfWeek = [
+  { name: "竹海迷渡", scene: 0, foes: [0, 1, 3] },
+  { name: "赤焰关", scene: 4, foes: [5, 1, 7] },
+  { name: "雪岭天门", scene: 7, foes: [6, 4, 3] },
+  { name: "夜潮古城", scene: 9, foes: [2, 6, 7] },
+];
+// 1970 年元旦是周四。周一为周首，与每日悬赏共用北京时间日序。
+export const weekOf = (s: State) =>
+  Math.floor((Math.max(s.calendar, dayAt(s.time)) + 3) / 7);
+export const realmAt = (week: number) =>
+  realmsOfWeek[week % realmsOfWeek.length];
+export function weekLabel(week: number) {
+  const date = (day: number) =>
+    new Date(day * 86400000).toISOString().slice(0, 10);
+  return date(week * 7 - 3) + " 至 " + date(week * 7 + 3);
+}
+export function schedule(s: State) {
+  const week = weekOf(s),
+    realm = realmAt(week);
+  return `<article class="season"><div class="weekScene" style="background-position:${(realm.scene % 2) * 100}% ${Math.floor(realm.scene / 2) * 25}%"></div>
+ <b>周常远征 · ${realm.name}</b><p>${weekLabel(week)} · 北京时间周一零点轮换</p>
+ <details><summary>查看后三周秘境</summary>${[1, 2, 3].map((n) => `<p>${weekLabel(week + n)} · ${realmAt(week + n).name}</p>`).join("")}</details></article>`;
+}
