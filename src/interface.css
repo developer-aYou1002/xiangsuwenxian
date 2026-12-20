@@ -1,0 +1,187 @@
+/* 主舞台与常用入口 */
+body {
+  background:
+    radial-gradient(ellipse at 45% 5%, #234448, transparent 70%), #08191d;
+}
+main {
+  max-width: 1216px;
+}
+header {
+  margin-bottom: 12px;
+}
+#field {
+  box-shadow: 0 10px 36px #0003;
+}
+.extra,
+.gates {
+  margin: 10px 0;
+}
+.extra button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.extra button:before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  background: var(--icon) center / contain no-repeat;
+}
+.extra button:hover {
+  background-color: #2a504c;
+}
+#combat {
+  background: #0b2226;
+  border: 1px solid #395656;
+  padding: 6px;
+  border-radius: 9px;
+}
+#combat [data-do="cast"] {
+  background: linear-gradient(100deg, #403627, #283333);
+  box-shadow: inset 0 0 10px #e7b55b14;
+}
+#combat [data-do="cast"]:disabled {
+  background: linear-gradient(
+    90deg,
+    #335453 var(--charged),
+    #1a3035 var(--charged)
+  );
+  color: #c3d5ce;
+  opacity: 1;
+}
+.gates button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  text-align: left;
+  padding: 12px 18px;
+  font:
+    bold 17px "Songti SC",
+    serif;
+  letter-spacing: 0.12em;
+  color: #ffeac2;
+  text-shadow: 1px 2px 3px #041920;
+}
+.gates button:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #112c30 3%, #142c3277 67%, #192b3211),
+    url("./art/atlas/scenery.png") no-repeat var(--scene) / 200% 1600%;
+  image-rendering: pixelated;
+}
+.gates button:hover:before {
+  filter: brightness(1.26);
+}
+.gates [data-key="catalog"] {
+  --scene: 0% 70%;
+}
+.gates [data-key="adventures"] {
+  --scene: 100% 91%;
+}
+.gates [data-key="guild"] {
+  --scene: 0% 11%;
+}
+.gates button:after {
+  content: "›";
+  float: right;
+  color: #fff7d2;
+}
+#path .now {
+  background: #d7ac4521;
+  border-radius: 5px;
+  padding: 4px 7px;
+}
+#path em:has(+ .done),
+#path em:has(+ .now) {
+  background: #77c6aa;
+}
+#tip {
+  line-height: 1.6;
+}
+#auto {
+  white-space: nowrap;
+}
+@media (min-width: 971px) {
+  body:not(.compact) main {
+    display: grid;
+    grid-template-columns: 108px minmax(0, 1fr);
+    column-gap: 16px;
+  }
+  body:not(.compact) main > * {
+    grid-column: 2;
+  }
+  body:not(.compact) main > header {
+    grid-column: 1/-1;
+    grid-row: 1;
+  }
+  body:not(.compact) .extra {
+    grid-column: 1;
+    grid-row: 2/12;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-self: start;
+    position: sticky;
+    top: 8px;
+    border-radius: 10px;
+    padding: 7px;
+    background: linear-gradient(#1a383b, #102529);
+    border: 1px solid #415c56;
+  }
+  .extra button {
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 12px 6px;
+    background: transparent;
+    border-color: transparent;
+    font-size: 14px;
+  }
+  .extra #compact {
+    border-top: 1px solid #45615d;
+    color: var(--green);
+  }
+  #combat button {
+    min-width: 88px;
+    min-height: 38px;
+  }
+  #combat {
+    margin: 8px 0 0;
+  }
+  .gates {
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 970px) {
+  .extra button {
+    flex-direction: column;
+    gap: 3px;
+    padding: 6px 2px;
+  }
+  .gates button {
+    font-size: 14px;
+    padding: 10px;
+    letter-spacing: 0;
+  }
+}
+@media (max-width: 680px) {
+  .gates button {
+    padding: 10px 4px;
+    font-size: 12px;
+    text-align: center;
+  }
+  .gates button:after {
+    display: none;
+  }
+  #path .now {
+    padding: 2px;
+  }
+}
+body.compact .gates {
+  display: none;
+}

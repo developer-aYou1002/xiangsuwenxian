@@ -92,6 +92,11 @@ try {
       await shake.click();
       assert.notEqual(before, await shake.innerText());
       await click(p, ".close");
+      assert.equal(await p.locator(".extra button").count(), 8);
+      await click(p, "#compact");
+      assert.ok(await p.locator(".columns").isHidden());
+      await click(p, "#compact");
+      assert.ok(await p.locator(".columns").isVisible());
       await p.close();
     }),
   );

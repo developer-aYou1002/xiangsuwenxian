@@ -10,8 +10,11 @@ import { elementNote } from "./elements.ts";
 import { modText } from "./affixes.ts";
 import { tiers } from "./difficulty.ts";
 import { roleSummary } from "./rivals.ts";
-import { techniques, queue, heroInterval } from "./heroSkills.ts";
+import { recovery, techniques, queue, heroInterval } from "./heroSkills.ts";
 import "./style.css";
+import "./interface.css";
+import { setupIcons } from "./icons.ts";
+setupIcons();
 import { report, warning as bossWarning } from "./chiefs.ts";
 import { pathsInfo } from "./paths.ts";
 import { challenges } from "./town.ts";
@@ -394,6 +397,10 @@ function render() {
   techniques.forEach((name, i) => {
     const b = el("cast" + i) as HTMLButtonElement;
     b.disabled = !!s.heroCD[i];
+    b.style.setProperty(
+      "--charged",
+      Math.max(0, 100 - (100 * s.heroCD[i]) / recovery[i]) + "%",
+    );
     text(
       b.id,
       name +
