@@ -110,6 +110,23 @@ try {
       await pledge(0);
       await pledge(1);
       await view(p, "oath13-" + width);
+      await key(p, "heart0-robe");
+      assert.equal((await read(p)).showMantles, false);
+      await key(p, "heart0-robe");
+      await close();
+      await play(180);
+      await key(p, "team");
+      for (const n of [0, 1, 2, 3])
+        for (let j = 0; j < 5; j++) await key(p, "promote", n);
+      await close();
+      await p.waitForTimeout(300);
+      await view(p, "mantle13-" + width);
+      await p.reload();
+      await p.waitForSelector("canvas");
+      const saved = await read(p);
+      assert.equal(saved.vows[0], 1);
+      assert.equal(saved.allyRealm[0], 6);
+      assert.equal(saved.personalArms[0], 3);
       await p.close();
     }),
   );

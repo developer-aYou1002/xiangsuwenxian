@@ -1,7 +1,9 @@
 import { vow, oathPage, relation } from "./oaths.ts";
 import { forgeArm, armsPage } from "./heirlooms.ts";
 import { resolveLetter, letterPage } from "./personal.ts";
-import { present, giftsPage } from "./affection.ts";
+import { mantles } from "./allyRobes.ts";
+import { realms } from "./world.ts";
+import { choice, present, giftsPage } from "./affection.ts";
 import type { State } from "./world.ts";
 import { companions } from "./journey.ts";
 import { professions } from "./followers.ts";
@@ -117,8 +119,9 @@ export function book(s: State, key: string) {
   resolveLetter(s, i, cmd);
   if (cmd === "forge") forgeArm(s, i);
   if (/^seal[012]$/.test(cmd)) vow(s, i, Number(cmd.slice(4)));
+  if (cmd === "robe") s.showMantles = !s.showMantles;
   const [root, trait, history] = profiles[i];
   const [name, skill, line] = companions[i];
   return `<h2>情缘簿 · ${name}</h2><div class="actions">${leaf("List", "返回情缘簿")}</div>
-<article><i class="${portrait(i + 4)}"></i><b>${professions[i]} · ${root}灵根 · ${trait}</b><p>好感 ${s.bond[i]}/5 · ${skill}</p><p>${history}</p>${s.bond[i] >= 3 ? "「" + line + "」" : ""}</article>${oathPage(s, i, cmd)}${letterPage(s, i)}${armsPage(s, i)}${giftsPage(s, i)}`;
+<article><i class="${portrait(i + 4)}"></i><b>${professions[i]} · ${root}灵根 · ${trait}</b><p>好感 ${s.bond[i]}/5 · ${skill}</p><p>${history}</p>${s.bond[i] >= 3 ? "「" + line + "」" : ""}</article>${oathPage(s, i, cmd)}${letterPage(s, i)}${armsPage(s, i)}${giftsPage(s, i)}<article><b>境界外观 · ${realms[s.allyRealm[i]]} · ${mantles[s.allyRealm[i]]}</b><p>每次突破随灵根显色。${mantles.join(" → ")}</p>${choice(i, "robe", s.showMantles ? "隐藏全队境界外观" : "显示全队境界外观")}</article>`;
 }

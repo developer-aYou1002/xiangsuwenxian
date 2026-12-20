@@ -118,3 +118,29 @@ test("好感与委托门槛、道侣唯一、金兰共存、解除与坏档拦�
   s.vows[0] = s.vows[1] = 1;
   assert.throws(() => restore(backup(s)));
 });
+import { mantle, mantles } from "../../src/allyRobes.ts";
+test("九境装饰互异，隐藏不绘制", () => {
+  const s = veteran();
+  const frames = new Set();
+  let blocks = [];
+  const g = {
+    fillStyle(c) {
+      blocks.push(c);
+      return this;
+    },
+    fillRect(...rect) {
+      blocks.push(rect);
+    },
+  };
+  for (let i = 0; i < 9; i++) {
+    s.allyRealm[0] = i;
+    blocks = [];
+    mantle(g, s, 0, 0, 0, 0);
+    frames.add(JSON.stringify(blocks));
+  }
+  assert.equal(frames.size, mantles.length);
+  blocks = [];
+  s.showMantles = false;
+  mantle(g, s, 0, 0, 0, 0);
+  assert.equal(blocks.length, 0);
+});

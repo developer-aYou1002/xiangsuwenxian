@@ -1,3 +1,4 @@
+import { mantle } from "./allyRobes.ts";
 import { drawGear } from "./gearArt.ts";
 import { paintReaction, auraName } from "./infusion.ts";
 import { paintSky, weather } from "./climate.ts";
@@ -305,6 +306,15 @@ export class Battle extends Phaser.Scene {
               : ready
                 ? Math.sin(this.clock / 390 + id) * 2
                 : 0),
+        );
+      if (ready)
+        mantle(
+          this.ornaments,
+          s,
+          i,
+          a.x,
+          a.y,
+          this.reducedSky ? 0 : this.clock,
         );
       if (ready)
         drawGear(
