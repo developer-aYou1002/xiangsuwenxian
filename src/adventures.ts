@@ -5,10 +5,11 @@ import {
   takeRoad,
   departButton,
 } from "./expedition.ts";
+import { usePack } from "./provisions.ts";
 import { schedule } from "./season.ts";
 import { crossroads, depart, chooseNode } from "./labyrinth.ts";
 import { rules, front } from "./fronts.ts";
-import { missions } from "./surge.ts";
+import { missions, finish } from "./surge.ts";
 import type { State } from "./world.ts";
 import { available, sizes, summary, surge } from "./surge.ts";
 export function choice(key: string, i: number, label: string, ok = true) {
@@ -16,7 +17,9 @@ export function choice(key: string, i: number, label: string, ok = true) {
 }
 export function adventures(s: State, key: string, i: number) {
   if (key === "weeklyStart") setOut(s);
+  if (activeRun(s) && s.fork && key === "weeklyExit") finish(s, 3);
   if (activeRun(s) && s.fork) {
+    if (key === "weeklyUse") usePack(s, i);
     if (key === "weeklyRoad" && takeRoad(s, i)) return "";
     return camp(s);
   }

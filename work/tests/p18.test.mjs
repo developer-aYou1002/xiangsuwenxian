@@ -99,3 +99,53 @@ test("同关防线多次受击只添一次伤", () => {
   assert.equal(harmTotal(s), 1);
   assert.ok(restore(backup(s)).lineHit);
 });
+import { usePack } from "../../src/provisions.ts";
+import { evacLoot } from "../../src/expedition.ts";
+test("军需仅在营地消耗，疗伤、清冷却、修复上限与撤离防重", () => {
+  const s = veteran();
+  setOut(s);
+  assert.ok(!usePack(s, 0) && !usePack(s, 1) && !usePack(s, 2));
+  wave(s, 1);
+  const n = harmTotal(s);
+  assert.ok(usePack(s, 1));
+  assert.equal(harmTotal(s), Math.max(0, n - 2));
+  s.fort--;
+  assert.ok(usePack(s, 0));
+  assert.equal(s.fort, s.fortMax);
+  s.blast = 5;
+  assert.ok(!usePack(s, 2));
+  takeRoad(s, options(s)[1]);
+  assert.ok(!usePack(s, 1));
+  const gold = s.gold,
+    dust = s.dust,
+    r = evacLoot(s);
+  finish(s, 3);
+  finish(s, 3);
+  assert.equal(s.gold, gold + r.gold);
+  assert.equal(s.dust, dust + r.dust);
+  assert.equal(restore(backup(s)).rations, 0);
+});
+test("驿道补给、清令、败退无战利品", () => {
+  const s = veteran();
+  setOut(s);
+  while (options(s)[0] !== 2) {
+    finish(s, 3);
+    setOut(s);
+  }
+  wave(s);
+  assert.equal(s.rations, 3);
+  s.freeze = 30;
+  assert.ok(usePack(s, 2));
+  assert.equal(s.freeze, 0);
+  const gold = s.gold;
+  takeRoad(s, options(s)[0]);
+  s.force = 1;
+  s.armor = 0;
+  s.fort = 1;
+  s.assist = false;
+  s.march.fill(0);
+  for (let i = 0; i < 20 && s.venture; i++) tick(s);
+  assert.equal(s.outcome, 2);
+  assert.equal(s.gold, gold);
+  assert.equal(s.rations, 0);
+});

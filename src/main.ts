@@ -1,3 +1,4 @@
+import { activeRun, withdrawal } from "./expedition.ts";
 import { unite, canUnite, transformed, unionLabel } from "./unison.ts";
 import { qualityPanel } from "./quality.ts";
 import { play, theme, phrase, soundSettings } from "./soundscape.ts";
@@ -419,6 +420,7 @@ function render() {
   document.body.classList.toggle("choosing", !!s.fork);
   document.body.classList.toggle("adventuring", !!s.venture);
   if (s.venture) {
+    text("retreat", activeRun(s) ? withdrawal(s) : "撤离");
     text("situ", (s.paused ? "已暂停 · " : "") + progress(s));
     for (const [id, label, cd] of [
       ["burst", "剑雨", s.blast],

@@ -1,4 +1,5 @@
 import { casualties, fieldForce, injure, woundPanel } from "./casualties.ts";
+import { supplyPanel } from "./provisions.ts";
 import type { State } from "./world.ts";
 import { available, enlist, deploy, finish } from "./surge.ts";
 import { realmAt, weekOf, weekLabel } from "./season.ts";
@@ -56,6 +57,7 @@ export function validExpedition(s: State) {
 export function setOut(s: State) {
   if (!available(s) || weekOf(s) <= 0) return false;
   enlist(s, expeditionId);
+  s.rations = 2;
   s.fork = 1;
   s.runWeek = weekOf(s);
   s.routeSeed =
@@ -73,7 +75,16 @@ export function takeRoad(s: State, k: number) {
 }
 export const bountyPoints = (s: State) =>
   s.routeSteps.slice(0, s.crossed).reduce((a, k) => a + points[k], 0);
+export function evacLoot(s: State) {
+  const points = bountyPoints(s);
+  return { gold: points * 30 * (1 + s.rank), dust: points };
+}
+export function withdrawal(s: State) {
+  const rewards = evacLoot(s);
+  return "撤离 · 带回 " + rewards.gold + " 铜、" + rewards.dust + " 灵砂";
+}
 export function clearedRoad(s: State) {
+  if (s.routeSteps[s.crossed] === 2) s.rations++;
   injure(s, Math.max(0, s.routeSteps[s.crossed] - 2));
   s.lineHit = false;
   if (++s.crossed === 5) {
@@ -93,6 +104,7 @@ export function clearedRoad(s: State) {
 }
 export function clearRun(s: State) {
   s.fork = 0;
+  s.rations = 0;
   Object.assign(s, emptyRun(), casualties());
 }
 export function departButton(s: State) {
@@ -104,11 +116,13 @@ export function camp(s: State) {
  <p>出发周 ${weekLabel(s.runWeek)}${s.paused ? " · 已暂停" : ""}</p>
  <article><b>防线 ${s.fort}/${s.fortMax} · 战功 ${bountyPoints(s)}</b><p>攻击 ${fieldForce(s)} · 护甲 ${s.armor}</p>
  ${s.routeSteps.map((k, n) => names[k] || (n === s.crossed ? "择路" : "？")).join(" → ")}${woundPanel(s)}</article>
+ ${supplyPanel(s)}
  ${options(s)
    .map(
      (k) =>
-       `<button class="fork" data-do="extra" data-key="weeklyRoad" data-i="${k}"><b>${names[k]} · ${forces[k]} 敌</b><small>强度 ${strength(s, k)} · 战功 +${points[k]}</small></button>`,
+       `<button class="fork" data-do="extra" data-key="weeklyRoad" data-i="${k}"><b>${names[k]} · ${forces[k]} 敌</b><small>强度 ${strength(s, k)} · 战功 +${points[k]}${k === 2 ? " · 补给 +1" : k > 2 ? " · 伤势 +" + (k - 2) : ""}</small></button>`,
    )
    .join("")}
- <p>出战后自动推进至下一次择路，关闭后可从战场继续。</p>`;
+ <button data-do='extra' data-key='weeklyExit' data-i='0'>${withdrawal(s)}</button>
+ <p>撤离带回已过关收益的一半，失守无收益。出战后自动推进至下一次择路，关闭后可从战场继续。</p>`;
 }

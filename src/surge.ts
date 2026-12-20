@@ -1,4 +1,4 @@
-import { activeRun, clearRun, clearedRoad } from "./expedition.ts";
+import { evacLoot, activeRun, clearRun, clearedRoad } from "./expedition.ts";
 import { fieldForce, injure } from "./casualties.ts";
 import { grant, details, type Rewards } from "./settlement.ts";
 import { empower, protectedHill, pulseWard } from "./mountain.ts";
@@ -117,7 +117,8 @@ export function surge(s: State, n: number) {
   return true;
 }
 export function finish(s: State, result: number, rewards: Rewards = {}) {
-  grant(s, rewards);
+  if (!s.venture) return;
+  grant(s, activeRun(s) && result === 3 ? evacLoot(s) : rewards);
   if (activeRun(s)) clearRun(s);
   if (s.venture === 6) clearPath(s);
   s.guardWave = s.wardens = 0;
