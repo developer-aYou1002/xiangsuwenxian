@@ -36,3 +36,25 @@ test("每条天赋有独立可触发效果", () => {
     );
   }
 });
+import { points, invest, wash } from "../../src/branches.ts";
+test("天赋独立、进度授点、封顶、洗点和非法存档", () => {
+  const s = w.fresh();
+  s.path = 1;
+  assert.ok(invest(s, 0));
+  assert.ok(!invest(s, 1));
+  s.gold = 0;
+  assert.ok(!wash(s));
+  s.path = 2;
+  assert.ok(invest(s, 0));
+  s.gold = 100;
+  assert.ok(wash(s));
+  assert.equal(s.gold, 0);
+  assert.equal(restore(backup(s)).nodes[0], 1);
+  s.nodes[1] = 1;
+  assert.throws(() => restore(backup(s)));
+  const t = veteran();
+  assert.equal(points(t), 5);
+  t.path = 3;
+  for (let i = 0; i < 3; i++) assert.ok(invest(t, 2));
+  assert.ok(!invest(t, 2));
+});

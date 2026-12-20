@@ -87,6 +87,12 @@ try {
       if ((await read(p)).path !== 1) await key(p, "path", 1);
       await key(p, "study");
       assert.match(await p.locator("dialog").innerText(), /万剑/);
+      await key(p, "studyAdd", 0);
+      assert.equal((await read(p)).nodes[0], 1);
+      await key(p, "studyWash");
+      assert.equal((await read(p)).nodes[0], 0);
+      await key(p, "studyAdd", 1);
+      await view(p, "talents" + width);
       await p.close();
     }),
   );

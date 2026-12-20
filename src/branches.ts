@@ -1,6 +1,33 @@
 import type { State } from "./world.ts";
 export const branches = () => ({ nodes: Array<number>(24).fill(0) });
-export const validBranches = (s: State) => s.nodes.every((n) => n <= 3);
+export const points = (s: State) =>
+  1 + Math.floor(s.unlocked / 3) + Number(!!s.clears);
+export const spent = (s: State, id = s.path) =>
+  s.nodes.slice((id - 1) * 3, id * 3).reduce((a, b) => a + b, 0);
+export const validBranches = (s: State) =>
+  s.nodes.every((n) => n <= 3) &&
+  Array.from({ length: 8 }, (_, i) => spent(s, i + 1)).every(
+    (n) => n <= points(s),
+  );
+export function invest(s: State, i: number) {
+  if (
+    !s.path ||
+    !Number.isInteger(i) ||
+    i < 0 ||
+    i > 2 ||
+    branch(s, i) >= 3 ||
+    spent(s) >= points(s)
+  )
+    return false;
+  s.nodes[(s.path - 1) * 3 + i]++;
+  return true;
+}
+export function wash(s: State) {
+  if (!s.path || !spent(s) || s.gold < 100) return false;
+  s.gold -= 100;
+  s.nodes.fill(0, (s.path - 1) * 3, s.path * 3);
+  return true;
+}
 export const routes = [
   ["御剑", "三击追剑 +35%"],
   ["暴击", "暴击追伤 +24%"],
@@ -88,21 +115,29 @@ export function develop(s: State, base: number, crit: boolean, max: number) {
 export const control = (key: string, i: number, label: string, on = true) =>
   `<button data-do="extra" data-key="${key}" data-i="${i}" ${on ? "" : "disabled"}>${label}</button>`;
 export function studio(s: State, key: string, i: number) {
+  if (key === "studyAdd") invest(s, i);
+  if (key === "studyWash") wash(s);
   return (
-    `<h2>流派研修</h2><div class="actions">${control("paths", 0, "返回流派")}</div>` +
+    `<h2>流派研修</h2><div class="actions"><button data-do="extra" data-key="paths" data-section="paths">返回流派</button></div>` +
     tree(s)
   );
 }
 function tree(s: State) {
   if (!s.path) return "<p>请先切换至八种流派之一。</p>";
   return (
-    "<p>三条路线各有三阶。下列效果为每阶增量，伤害按出手基础值计算。</p>" +
+    `<p>可用 ${points(s) - spent(s)} / ${points(s)} 点 · 每派独立。初始 1 点，过第 3、6、9、12 关各得 1 点。</p><p>三条路线各有三阶。下列效果为每阶增量，伤害按出手基础值计算。</p>` +
     routes
       .slice((s.path - 1) * 3, s.path * 3)
       .map(
         ([name, note], k) =>
-          `<article><b>${name}　${branch(s, k)}/3</b><p>${note}</p></article>`,
+          `<article><b>${name}　${branch(s, k)}/3</b><p>${note}</p>${control("studyAdd", k, "研习 +1", spent(s) < points(s) && branch(s, k) < 3)}</article>`,
       )
-      .join("")
+      .join("") +
+    control(
+      "studyWash",
+      0,
+      "洗点 · 100 铜（持有 " + s.gold + "）",
+      !!spent(s) && s.gold >= 100,
+    )
   );
 }
