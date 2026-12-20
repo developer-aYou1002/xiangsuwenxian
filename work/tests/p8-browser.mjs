@@ -108,6 +108,13 @@ try {
       await key(p, "bookP8Wear", 0);
       await close();
       assert.match(await p.locator("#skin").innerText(), /百战不殆/);
+      await play(125);
+      await book();
+      await key(p, "bookP8Daily");
+      await key(p, "bookP8Pay", 0);
+      assert.equal((await read(p)).paid[0], 1);
+      await view(p, "daily" + width);
+      await close();
       await p.close();
     }),
   );

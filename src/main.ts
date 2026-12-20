@@ -1,3 +1,4 @@
+import { rotate, dayAt } from "./bounties.ts";
 import { epithet } from "./honors.ts";
 import { manageGuild, hallPanel } from "./guild.ts";
 import { progress, summary, castOrder, finish } from "./surge.ts";
@@ -155,6 +156,8 @@ function run() {
     active = s.trial;
   const activeQuest = s.venture,
     waiting = s.fork;
+  const oldDay = s.calendar;
+  if (!oldDay) rotate(s, s.time);
   const res = advance(s, now, away ? undefined : receive);
   if (!waiting && s.fork) {
     save();
@@ -215,7 +218,8 @@ function run() {
     currentPanel &&
     (currentPanel === "guild"
       ? !!s.hall && Math.floor(s.elapsedTicks / 10) !== teamRefresh
-      : s.kills !== kills ||
+      : oldDay !== s.calendar ||
+        s.kills !== kills ||
         (["team", "tactics", "summary", "war"].includes(currentPanel) &&
           s.phase === 16 &&
           s.time !== teamRefresh))
@@ -547,6 +551,7 @@ function download() {
 }
 function replace(data: w.State) {
   Object.assign(s, data, { time: Date.now() });
+  rotate(s, s.time);
   logs.length = 0;
   log("已载入 · " + title(s));
   notify("已载入 · " + title(s));

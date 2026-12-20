@@ -1,3 +1,4 @@
+import { rotate, bounties, validBounties } from "./bounties.ts";
 import { honors, validHonors } from "./honors.ts";
 import { merits, validMerits } from "./merits.ts";
 import { boards, validBoards } from "./boards.ts";
@@ -160,6 +161,7 @@ export function restore(text: string): State {
     boards(),
     merits(),
     honors(),
+    bounties(),
     growth(),
     formation(),
     fightState(),
@@ -237,6 +239,7 @@ export function restore(text: string): State {
                 "hitBoard",
                 "heightBoard",
                 "timeBoard",
+                "bountyProgress",
                 "threat",
                 "wounds",
                 "cooldown",
@@ -311,6 +314,7 @@ export function restore(text: string): State {
     !validBoards(s) ||
     !validMerits(s) ||
     !validHonors(s) ||
+    !validBounties(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||
@@ -332,9 +336,11 @@ export function advance(s: State, now: number, emit?: (event: Event) => void) {
   if (s.paused || now < s.time) s.time = now;
   else s.time = now - (elapsed % 100);
   for (let i = 0; i < steps; i++) {
+    if (s.calendar) rotate(s, s.time - (steps - 1 - i) * 100);
     const e = tick(s);
     if (e) emit?.(e);
   }
+  if (s.calendar) rotate(s, s.time);
   return {
     seconds: steps / 10,
     gold: s.gold - before.gold,

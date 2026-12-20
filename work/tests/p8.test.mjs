@@ -78,3 +78,23 @@ test("称号有门槛、互斥加成、可卸下与存档", () => {
   wearHonor(s, 1);
   assert.deepEqual(w.stats(s), b);
 });
+import { rotate, dayAt, selection, collectBounty } from "../../src/bounties.ts";
+test("悬赏跨北京时间零点归零，暂停、回拨不可重复领，离线按日归属", () => {
+  const s = veteran(),
+    mid = Date.UTC(2026, 11, 21, 16);
+  s.time = mid - 300000;
+  rotate(s, s.time);
+  advance(s, mid - 5000);
+  assert.ok(collectBounty(s, 0));
+  assert.ok(!collectBounty(restore(backup(s)), 0));
+  const prev = s.calendar;
+  advance(s, mid);
+  assert.equal(s.calendar, prev + 1);
+  assert.notDeepEqual(selection(prev), selection(s.calendar));
+  assert.ok(!collectBounty(s, 0));
+  rotate(s, mid - 1000);
+  assert.equal(s.calendar, dayAt(mid));
+  s.paused = true;
+  advance(s, mid + 86400000);
+  assert.deepEqual(s.bountyProgress, [0, 0, 0]);
+});

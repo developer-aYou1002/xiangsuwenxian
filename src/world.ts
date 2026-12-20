@@ -1,3 +1,4 @@
+import { tally, bounties } from "./bounties.ts";
 import { boon, honors } from "./honors.ts";
 import { merits } from "./merits.ts";
 import { bestHit, finishRank, boards } from "./boards.ts";
@@ -160,6 +161,7 @@ export function fresh() {
     ...boards(),
     ...merits(),
     ...honors(),
+    ...bounties(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -451,6 +453,14 @@ function reward(s: State): Event {
   }
   s.kills += s.groupSize + Number(dual(s));
   s.wins++;
+  tally(s, [
+    1,
+    s.groupSize + Number(dual(s)),
+    Number(chief),
+    value * (s.clears && s.level === 7 ? 3 : 1),
+    0,
+    value * 2,
+  ]);
   if (!s.region || !chief) hunt(s, monster(s));
   s.xp += value * (s.clears && s.level === 7 ? 3 : 1);
   earn(s, value);
@@ -605,6 +615,7 @@ function step(s: State): Event | undefined {
     s.swing = heroInterval(s) - Number(s.delayed);
     s.delayed = false;
     s.lastSwing = s.elapsedTicks;
+    tally(s, [0, 0, 0, 0, 1, 0]);
     const before = enemyLife(s),
       life = teamLifeDelta(s);
     const hero = stats(s);

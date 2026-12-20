@@ -1,3 +1,4 @@
+import { notices, collectBounty } from "./bounties.ts";
 import { badges, wearHonor } from "./honors.ts";
 import { gallery, award } from "./merits.ts";
 import { standings } from "./boards.ts";
@@ -12,6 +13,7 @@ const pages = [
   ["bookP8Ranks", "榜单"],
   ["bookP8Goals", "成就"],
   ["bookP8Honors", "称号"],
+  ["bookP8Daily", "每日悬赏"],
 ];
 function tabs(key: string) {
   return (
@@ -26,6 +28,10 @@ function tabs(key: string) {
   );
 }
 export function chronicle(s: State, key: string, i: number) {
+  if (key === "bookP8Daily" || key === "bookP8Pay") {
+    if (key === "bookP8Pay") collectBounty(s, i);
+    return tabs("bookP8Daily") + notices(s);
+  }
   if (key === "bookP8Honors" || key === "bookP8Wear") {
     if (key === "bookP8Wear") wearHonor(s, i);
     return tabs("bookP8Honors") + badges(s);
