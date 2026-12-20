@@ -89,6 +89,9 @@ try {
       await key(p, "millDark1");
       assert.ok((await read(p)).bag.some((g) => g.dark === 1));
       await view(p, "dark" + width);
+      for (const k of [0, 0, 0, 4, 5, 6]) await key(p, "millSet" + k);
+      assert.match(await p.locator("dialog").innerText(), /符文之语 · 焚天/);
+      await view(p, "sockets" + width);
       await p.close();
     }),
   );

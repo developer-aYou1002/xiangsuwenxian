@@ -1,3 +1,4 @@
+import { validSockets, inlays } from "./sockets.ts";
 import { legends } from "./umbral.ts";
 import { reserved } from "./decks.ts";
 import {
@@ -59,6 +60,7 @@ export type Gear = {
   mods: number[];
   mark: number;
   durability: number;
+  sockets?: number[];
   dark?: number;
 };
 export const capacity = 72;
@@ -87,7 +89,9 @@ export function validBag(s: State) {
     if (
       !g ||
       typeof g !== "object" ||
-      Object.keys(g).length !== 9 + Number("dark" in g) ||
+      Object.keys(g).length !==
+        9 + Number("dark" in g) + Number("sockets" in g) ||
+      !validSockets(g) ||
       ("dark" in g && (!g.dark || !within(g.dark, legends.length))) ||
       !within(g.mark, 21) ||
       !within(g.durability, 100) ||
@@ -251,6 +255,7 @@ function storeItem(
     for (const old of s.bag)
       if (
         !old.locked &&
+        !old.sockets &&
         !old.dark &&
         !old.gem &&
         !old.mark &&
@@ -353,6 +358,7 @@ export function score(g: Gear, owner: number) {
   return (
     intrinsic(g) * weights[mainStat[g.slot]] +
     g.grade * 3 +
+    (g.sockets ? inlays(g).reduce((a, v, i) => a + v * weights[i], 0) : 0) +
     g.mods.reduce((sum, v) => sum + (v % 10) * weights[Math.floor(v / 10)], 0)
   );
 }
@@ -394,6 +400,7 @@ export function loadout(s: State, owner = 0) {
     if (!id) continue;
     const g = s.bag.find((x) => x.id === id)!;
     if (s.mode && !g.durability) continue;
+    if (g.sockets) inlays(g).forEach((v, i) => (values[i] += v));
     if (g.dark) dark.push(g.dark);
     if (g.mark === mark) matching++;
     values[mainStat[g.slot]] += intrinsic(g) + s.polish[owner * 10 + g.slot];
