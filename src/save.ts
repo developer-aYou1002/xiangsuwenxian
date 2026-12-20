@@ -1,3 +1,4 @@
+import { umbral, validUmbral } from "./umbral.ts";
 import { pressure, validPressure } from "./pressure.ts";
 import { review, validReview } from "./review.ts";
 import { drills, validDrills } from "./drills.ts";
@@ -189,6 +190,7 @@ export function restore(text: string): State {
     drills(),
     review(),
     pressure(),
+    umbral(),
     growth(),
     formation(),
     fightState(),
@@ -364,6 +366,7 @@ export function restore(text: string): State {
     !validDrills(s) ||
     !validReview(s) ||
     !validPressure(s) ||
+    !validUmbral(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

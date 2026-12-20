@@ -1,3 +1,11 @@
+import {
+  umbral,
+  darkStrike,
+  hasDark,
+  endure,
+  frozenCrit,
+  siphon,
+} from "./umbral.ts";
 import { pressure, punish, exploit } from "./pressure.ts";
 import { review, archive, record } from "./review.ts";
 import { drills } from "./drills.ts";
@@ -188,6 +196,7 @@ export function fresh() {
     ...drills(),
     ...review(),
     ...pressure(),
+    ...umbral(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -403,6 +412,8 @@ export function travel(s: State, to: number, result = 3, region = 0) {
   if (result === 1) finishRank(s);
   archive(s, result);
   closeBattle(s, result);
+  s.escaped = false;
+  s.flameTicks = s.ghosts = 0;
   s.climbing = false;
   s.nightRun = 0;
   s.mode = 0;
@@ -638,6 +649,7 @@ function reward(s: State): Event {
     s.unlocked = Math.min(last, Math.max(s.unlocked, s.stage + 1));
     travel(s, s.auto ? Math.min(s.stage + 1, last) : s.stage, 1);
   } else {
+    if (hasDark(s, 7)) s.ghosts = Math.min(3, s.ghosts + 1);
     s.wave++;
     s.totals[0] += s.pierced;
     s.enemy = danger(s).hp - s.pierced;
@@ -680,7 +692,21 @@ function combatStep(s: State) {
   return e;
 }
 export const trainingStep = (s: State) => step(s, true);
-function step(s: State, dummy = false): Event | undefined {
+function step(s: State, dummy = false) {
+  if (s.flameTicks) s.flameTicks--;
+  if (!hasDark(s, 4)) return strikeStep(s, dummy);
+  const before = s.totals[s.front.length];
+  const e = strikeStep(s, dummy);
+  if (!e || e.type === "hit" || e.type === "hurt")
+    siphon(
+      s,
+      before,
+      e?.type === "hit" && !e.actor ? Math.floor(e.amount * 0.3) : 0,
+      stats(s).hp,
+    );
+  return e;
+}
+function strikeStep(s: State, dummy: boolean): Event | undefined {
   s.elapsedTicks++;
   s.duration++;
   if (s.breach) s.breach--;
@@ -713,7 +739,7 @@ function step(s: State, dummy = false): Event | undefined {
     const before = enemyLife(s),
       life = teamLifeDelta(s);
     const hero = stats(s);
-    const critical = (++s.turn * 37) % 100 < hero.crit;
+    const critical = (++s.turn * 37) % 100 < hero.crit || frozenCrit(s);
     const active = activate(s, hero.hp, hero.atk, danger(s).hp);
     const kit = loadout(s);
     const [fire, , storm, heal, general] = kit.special;
@@ -737,9 +763,11 @@ function step(s: State, dummy = false): Event | undefined {
       deer = monster(s) === 3;
     const armor =
       chief && !deer ? Math.max(0, Math.ceil(raw * 0.1) - kit.pierce) : 0;
-    const damage = exploit(
+    const damage = darkStrike(
       s,
-      amplify(s, 0, attune(s, screen(s, raw + art.hit))),
+      kit.dark,
+      hero.atk,
+      exploit(s, amplify(s, 0, attune(s, screen(s, raw + art.hit)))),
     );
     const amount =
       chief && !(s.twin && (s.focusTwin || !s.enemy))
@@ -759,7 +787,14 @@ function step(s: State, dummy = false): Event | undefined {
         amount * Math.min(1, kit.splash / 100 + 0.38 + s.skill[0] * 0.06),
       );
     s.flank.forEach((hp, i) => {
-      s.flank[i] = Math.max(0, hp - (i === target ? amount : sweep));
+      s.flank[i] = Math.max(
+        0,
+        hp -
+          (i === target
+            ? amount
+            : sweep +
+              (kit.dark.includes(3) ? Math.ceil(hero.atk * 0.7 ** i) : 0)),
+      );
     });
     provoke(s, 0, amount);
     deal(s, amount);
@@ -843,7 +878,10 @@ function step(s: State, dummy = false): Event | undefined {
     if (elite(s)) enemySupport(s, danger(s).hp, !!rawHit);
     s.sealNext = false;
     if (defender) return injure(s, defender, hit, true);
-    const amount = (s.turn * 53) % 100 < traits(s).dodge ? 0 : mitigate(s, hit);
+    const amount = endure(
+      s,
+      (s.turn * 53) % 100 < traits(s).dodge ? 0 : mitigate(s, hit),
+    );
     s.totals[2 * s.front.length] += Math.min(amount, s.hp);
     if (amount >= s.hp) {
       s.lostTo = s.region && boss(s) ? 8 + s.region : monster(s) + 1;

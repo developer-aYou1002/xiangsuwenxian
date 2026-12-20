@@ -1,3 +1,4 @@
+import { legends } from "./umbral.ts";
 import { reserved } from "./decks.ts";
 import {
   affinity,
@@ -58,6 +59,7 @@ export type Gear = {
   mods: number[];
   mark: number;
   durability: number;
+  dark?: number;
 };
 export const capacity = 72;
 export function inventory(seed: number) {
@@ -85,7 +87,8 @@ export function validBag(s: State) {
     if (
       !g ||
       typeof g !== "object" ||
-      Object.keys(g).length !== 9 ||
+      Object.keys(g).length !== 9 + Number("dark" in g) ||
+      ("dark" in g && (!g.dark || !within(g.dark, legends.length))) ||
       !within(g.mark, 21) ||
       !within(g.durability, 100) ||
       !within(g.id, s.serial) ||
@@ -144,7 +147,11 @@ function roll(s: State, n: number) {
   return Math.floor((s.seed / 4294967296) * n);
 }
 export const title = (g: Gear) =>
-  grades[g.grade] + " · " + families[g.family] + parts[g.slot];
+  (g.dark ? "暗金 · " + legends[g.dark - 1][0] + " · " : "") +
+  grades[g.grade] +
+  " · " +
+  families[g.family] +
+  parts[g.slot];
 function affix(s: State, g: Gear) {
   const pool = bonuses
     .map((_, i) => i)
@@ -167,7 +174,12 @@ export function drop(s: State, chief: boolean, foe: number) {
           ? 3
           : 4
         : roll(s, 3);
-  const result = storeItem(s, { index, family, grade, exchange: false });
+  if (chief) s.blackOre++;
+  const dark =
+    chief && s.clears && s.rank && s.seed % 100 < 5
+      ? 1 + ((s.seed >>> 9) % legends.length)
+      : 0;
+  const result = storeItem(s, { index, family, grade, exchange: false, dark });
   if (chief && s.target && (!result || s.target !== index + 1))
     s.shards[s.target - 1]++;
   return result;
@@ -198,15 +210,24 @@ function storeItem(
     family,
     grade,
     exchange,
-  }: { index: number; family: number; grade: number; exchange: boolean },
+    dark = 0,
+  }: {
+    dark?: number;
+    index: number;
+    family: number;
+    grade: number;
+    exchange: boolean;
+  },
 ) {
   const g: Gear = {
+    ...(dark ? { dark } : {}),
     id: ++s.serial,
     slot: index >= 0 ? slotAt(index) : roll(s, parts.length),
     family,
     grade,
     gem: 0,
     locked:
+      !!dark ||
       keep(s, grade, index) ||
       exchange ||
       (index >= 0 && s.target === index + 1),
@@ -220,7 +241,7 @@ function storeItem(
     if (g.slot === 0) s.blades[g.family] = 1;
     return title(g);
   };
-  if (grade >= s.salvage) {
+  if (g.locked || grade >= s.salvage) {
     if (s.bag.length < capacity) {
       s.bag.push(g);
       return acquired();
@@ -230,6 +251,7 @@ function storeItem(
     for (const old of s.bag)
       if (
         !old.locked &&
+        !old.dark &&
         !old.gem &&
         !old.mark &&
         !reserved(s, old.id) &&
@@ -365,12 +387,14 @@ export function loadout(s: State, owner = 0) {
   const values = [0, 0, 0, 0, 0, 0],
     sets = families.map(() => 0),
     special = [0, 0, 0, 0, 0];
+  const dark: number[] = [];
   let matching = 0;
   const mark = markFor(s, owner);
   for (const id of equipped(s, owner)) {
     if (!id) continue;
     const g = s.bag.find((x) => x.id === id)!;
     if (s.mode && !g.durability) continue;
+    if (g.dark) dark.push(g.dark);
     if (g.mark === mark) matching++;
     values[mainStat[g.slot]] += intrinsic(g) + s.polish[owner * 10 + g.slot];
     for (const m of g.mods) values[Math.floor(m / 10)] += m % 10;
@@ -387,5 +411,16 @@ export function loadout(s: State, owner = 0) {
   const stat = resonanceStat(mark);
   if (matching >= 6) values[stat] += resonanceValue(stat);
   const [atk, def, crit, drain, splash, pierce] = values;
-  return { atk, def, crit, drain, splash, pierce, special, sets, matching };
+  return {
+    atk,
+    def,
+    crit,
+    drain,
+    splash,
+    pierce,
+    special,
+    sets,
+    matching,
+    dark,
+  };
 }
