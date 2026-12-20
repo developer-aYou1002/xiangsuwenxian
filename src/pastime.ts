@@ -1,3 +1,4 @@
+import { smelt, smithPage } from "./smith.ts";
 import type { State } from "./world.ts";
 import { lands, openLand, ten } from "./atlas.ts";
 export const pastime = () => ({
@@ -63,7 +64,10 @@ export function leisure(s: State, key: string, i: number) {
 }
 export const action = (key: string, i: number, label: string, on = true) =>
   `<button data-do="extra" data-key="${key}" data-i="${i}" ${on ? "" : "disabled"}>${label}</button>`;
-const pages = [["life", "山野"]];
+const pages = [
+  ["life", "山野"],
+  ["lifeForge", "炼器"],
+];
 export function living(s: State, key: string, i: number) {
   const tabs =
     '<h2>山河志</h2><div class="actions">' +
@@ -74,6 +78,10 @@ export function living(s: State, key: string, i: number) {
       )
       .join("") +
     "</div>";
+  if (key === "lifeForge" || key === "lifeSmelt") {
+    if (key === "lifeSmelt") smelt(s, i);
+    return tabs + smithPage(s);
+  }
   leisure(s, key, i);
   const j = s.bank,
     wait = Math.max(0, Math.ceil((s.dueAt - s.elapsedTicks) / 10));

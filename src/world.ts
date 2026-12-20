@@ -1,3 +1,4 @@
+import { smith } from "./smith.ts";
 import { pastime } from "./pastime.ts";
 import { cycles, canCycle, gifts } from "./cycles.ts";
 import { raidEnd, raidStart, invasion } from "./invasion.ts";
@@ -168,6 +169,7 @@ export function fresh() {
     ...invasion(),
     ...cycles(),
     ...pastime(),
+    ...smith(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -210,6 +212,7 @@ export function stats(s: State) {
     atk:
       10 +
       kit.atk +
+      s.implementsRank[0] * 4 +
       s.talents[0] * 5 +
       boon(s, 0) +
       seals[0] +
@@ -225,12 +228,14 @@ export function stats(s: State) {
       100 +
       seals[1] +
       traits(s).life +
+      s.implementsRank[2] * 25 +
       s.talents[2] * 30 +
       s.level * 30 +
       armor * 18 +
       s.skill[1] * 20,
     def:
       kit.def +
+      s.implementsRank[1] * 2 +
       s.talents[1] * 3 +
       boon(s, 1) +
       seals[2] +

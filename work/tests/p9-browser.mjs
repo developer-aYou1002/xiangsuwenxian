@@ -103,6 +103,12 @@ try {
       };
       for (const i of [1, 2, 3]) await gather(i);
       assert.equal((await read(p)).timber, 5);
+      await life();
+      await key(p, "lifeForge");
+      await key(p, "lifeSmelt", 0);
+      assert.equal((await read(p)).implementsRank[0], 1);
+      await view(p, "smelt" + width);
+      await close();
       await p.close();
     }),
   );

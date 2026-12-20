@@ -35,3 +35,25 @@ test("采集互斥且特产加成只发给对应工种", () => {
     assert.equal(restore(backup(s))[name] - n, k === 2 ? 5 : 2);
   }
 });
+import { smelt } from "../../src/smith.ts";
+test("炼器足额扣料、优先低价鱼、实装且五阶封顶", () => {
+  const s = w.fresh();
+  assert.ok(!smelt(s, 0));
+  s.timber = s.herbs = s.ore = 500;
+  s.conquests[0] = 1;
+  s.fish[0] = s.caught[0] = 1;
+  s.fish[1] = s.caught[1] = 50;
+  const b = w.stats(s);
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 5; j++) assert.ok(smelt(s, i));
+    assert.ok(!smelt(s, i));
+  }
+  assert.equal(s.fish[0], 0);
+  assert.equal(s.fish[1], 6);
+  assert.deepEqual(w.stats(restore(backup(s))), {
+    ...b,
+    atk: b.atk + 20,
+    def: b.def + 10,
+    hp: b.hp + 125,
+  });
+});

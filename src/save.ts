@@ -1,3 +1,4 @@
+import { smith, validSmith } from "./smith.ts";
 import { pastime, validPastime } from "./pastime.ts";
 import { cycles, validCycles } from "./cycles.ts";
 import { invasion, validInvasion } from "./invasion.ts";
@@ -169,6 +170,7 @@ export function restore(text: string): State {
     invasion(),
     cycles(),
     pastime(),
+    smith(),
     growth(),
     formation(),
     fightState(),
@@ -328,6 +330,7 @@ export function restore(text: string): State {
     !validInvasion(s) ||
     !validCycles(s) ||
     !validPastime(s) ||
+    !validSmith(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||
