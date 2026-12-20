@@ -1,3 +1,4 @@
+import { frameAt, poseTime, stride } from "./motion.ts";
 import { drawBlade } from "./blades.ts";
 import { defenseArt } from "./defenseArt.ts";
 import guardians from "./art/atlas/guardians.png";
@@ -45,13 +46,6 @@ import {
 } from "./world.ts";
 
 const timings = config.attack.durationMs;
-function frameAt(t: number, times: number[]) {
-  for (let i = 0; i < times.length; i++) {
-    if (t < times[i]) return i;
-    t -= times[i];
-  }
-  return times.length - 1;
-}
 const ground = 267;
 const heroX = 365;
 const heights = [110, 132, 99, 192, 132, 129, 124, 201];
@@ -198,17 +192,15 @@ export class Battle extends Phaser.Scene {
       a.y = (i * 51 + this.clock / 50) % 273;
       a.rotation = this.clock / 600 + i;
     });
-    if (s.venture) this.pose(7 + (s.clockwise % 9), t);
+    this.pose(poseTime(s, t / 100));
     this.adventureView(s, this.hero);
     if (s.venture) return;
     if (s.trial) {
-      this.pose(7 + (s.beat % 9), t);
       this.spiritView(s, this.hero, 0);
       this.trialView(s, this.hero);
       return;
     }
-    const age = s.elapsedTicks - s.lastSwing;
-    this.pose(s.lastSwing && age < 4 && p >= 6 ? 12 + age : p, t);
+
     this.enemyPose(f, p, t);
     this.status(f);
     this.spells(f, p + t / 100);
@@ -273,15 +265,17 @@ export class Battle extends Phaser.Scene {
       if (u === 1) this.magic.strokeCircle(end, 212, 30);
     });
   }
-  pose(p: number, t: number) {
+  pose(p: number) {
+    const t = 0;
+    const step = stride(p, this.clock);
     const s = this.state;
     const attack = p >= 7 && p < 16;
-    let frame = Math.floor((p * 100 + t) / 100) % 8;
+    let frame = Math.floor((p * 8) / 6) % 8;
     if (attack) frame = 8 + frameAt((p - 7) * 100 + t, timings);
-    const waiting = s.paused || p === 6 || p >= 16 || !s.hp;
+    const waiting = (p >= 6 && p < 7) || p >= 16 || !s.hp;
     if (waiting)
       frame = frameAt(this.clock % 1800, [400, 320, 300, 120, 320, 340]);
-    const size = attack && !waiting ? 127 : 116;
+    const size = 123;
     this.hero
       .setTexture(waiting ? "idle" : "hero", frame)
       .setDisplaySize(size, size);
@@ -293,9 +287,8 @@ export class Battle extends Phaser.Scene {
         .setDisplaySize(137, 137);
     }
     const spot = position(s, 0);
-    this.hero.y = spot.y;
-    this.hero.x =
-      spot.x + (attack ? Math.sin(((p - 7 + t / 100) * Math.PI) / 9) * 30 : 0);
+    this.hero.y = spot.y - step.lift;
+    this.hero.x = spot.x + step.dx;
     robe(this.regalia, s, this.hero.x, this.hero.y, this.clock);
     const flight =
       attack && !waiting ? Math.sin(((p - 7 + t / 100) * Math.PI) / 9) : 0;
@@ -305,11 +298,8 @@ export class Battle extends Phaser.Scene {
       flight,
       time: this.clock,
     });
-    this.hero.angle = s.hp ? 0 : -50;
-    if (!waiting && p < 6)
-      this.hero.x -=
-        Math.max(0, 60 - p * 10 - t / 10) * (s.team.some(Boolean) ? 0.2 : 1);
-    if (p === 16 && !s.focused && s.hp && !s.paused)
+    this.hero.angle = s.hp ? step.angle : -50;
+    if (s.phase === 16 && !s.focused && s.hp && !s.paused)
       this.hero.setTint(0xff9285);
     else this.hero.clearTint();
   }
