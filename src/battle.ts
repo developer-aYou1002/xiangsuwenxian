@@ -1,3 +1,4 @@
+import { paintDepth } from "./depth.ts";
 import { impact, knockout } from "./impact.ts";
 import { dropStyle, illuminate } from "./dropArt.ts";
 import { bossAura, shatter } from "./bossArt.ts";
@@ -72,6 +73,8 @@ export class Battle extends Phaser.Scene {
   rear!: Phaser.GameObjects.Sprite;
   scroll = 0;
   mob!: Phaser.GameObjects.Sprite;
+  mist!: Phaser.GameObjects.Graphics;
+  near!: Phaser.GameObjects.Graphics;
   aura!: Phaser.GameObjects.Graphics;
   living = [false, false];
   bars!: Phaser.GameObjects.Graphics;
@@ -112,6 +115,7 @@ export class Battle extends Phaser.Scene {
   create() {
     this.back = this.add.image(480, 160, "sky").setDisplaySize(996, 332);
     this.skyShade = this.add.rectangle(480, 160, 960, 320);
+    this.mist = this.add.graphics();
     this.bars = this.add.graphics();
     this.allies = [0, 1, 2, 3].map(() =>
       this.add.sprite(0, 0, "cast1", 0).setOrigin(0.5, 0.88),
@@ -143,6 +147,7 @@ export class Battle extends Phaser.Scene {
       .setOrigin(0.5);
     for (let i = 0; i < 18; i++)
       this.dust.push(this.add.rectangle(i * 59, 0, 6, 3, 0xffdc78, 0.86));
+    this.near = this.add.graphics();
     this.spiritView = spiritArt(this);
     this.trialView = stageTrial(this);
     this.adventureView = defenseArt(this);
@@ -156,13 +161,19 @@ export class Battle extends Phaser.Scene {
     const f = monster(s),
       p = s.phase;
     const t = s.paused ? 0 : Math.max(0, Math.min(99, Date.now() - s.time));
-    if (p < 6 && !s.paused) this.scroll += delta;
+    if (!s.paused && !s.venture && !s.trial)
+      this.scroll += delta * (p < 6 ? 1 : 0.045);
+    paintDepth(s, this, {
+      step: this.scroll,
+      clock: this.clock,
+      zone: zone(s),
+    });
     this.back
       .setTexture(
         s.region ? "scenery" : "sky",
         s.region ? s.region - 1 : zone(s),
       )
-      .setDisplaySize(996, 332).x = 480 + Math.sin(this.scroll / 420) * 15;
+      .setDisplaySize(996, 332).x = 480 + -Math.sin(this.scroll / 2100) * 15;
     this.skyShade.setFillStyle(
       0x101642,
       0.15 - 0.15 * Math.cos(this.clock / 18000),

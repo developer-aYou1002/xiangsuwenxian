@@ -70,3 +70,9 @@ test("仅实际造成暴击伤害触发震屏", () => {
   ])
     assert.ok(!impact({ ...e, critical: true }).crit);
 });
+import { layerX } from "../../src/depth.ts";
+test("视差远慢近快，长时间移动循环边界在画面外", () => {
+  assert.ok(layerX(800, 1200, 0.038) > layerX(800, 1200, 0.165));
+  for (const t of [0, 1200, 28800000])
+    assert.ok(layerX(80, t, 0.165) >= -110 && layerX(80, t, 0.165) < 1090);
+});
