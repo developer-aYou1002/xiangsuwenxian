@@ -32,7 +32,14 @@ export const sections = [
     "life 山河志",
     "chronicle 问仙录",
   ],
-  ["经营", "stash 行囊", "catalog 首领图鉴", "home 洞府", "guild 宗门"],
+  [
+    "经营",
+    "stash 行囊",
+    "catalog 首领图鉴",
+    "home 洞府",
+    "guild 宗门",
+    "yard 家园",
+  ],
 ];
 const links = sections.flatMap((group) => group.slice(1));
 export const shortcuts = () => ({ pins: 0 });

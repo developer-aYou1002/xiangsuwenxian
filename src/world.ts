@@ -1,3 +1,4 @@
+import { homestead } from "./yard.ts";
 import { journal } from "./warJournal.ts";
 import { crests } from "./crests.ts";
 import { provisions } from "./provisions.ts";
@@ -220,6 +221,7 @@ export function fresh() {
     ...labyrinth(),
     ...layout(),
     ...guild(),
+    ...homestead(),
     ...journal(),
     ...crests(),
     ...provisions(),

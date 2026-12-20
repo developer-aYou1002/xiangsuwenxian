@@ -46,6 +46,7 @@ import "./style.css";
 import "./interface.css";
 import "./mobile.css";
 import "./utility.css";
+import "./yard.css";
 import { directory, pin, favoritesBar } from "./hub.ts";
 import { quickStatus, enableKeys, battleReadout } from "./mobile.ts";
 import { setupIcons } from "./icons.ts";
