@@ -1,15 +1,9 @@
 import { inheritColor, tune, variantLabels, chance } from "./variants.ts";
 import { canFly, canRide, ride, wardRate } from "./riding.ts";
 import { transformed, unionLabel } from "./unison.ts";
+import { roll } from "./beastRoll.ts";
 import type { State } from "./world.ts";
-import {
-  breeds,
-  roll,
-  transmit,
-  talents,
-  talent,
-  fieldTalent,
-} from "./beasts.ts";
+import { breeds, transmit, talents, talent, fieldTalent } from "./beasts.ts";
 export const nursery = () => ({
   dam: 0,
   sire: 0,

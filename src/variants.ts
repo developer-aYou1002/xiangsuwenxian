@@ -1,5 +1,5 @@
 import type { State } from "./world.ts";
-import { roll } from "./beasts.ts";
+import { roll } from "./beastRoll.ts";
 export const variants = () => ({
   variantKind: Array<number>(8).fill(0),
   dryBirths: Array<number>(8).fill(0),

@@ -1,6 +1,5 @@
 import { unison, validUnison } from "./unison.ts";
 import { riding, validRiding } from "./riding.ts";
-import { lineage, validLineage } from "./beasts.ts";
 import { variants, validVariants } from "./variants.ts";
 import { nursery, validNursery } from "./nursery.ts";
 import { pact, validPact } from "./pact.ts";
@@ -87,7 +86,7 @@ import { wardrobeState, validWardrobe } from "./wardrobe.ts";
 import { creation, validCreation } from "./creation.ts";
 import { expand, legends, validLegends } from "./legends.ts";
 import { missions, validMissions } from "./missions.ts";
-import { beasts, validBeasts } from "./beasts.ts";
+import { beasts, validBeasts, lineage, validLineage } from "./beasts.ts";
 import { treasures, validTreasures } from "./treasures.ts";
 import { metrics, validMetrics } from "./metrics.ts";
 import { tactics, validTactics } from "./tactics.ts";

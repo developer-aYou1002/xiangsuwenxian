@@ -1,6 +1,5 @@
 import { unison, coolUnion, fuseHit } from "./unison.ts";
 import { riding, swordHit } from "./riding.ts";
-import { lineage } from "./beasts.ts";
 import { variants } from "./variants.ts";
 import { nursery } from "./nursery.ts";
 import { pact } from "./pact.ts";
@@ -109,7 +108,7 @@ import { wearDown, wardrobeState } from "./wardrobe.ts";
 import { perform, creation } from "./creation.ts";
 import { legends } from "./legends.ts";
 import { hunt, missions } from "./missions.ts";
-import { capture, beasts } from "./beasts.ts";
+import { capture, beasts, lineage } from "./beasts.ts";
 import { pulse, guard, treasures } from "./treasures.ts";
 import { teamLifeDelta, closeBattle, enemyLife, metrics } from "./metrics.ts";
 import { prepare } from "./tactics.ts";

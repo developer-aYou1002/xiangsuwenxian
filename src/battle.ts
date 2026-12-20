@@ -152,6 +152,8 @@ export class Battle extends Phaser.Scene {
     });
   }
   create() {
+    for (const name of ["skyblade", "kirin"])
+      this.textures.get(name).setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.back = this.add.image(480, 160, "sky").setDisplaySize(996, 332);
     this.skyShade = this.add.rectangle(480, 160, 960, 320);
     this.mist = this.add.graphics();
@@ -663,6 +665,34 @@ export class Battle extends Phaser.Scene {
       }
     }
     floatTreasures(g, s, this.clock);
+    if (this.steed.visible && s.mutation[s.spirit - 1]) {
+      const tone = shades[s.variantKind[s.spirit - 1]];
+      g.lineStyle(3, tone, 0.9).strokeEllipse(
+        this.steed.x,
+        this.steed.y,
+        116,
+        18,
+      );
+      g.fillStyle(tone).fillRect(this.steed.x - 4, this.steed.y - 32, 9, 9);
+    }
+    if (s.uniteTicks) {
+      const cx = this.hero.x,
+        cy = this.hero.y - 50;
+      const color = s.mutation[s.spirit - 1]
+        ? shades[s.variantKind[s.spirit - 1]]
+        : 0xffdb78;
+      g.lineStyle(2, color, 0.8).strokeEllipse(cx, cy, 105, 118);
+      for (let j = 0; j < 6; j++) {
+        const angle = (j * Math.PI) / 3 + this.clock / 400;
+        g.fillStyle(color).fillRect(
+          Math.round(cx + 53 * Math.cos(angle)) - 3,
+          Math.round(cy + 59 * Math.sin(angle)) - 3,
+          6,
+          6,
+        );
+      }
+      drawBeast(g, s, cx, cy - 61);
+    }
     if (s.paused) return;
     drawDuet(g, s, t);
     const targetX = this.aimX();
@@ -718,24 +748,7 @@ export class Battle extends Phaser.Scene {
     // 装备品阶随角色显示，功法层数改变杖气的重数。
     const [weapon, armor, jewel] = s.worn;
     const colors = [0xb4ffed, 0x79ffa8, 0x89d5ff, 0xffd479];
-    if (s.uniteTicks) {
-      const cx = this.hero.x,
-        cy = this.hero.y - 50;
-      const color = s.mutation[s.spirit - 1]
-        ? shades[s.variantKind[s.spirit - 1]]
-        : 0xffdb78;
-      g.lineStyle(2, color, 0.8).strokeEllipse(cx, cy, 105, 118);
-      for (let j = 0; j < 6; j++) {
-        const angle = (j * Math.PI) / 3 + this.clock / 400;
-        g.fillStyle(color).fillRect(
-          Math.round(cx + 53 * Math.cos(angle)) - 3,
-          Math.round(cy + 59 * Math.sin(angle)) - 3,
-          6,
-          6,
-        );
-      }
-      drawBeast(g, s, cx, cy - 61);
-    } else if (s.spirit && !this.steed.visible)
+    if (!s.uniteTicks && s.spirit && !this.steed.visible)
       drawBeast(
         g,
         s,

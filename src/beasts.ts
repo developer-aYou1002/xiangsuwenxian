@@ -1,3 +1,4 @@
+import { roll } from "./beastRoll.ts";
 import { variantHit } from "./variants.ts";
 import type { State } from "./world.ts";
 const eight = (): number[] => Array(8).fill(0);
@@ -39,11 +40,6 @@ export function validBeasts(s: State) {
         : !(b || m || e);
     })
   );
-}
-// 独立序列避免捕捉或孵化改变灵装掉落。
-export function roll(s: State, n: number) {
-  s.beastSeed = (Math.imul(s.beastSeed || s.seed, 1664525) + 1013904223) >>> 0;
-  return Math.floor((s.beastSeed / 4294967296) * n);
 }
 export function capture(s: State, i: number) {
   if (guardian(i)) {
