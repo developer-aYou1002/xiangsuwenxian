@@ -1,0 +1,108 @@
+scale: 8
+outline: #152235
+palette:
+ . = transparent
+ W = #fff7d8
+ B = #abeede
+ C = #52cdb5
+ D = #208285
+ H = #294358
+ K = #151c31
+ G = #e89536
+ Y = #ffe580
+ R = #b73730
+frame: stride
+...........................Y....Y
+............................GY..G
+......................W....Y.GGG
+.......................BW..GGGY
+....................BB..BCCWBGWY
+...W...............CCBBBBBWWWWBB
+.WBBCC..............DDCBWWGWKKWWB
+..CCBWWB............BCCBWWYGWWWWWW
+.DDCCBBWCC..GYYYYYG..DCBWBCBBBWWHK
+.C..DCCBBWWWRRRRRRRWBBCBWBDDDHBBB
+.....DCCBWWWRGGGGRRWWBCBWBDG
+....CB.DWWWWRYRRYRRWWWWCBDYG
+...CC..BWWBWWRYGRWWBWWWWDC
+...D...BWBBCBBGRBBCCBWWBD
+.......CBBCCCCYYCCCCBBBCD
+.......DBCBDDDGGDDDDCBCD
+.......BCDDHHHH....HDBCH
+......CBH..DBH.....HD.HBB
+......BD....DD.....CD...BC
+.......CB...DH....BD.....BD
+........BY..GG....GY.....GY
+........GG........GG
+---
+frame: step0
+...........................Y....Y
+............................GY..G
+......................W....Y.GGG
+.......................BW..GGGY
+....................BB..BCCWBGWY
+...W...............CCBBBBBWWWWBB
+.WBBCC..............DDCBWWGWKKWWB
+..CCBWWB............BCCBWWYGWWWWWW
+.DDCCBBWCC..GYYYYYG..DCBWBCBBBWWHK
+.C..DCCBBWWWRRRRRRRWBBCBWBDDDHBBB
+.....DCCBWWWRGGGGRRWWBCBWBDG
+....CB.DWWWWRYRRYRRWWWWCBDYG
+...CC..BWWBWWRYGRWWBWWWWDC
+...D...BWBBCBBGRBBCCBWWBD
+.......CBBCCCCYYCCCCBBBCD
+.......DBCBDDDGGDDDDCBCD
+.......DCBDHHHH....HDBCH
+.......DBD.HDD......DBCD
+......BC...HBD.....DC.DB
+.....BD.....CD.....BD..BG
+....GY......GY.....GY
+............GG.....GG
+---
+frame: step1
+...........................Y....Y
+............................GY..G
+......................W....Y.GGG
+.......................BW..GGGY
+....................BB..BCCWBGWY
+...W...............CCBBBBBWWWWBB
+.WBBCC..............DDCBWWGWKKWWB
+..CCBWWB............BCCBWWYGWWWWWW
+.DDCCBBWCC..GYYYYYG..DCBWBCBBBWWHK
+.C..DCCBBWWWRRRRRRRWBBCBWBDDDHBBB
+.....DCCBWWWRGGGGRRWWBCBWBDG
+....CB.DWWWWRYRRYRRWWWWCBDYG
+...CC..BWWBWWRYGRWWBWWWWDC
+...D...BWBBCBBGRBBCCBWWBD
+.......CBBCCCCYYCCCCBBBCD
+.......DBCBDDDGGDDDDCBCD
+.......DCBDHHHH....HDBCH
+......BC..CDH......DHDCC
+.....BD....BC.....CD...BD
+....CD......BD...BD....CD
+...GY.......GY...GY...GY
+............GG........GG
+---
+frame: step2
+...........................Y....Y
+............................GY..G
+......................W....Y.GGG
+.......................BW..GGGY
+....................BB..BCCWBGWY
+...W...............CCBBBBBWWWWBB
+.WBBCC..............DDCBWWGWKKWWB
+..CCBWWB............BCCBWWYGWWWWWW
+.DDCCBBWCC..GYYYYYG..DCBWBCBBBWWHK
+.C..DCCBBWWWRRRRRRRWBBCBWBDDDHBBB
+.....DCCBWWWRGGGGRRWWBCBWBDG
+....CB.DWWWWRYRRYRRWWWWCBDYG
+...CC..BWWBWWRYGRWWBWWWWDC
+...D...BWBBCBBGRBBCCBWWBD
+.......CBBCCCCYYCCCCBBBCD
+.......DBCBDDDGGDDDDCBCD
+.......DBCDHHHH....HDBCH
+.......BCDH.DD.....BC.HDD
+.......DB...DD.....DB..DD
+.......BD..CD......BD...GY
+.......GY..GY......GY
+.......GG..........GG

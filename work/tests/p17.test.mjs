@@ -96,3 +96,19 @@ test("副天赋覆盖八种能力，双向传承不套娃，不重复扣铁", ()
     assert.equal(fieldTalent(s, old - 1), Math.ceil(talent(s, old - 1) / 2));
   }
 });
+import { ride, follow, wardRate } from "../../src/riding.ts";
+test("骑乘要求进化，防护随灵兽战力成长，召回与换幼兽自动落地", () => {
+  const s = pair();
+  assert.ok(!ride(s, 1));
+  s.evolution[0] = 1;
+  assert.ok(ride(s, 1));
+  assert.equal(mitigate(s, 100), 100 - wardRate(s));
+  assert.equal(restore(backup(s)).travelForm, 1);
+  follow(s, 1);
+  assert.equal(s.travelForm, 0);
+  s.travelForm = 1;
+  assert.throws(() => restore(backup(s)));
+  follow(s, 1);
+  assert.equal(s.spirit, 0);
+  assert.equal(s.travelForm, 0);
+});

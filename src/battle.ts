@@ -1,3 +1,5 @@
+import kirin from "./art/steeds/kirin.png";
+import { shades } from "./variants.ts";
 import { motes, refreshMs } from "./quality.ts";
 import { field, colors as zoneColors, forecast } from "./battlefield.ts";
 import { membersOnField } from "./formation.ts";
@@ -79,6 +81,7 @@ export class Battle extends Phaser.Scene {
   weaponArt!: Phaser.GameObjects.Graphics;
   ornaments!: Phaser.GameObjects.Graphics;
   bladeArt!: Phaser.GameObjects.Graphics;
+  steed!: Phaser.GameObjects.Sprite;
   regalia!: Phaser.GameObjects.Graphics;
   hero!: Phaser.GameObjects.Sprite;
   guards: Phaser.GameObjects.Sprite[] = [];
@@ -117,6 +120,7 @@ export class Battle extends Phaser.Scene {
   weatherLayer!: Phaser.GameObjects.Graphics;
   skyShade!: Phaser.GameObjects.Rectangle;
   preload() {
+    this.load.spritesheet("kirin", kirin, { frameWidth: 34, frameHeight: 22 });
     this.load.spritesheet("lords", guardians, {
       frameWidth: 64,
       frameHeight: 64,
@@ -154,6 +158,11 @@ export class Battle extends Phaser.Scene {
       this.add.sprite(0, 0, "cast1", 0).setOrigin(0.5, 0.88),
     );
     this.regalia = this.add.graphics();
+    this.steed = this.add
+      .sprite(heroX, ground, "kirin")
+      .setOrigin(0.44, 1)
+      .setScale(4)
+      .setVisible(false);
     this.hero = this.add.sprite(heroX, ground, "idle", 0).setOrigin(0.5, 0.9);
     this.guards = [0, 1, 2, 3].map(() => this.add.sprite(0, 0, "mob"));
     this.rear = this.add.sprite(655, 204, "mob");
@@ -399,6 +408,16 @@ export class Battle extends Phaser.Scene {
     const weapon = weaponStep(s, p);
     this.hero.y = spot.y - step.lift - weapon.lift;
     this.hero.x = spot.x + step.dx + weapon.advance - this.recoil(0);
+    const riding = s.travelForm === 1 && !!s.hp && !s.venture && !s.trial;
+    this.steed.setVisible(riding);
+    if (riding) {
+      const stride = Math.floor(this.clock / 120) % 4;
+      this.steed.setFrame(stride).setPosition(this.hero.x, spot.y + 4);
+      if (s.mutation[s.spirit - 1])
+        this.steed.setTint(shades[s.variantKind[s.spirit - 1]]);
+      else this.steed.clearTint();
+      this.hero.y -= 39 + 2 * (stride % 2);
+    }
     robe(this.regalia, s, this.hero.x, this.hero.y, this.clock);
     const flight = attack && !waiting ? Math.sin(((p - 7) * Math.PI) / 9) : 0;
     drawBlade(this.bladeArt, s, {
@@ -669,14 +688,14 @@ export class Battle extends Phaser.Scene {
     // 装备品阶随角色显示，功法层数改变杖气的重数。
     const [weapon, armor, jewel] = s.worn;
     const colors = [0xb4ffed, 0x79ffa8, 0x89d5ff, 0xffd479];
-    if (s.spirit)
+    if (s.spirit && !this.steed.visible)
       drawBeast(
         g,
         s,
         this.hero.x - 56 + Math.max(0, 1 - Math.abs(t - 11) / 2) * 150,
         137 + Math.sin(this.clock / 300) * 7,
       );
-    else if (s.pet) {
+    else if (s.pet && !s.spirit) {
       const x = this.hero.x - 48 + Math.max(0, 1 - Math.abs(t - 11) / 2) * 150,
         y = 136 + Math.sin(this.clock / 300) * 8;
       g.fillStyle(0xcffffb)

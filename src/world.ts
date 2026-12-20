@@ -1,3 +1,4 @@
+import { riding } from "./riding.ts";
 import { lineage } from "./beasts.ts";
 import { variants } from "./variants.ts";
 import { nursery } from "./nursery.ts";
@@ -214,6 +215,7 @@ export function fresh() {
     ...labyrinth(),
     ...layout(),
     ...guild(),
+    ...riding(),
     ...lineage(),
     ...variants(),
     ...nursery(),

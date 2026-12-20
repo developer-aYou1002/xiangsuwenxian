@@ -1,3 +1,4 @@
+import { saddle } from "./riding.ts";
 import { develop } from "./branches.ts";
 import { elementBoost } from "./climate.ts";
 import { fieldTalent } from "./beasts.ts";
@@ -78,7 +79,7 @@ export const stunned = (s: State) =>
   ((s.path === 4 && s.charges % 4 === 0) ||
     (s.path === 7 && s.charges % 3 === 0));
 export function mitigate(s: State, incoming: number) {
-  incoming = Math.max(0, incoming - fieldTalent(s, 4));
+  incoming = saddle(s, Math.max(0, incoming - fieldTalent(s, 4)));
   if (s.wave !== 3 && stunned(s)) return 0;
   if (s.path !== 2) return incoming;
   const blocked = Math.floor(incoming * (0.15 + resonance(s, 2) * 0.06));
