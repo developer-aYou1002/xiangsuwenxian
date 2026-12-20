@@ -433,17 +433,23 @@ export class Battle extends Phaser.Scene {
         .setDisplaySize(size, size);
     }
     this.guards.forEach((sprite, i) => {
-      const id = elite(s)
-        ? [5, 2, 4, 6][i]
-        : boss(s)
-          ? f === 3
-            ? 0
-            : 6
-          : i >= 2
-            ? i === 2
-              ? 2
+      const shadow = boss(s) && f === 7 && s.phaseBoss >= 2;
+      sprite.setAlpha(shadow ? 0.7 : 1);
+      if (shadow) sprite.setTint(0xb68aff);
+      else sprite.clearTint();
+      const id = shadow
+        ? f
+        : elite(s)
+          ? [5, 2, 4, 6][i]
+          : boss(s)
+            ? f === 3
+              ? 0
               : 6
-            : route(s, stages)[(s.wave + 1 + i) % 3];
+            : i >= 2
+              ? i === 2
+                ? 2
+                : 6
+              : route(s, stages)[(s.wave + 1 + i) % 3];
       const shoot = p >= 14 && p <= 16 && volley(s, i);
       const side = i % 2;
       const x = [575, 650, 548, 634][i] + Math.max(0, 6 - p - t / 100) * 13;
@@ -452,13 +458,13 @@ export class Battle extends Phaser.Scene {
         (i >= 2 ? 117 : airborne ? 198 : 229) -
         side * 2 +
         (airborne ? 5 * Math.sin(this.clock / 420 + i) : 0);
-      const width = heights[id] * 0.68;
+      const width = heights[id] * (shadow ? 0.48 : 0.68);
       sprite
         .setVisible(s.flank[i] > 0)
         .setTexture(shoot ? "strike" : "mob", id)
         .setDisplaySize(width, width)
         .setPosition(
-          (boss(s) ? [653, 695, 673, 710][i] : x) +
+          (shadow ? 687 + i * 97 : boss(s) ? [653, 695, 673, 710][i] : x) +
             (hit ? 5 : 0) -
             (shoot ? 8 : 0),
           y,
@@ -720,7 +726,9 @@ export class Battle extends Phaser.Scene {
         (boss(s)
           ? s.furious || s.round >= 18
             ? "狂暴 · "
-            : "首领 · "
+            : f === 7 && s.phaseBoss >= 2
+              ? "化影 · "
+              : "首领 · "
           : elite(s)
             ? "精英 · "
             : "") +

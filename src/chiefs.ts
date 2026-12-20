@@ -1,3 +1,4 @@
+import { terrain } from "./atlas.ts";
 import { lostAbove } from "./beyond.ts";
 import { lords, foretold } from "./landlords.ts";
 import type { State } from "./world.ts";
@@ -67,9 +68,21 @@ export function transition(s: State, deer: boolean, limit: number) {
       s.ward = Math.ceil(limit * 0.09);
     }
     if (ratio <= 0.15) s.phaseBoss = 3;
-  } else if (ratio <= 0.5 && !s.phaseBoss) {
-    s.phaseBoss = 1;
-    s.flank = [Math.ceil(limit * 0.055), Math.ceil(limit * 0.055), 0, 0];
+  } else {
+    if (ratio <= 0.5 && !s.phaseBoss) {
+      s.phaseBoss = 1;
+      s.flank = [Math.ceil(limit * 0.055), Math.ceil(limit * 0.055), 0, 0];
+    }
+    if (!s.rank && terrain(s) < 6 && !s.portal) return;
+    if (ratio <= 0.32 && s.phaseBoss < 2) {
+      s.phaseBoss = 2;
+      s.flank = [1, 1, 0, 0].map((n) => n * Math.ceil(limit * 0.055));
+      s.furious = false;
+    }
+    if (ratio <= 0.12) {
+      s.phaseBoss = 3;
+      s.furious = true;
+    }
   }
 }
 export function warning(s: State, deer: boolean) {
@@ -84,6 +97,7 @@ export function warning(s: State, deer: boolean) {
   const n = s.round + (s.phase < 7 ? 1 : 0);
   if (n % 4 === 2) return rage + "蓄力中";
   if (n % 4 === 3) return rage + "重斩";
+  if (s.phaseBoss >= 2 && s.flank.some(Boolean)) return rage + "双影合击";
   return rage + (s.phaseBoss ? "破军横扫" : "玄甲");
 }
 function foretoldWithoutBlock(s: State) {
@@ -121,6 +135,7 @@ export function retaliation(
   else if (s.round % 4 === 2) factor = 0;
   else if (s.round % 4 === 3) factor = 1.95;
   else if (s.phaseBoss) factor = 1.14;
+  if (!deer && s.phaseBoss >= 2) factor *= 1 + 0.08 * alive;
   if (s.round >= 18 || s.furious) factor *= 1.18;
   return Math.round(base * factor);
 }

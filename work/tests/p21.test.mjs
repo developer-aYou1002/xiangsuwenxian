@@ -73,3 +73,24 @@ test("精英词条互斥且复现", () => {
   }
   assert.equal(found.size, 3);
 });
+import { transition, retaliation } from "../../src/chiefs.ts";
+test("召兵、化影、击破后不再召回、残血狂暴", () => {
+  const s = pack(8);
+  s.wave = 3;
+  s.enemy = 500;
+  transition(s, false, 1000);
+  assert.equal(s.phaseBoss, 1);
+  s.flank.fill(0);
+  s.enemy = 320;
+  transition(s, false, 1000);
+  assert.equal(s.phaseBoss, 2);
+  assert.deepEqual(s.flank, [55, 55, 0, 0]);
+  s.round = 1;
+  assert.ok(retaliation(s, false, 1000, 100, 0) > 120);
+  s.flank.fill(0);
+  s.enemy = 110;
+  transition(s, false, 1000);
+  assert.equal(s.phaseBoss, 3);
+  assert.ok(s.furious);
+  assert.ok(!s.flank.some(Boolean));
+});
