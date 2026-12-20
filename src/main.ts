@@ -25,7 +25,7 @@ import { battleReadout } from "./mobile.ts";
 import { setupIcons } from "./icons.ts";
 import { setupFullScreen } from "./fullscreen.ts";
 setupIcons();
-setupFullScreen();
+setupFullScreen(render);
 import { report, warning as bossWarning } from "./chiefs.ts";
 import { pathsInfo } from "./paths.ts";
 import { challenges } from "./town.ts";

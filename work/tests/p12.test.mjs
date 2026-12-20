@@ -148,3 +148,149 @@ test("刷宝统计记录实际战斗增量，暂停和手动操作不计入", ()
   s.bossKept[7] = 2;
   assert.throws(() => restore(backup(s)));
 });
+import { prepare } from "../../src/tactics.ts";
+test("饮血武器禁用自动耗药并按主角伤害回血", () => {
+  const s = veteran();
+  const g = s.bag[0];
+  s.blackOre = 5;
+  assert.ok(imbue(s, g, 4));
+  manage(s, "don", g.id);
+  s.hp = 1;
+  s.drinkAt = 5;
+  s.drinkCD = 0;
+  s.medicine = 2;
+  prepare(s, () => 100);
+  assert.equal(s.hp, 1);
+  assert.equal(s.medicine, 2);
+  assert.equal(siphon(2, 99, 100), 31);
+  s.phase = 11;
+  s.lastSwing = 0;
+  s.enemy = 100000;
+  s.queued = 2;
+  const e = w.trainingStep(s);
+  assert.equal(e.type, "hit");
+  assert.equal(s.hp, Math.min(w.stats(s).hp, 1 + Math.floor(e.amount * 0.3)));
+});
+import { activate } from "../../src/heroSkills.ts";
+test("饮血魔刀跳过自动治疗并保留魔修献祭成本", () => {
+  const s = veteran(),
+    g = s.bag[0];
+  s.blackOre = 5;
+  imbue(s, g, 4);
+  manage(s, "don", g.id);
+  s.hp = 1;
+  s.queued = 0;
+  s.autoCast = true;
+  s.wave = 0;
+  s.heroCD.fill(0);
+  assert.equal(activate(s, 100, 10), 10);
+  s.customCast = true;
+  s.heroCD.fill(0);
+  s.enabled.fill(1);
+  s.conditions.fill(0);
+  s.actions[0] = 1;
+  s.actions[1] = 0;
+  assert.equal(activate(s, 100, 10), 10);
+  s.path = 3;
+  s.nodes.fill(0);
+  s.phase = 11;
+  s.lastSwing = 0;
+  s.enemy = 100000;
+  const hp = (s.hp = w.stats(s).hp),
+    old = s.totals[s.front.length];
+  const e = w.trainingStep(s);
+  assert.equal(e.type, "hit");
+  assert.equal(
+    s.totals[s.front.length] - old,
+    s.hp - hp + Math.floor(hp * 0.04),
+  );
+});
+test("困难首领在满包也记暗金与玄晶，自动替换不能损毁加工件", () => {
+  const s = veteran();
+  s.rank = 1;
+  for (const g of s.bag) {
+    g.locked = false;
+    g.sockets = [1];
+  }
+  const items = structuredClone(s.bag);
+  for (let n = 0; n < 1000; n++) drop(s, true, 7);
+  assert.deepEqual(s.bag, items);
+  assert.equal(s.blackOre, 1000);
+  assert.ok(s.bossDark[7] > 0);
+  assert.equal(s.smelted, 1000);
+});
+import { frozenCrit } from "../../src/umbral.ts";
+test("逆鳞按关重置，寒霜只响应有效冻结，九幽与时光按层数和攻击次数触发", () => {
+  const s = veteran(),
+    g = s.bag[0];
+  s.blackOre = 5;
+  imbue(s, g, 2);
+  manage(s, "don", g.id);
+  assert.equal(endure(s, s.hp), s.hp - 1);
+  assert.equal(endure(s, s.hp), s.hp);
+  w.travel(s, s.stage);
+  assert.equal(endure(s, s.hp), s.hp - 1);
+  g.dark = 5;
+  s.path = 0;
+  s.reacted = 2;
+  s.reactAt = s.elapsedTicks;
+  assert.ok(frozenCrit(s));
+  s.elapsedTicks += 30;
+  assert.ok(!frozenCrit(s));
+  s.ghosts = 3;
+  s.turn = 7;
+  s.heroCD.fill(3);
+  assert.equal(darkStrike(s, [7, 8], 100, 100), 136);
+  assert.equal(s.heroCD[0], 3);
+  s.turn++;
+  darkStrike(s, [8], 100, 100);
+  assert.ok(s.heroCD.every((n) => !n));
+  const rolls = Array.from({ length: 200 }, (_, i) => {
+    s.turn = i + 1;
+    return darkStrike(s, [9], 0, 100);
+  });
+  assert.ok(Math.min(...rolls) >= 55 && Math.max(...rolls) <= 165);
+  assert.ok(new Set(rolls).size > 10);
+});
+test("雷神戒为所有侧翼增加衰减伤害，副本中破损后不触发", () => {
+  const s = veteran(),
+    g = s.bag[0];
+  s.blackOre = 5;
+  imbue(s, g, 3);
+  manage(s, "don", g.id);
+  s.phase = 11;
+  s.lastSwing = 0;
+  s.enemy = 100000;
+  s.flank = [100000, 100000, 100000];
+  s.mode = 1;
+  g.durability = 100;
+  const t = structuredClone(s);
+  delete t.bag[0].dark;
+  const atk = w.stats(s).atk;
+  w.trainingStep(t);
+  w.trainingStep(s);
+  for (let i = 0; i < 3; i++)
+    assert.equal(t.flank[i] - s.flank[i], Math.ceil(atk * 0.7 ** i));
+  g.durability = 0;
+  assert.ok(!loadout(s).dark.includes(3));
+});
+test("战报分开记录地方首领、塔灵、夜猎与普通首领，拒绝伪造累计值", () => {
+  const s = veteran();
+  s.region = 10;
+  drop(s, true, 7);
+  s.region = 0;
+  s.climbing = true;
+  s.peak = 19;
+  drop(s, true, 7);
+  s.climbing = false;
+  s.nightRun = 1;
+  drop(s, true, 7);
+  s.nightRun = 0;
+  drop(s, true, 7);
+  assert.deepEqual(
+    s.bossKills.flatMap((n, i) => (n ? [i] : [])),
+    [7, 17, 19, 28],
+  );
+  s.smelted++;
+  assert.throws(() => restore(backup(s)));
+});

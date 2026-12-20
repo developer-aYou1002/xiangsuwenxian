@@ -1,3 +1,4 @@
+import { hasDark } from "./umbral.ts";
 import { exploit } from "./pressure.ts";
 import { prime } from "./infusion.ts";
 import { bestHit } from "./boards.ts";
@@ -91,7 +92,8 @@ export function act(
   )
     s.sealNext = true;
   const before = enemyLife(s),
-    life = teamLifeDelta(s);
+    life = teamLifeDelta(s),
+    hp = s.hp;
   const duet = unite(s, id, heroMax());
   const blessing = pulse(s, id, heroMax());
   ambush(s, id, stats.atk);
@@ -145,6 +147,7 @@ export function act(
   deal(s, amount);
   bestHit(s, id, before - enemyLife(s));
   s.totals[id] += before - enemyLife(s);
+  if (hasDark(s, 4)) s.hp = Math.min(s.hp, hp);
   s.totals[s.front.length + id] += teamLifeDelta(s) - life;
   afterStrike(s, enemyMax(), before - enemyLife(s));
   if (boss) transition(s, deer, enemyMax());

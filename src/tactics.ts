@@ -1,3 +1,4 @@
+import { hasDark } from "./umbral.ts";
 import type { State } from "./world.ts";
 import { alive, allyStats, four } from "./followers.ts";
 export const styles = ["均衡", "输出", "保命", "首领"];
@@ -75,6 +76,7 @@ export function prepare(s: State, max: () => number) {
   if (
     s.hp &&
     s.medicine &&
+    !hasDark(s, 4) &&
     !s.drinkCD &&
     s.drinkAt &&
     s.hp * 10 <= max() * s.drinkAt

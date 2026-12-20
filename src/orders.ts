@@ -1,3 +1,4 @@
+import { hasDark } from "./umbral.ts";
 import { charged } from "./pressure.ts";
 import type { State } from "./world.ts";
 import { effect } from "./infusion.ts";
@@ -36,7 +37,12 @@ export function decide(s: State, max: number, limit: number) {
   for (let i = 0; i < s.conditions.length; i++) {
     const skill = s.actions[i],
       n = s.thresholds[i];
-    if (!s.enabled[i] || s.heroCD[skill] || (skill === 2 && s.sealNext))
+    if (
+      !s.enabled[i] ||
+      (skill === 1 && hasDark(s, 4)) ||
+      s.heroCD[skill] ||
+      (skill === 2 && s.sealNext)
+    )
       continue;
     const ok = [
       true,

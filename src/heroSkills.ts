@@ -1,3 +1,4 @@
+import { hasDark } from "./umbral.ts";
 import { decide } from "./orders.ts";
 import type { State } from "./world.ts";
 export const techniques = ["裂空斩", "回元诀", "镇魔印"];
@@ -52,9 +53,13 @@ export function activate(s: State, max: number, atk: number, limit = s.enemy) {
         (k) =>
           !s.heroCD[k] &&
           (k === 0 ||
-            (k === 1 && s.hp * 2 <= max) ||
+            (k === 1 && s.hp * 2 <= max && !hasDark(s, 4)) ||
             (k === 2 && s.wave === 3 && !s.sealNext)),
       ) ?? -1;
+  if (i === 1 && hasDark(s, 4)) {
+    s.queued = 0;
+    return 0;
+  }
   if (i < 0 || s.heroCD[i]) return 0;
   s.heroCD[i] = recovery[i];
   s.queued = 0;

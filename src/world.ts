@@ -703,21 +703,8 @@ function combatStep(s: State) {
   return e;
 }
 export const trainingStep = (s: State) => step(s, true);
-function step(s: State, dummy = false) {
+function step(s: State, dummy = false): Event | undefined {
   if (s.flameTicks) s.flameTicks--;
-  if (!hasDark(s, 4)) return strikeStep(s, dummy);
-  const before = s.totals[s.front.length];
-  const e = strikeStep(s, dummy);
-  if (!e || e.type === "hit" || e.type === "hurt")
-    siphon(
-      s,
-      before,
-      e?.type === "hit" && !e.actor ? Math.floor(e.amount * 0.3) : 0,
-      stats(s).hp,
-    );
-  return e;
-}
-function strikeStep(s: State, dummy: boolean): Event | undefined {
   s.elapsedTicks++;
   s.duration++;
   if (s.breach) s.breach--;
@@ -749,7 +736,9 @@ function strikeStep(s: State, dummy: boolean): Event | undefined {
     tally(s, [0, 0, 0, 0, 1, 0]);
     const before = enemyLife(s),
       life = teamLifeDelta(s);
-    const hero = stats(s);
+    const hp = s.hp,
+      priorHealing = s.totals[s.front.length],
+      hero = stats(s);
     const critical = (++s.turn * 37) % 100 < hero.crit || frozenCrit(s);
     const active = activate(s, hero.hp, hero.atk, danger(s).hp);
     const kit = loadout(s);
@@ -788,6 +777,11 @@ function strikeStep(s: State, dummy: boolean): Event | undefined {
       hero.hp,
       s.hp + heal * 2 + Math.floor((amount * Math.min(25, kit.drain)) / 100),
     );
+    if (kit.dark.includes(4)) {
+      // 魔修献祭提前记入治疗列，以抵消净气血变化中的支出。禁疗仍应支付这笔代价。
+      const sacrifice = s.totals[s.front.length] - priorHealing;
+      s.hp = siphon(hp - sacrifice, amount, hero.hp);
+    }
     s.pierced = Math.min(rearLimit(s), s.pierced + Math.floor(amount / 2));
     const target = s.enemy ? -1 : s.flank.findIndex((v) => v > 0);
     const sweep =

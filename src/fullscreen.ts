@@ -1,4 +1,4 @@
-export function setupFullScreen() {
+export function setupFullScreen(refresh: () => void) {
   const button = document.getElementById("fullscreen")!;
   let active = false,
     scroll = 0;
@@ -11,6 +11,7 @@ export function setupFullScreen() {
     const label = value ? "退出全屏" : "全屏战斗";
     button.setAttribute("aria-label", label);
     button.title = label;
+    if (value) refresh();
     window.scrollTo(0, value ? 0 : scroll);
   }
   function leave() {

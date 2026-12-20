@@ -75,10 +75,5 @@ export function endure(s: State, hit: number) {
   s.escaped = true;
   return s.hp - 1;
 }
-export function siphon(s: State, healing: number, drain: number, max: number) {
-  const j = s.front.length;
-  const restored = s.totals[j] - healing;
-  const baseline = Math.max(0, s.hp - Math.max(0, restored));
-  s.hp = Math.min(max, baseline + drain);
-  s.totals[j] = healing + s.hp - baseline;
-}
+export const siphon = (hp: number, damage: number, max: number) =>
+  Math.min(max, hp + Math.floor(damage * 0.3));
