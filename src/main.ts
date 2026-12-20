@@ -479,12 +479,14 @@ function render() {
     s.region
       ? lands[s.region - 1]
       : s.mode
-        ? s.raidTicks
-          ? "世界首领"
-          : s.climbing
-            ? "无尽塔 " + (s.peak + 1) + "层"
-            : challenges[s.mode] +
-              (s.mode === 2 ? " " + (s.tower + 1) + "层" : "")
+        ? s.nightRun
+          ? "夜间追猎"
+          : s.raidTicks
+            ? "世界首领"
+            : s.climbing
+              ? "无尽塔 " + (s.peak + 1) + "层"
+              : challenges[s.mode] +
+                (s.mode === 2 ? " " + (s.tower + 1) + "层" : "")
         : w.areas[w.zone(s)],
   );
   document.body.classList.toggle("compact", s.compact);

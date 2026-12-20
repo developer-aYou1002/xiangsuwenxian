@@ -1,3 +1,4 @@
+import { moon, moonStart, canHunt, moonLoot } from "./moon.ts";
 import { smith } from "./smith.ts";
 import { pastime } from "./pastime.ts";
 import { cycles, canCycle, gifts } from "./cycles.ts";
@@ -170,6 +171,7 @@ export function fresh() {
     ...cycles(),
     ...pastime(),
     ...smith(),
+    ...moon(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -203,7 +205,7 @@ export type State = ReturnType<typeof fresh>;
 export const zone = (s: State) => Math.floor(terrain(s) / 4);
 export const boss = (s: State) => s.wave === 3;
 export const monster = (s: State) =>
-  s.raidTicks ? 7 : route(s, stages)[s.wave];
+  s.nightRun || s.raidTicks ? 7 : route(s, stages)[s.wave];
 export function stats(s: State) {
   const kit = loadout(s),
     seals = sealBonus(s);
@@ -312,7 +314,7 @@ export function rearLimit(s: State) {
 export { need, gate };
 export function breakthrough(s: State, replay = false) {
   const n = need(s);
-  if (s.venture || s.trial || s.raidTicks) return false;
+  if (s.venture || s.trial || s.raidTicks || s.nightRun) return false;
   if (s.level === 8) return replay && begin(s, stats(s));
   if (!n || s.xp < n || s.unlocked < gate(s) || s.jade < crystals(s))
     return false;
@@ -382,6 +384,7 @@ export function travel(s: State, to: number, result = 3, region = 0) {
   if (result === 1) finishRank(s);
   closeBattle(s, result);
   s.climbing = false;
+  s.nightRun = 0;
   s.mode = 0;
   if (region !== s.region) s.target = 0;
   s.region = region;
@@ -403,6 +406,16 @@ export function cycle(s: State, i: number) {
   s.talents[i]++;
   s.level = s.late = s.xp = s.rank = s.fieldArt = s.echoAt = s.resolve = 0;
   return travel(s, 0);
+}
+export function moonGate(s: State) {
+  if (s.nightRun) return travel(s, s.stage);
+  if (!canHunt(s) || !travel(s, s.stage)) return false;
+  moonStart(s);
+  s.mode = 1;
+  s.wave = 3;
+  spawn(s);
+  s.enemy = danger(s).hp;
+  return true;
 }
 export function raidGate(s: State) {
   if (s.raidTicks) return travel(s, s.stage);
@@ -558,6 +571,11 @@ function reward(s: State): Event {
         1,
         s.auto && !s.target ? Math.min(lands.length, s.region + 1) : s.region,
       );
+      return msg;
+    }
+    if (s.nightRun) {
+      msg.trial = moonLoot(s);
+      travel(s, s.stage, 1);
       return msg;
     }
     if (s.climbing) {
@@ -753,7 +771,15 @@ function step(s: State): Event | undefined {
       ? (s.enemy
           ? lordHit(
               s,
-              retaliation(s, monster(s) === 3, danger(s).hp, incoming, frost),
+              retaliation(
+                s,
+                monster(s) === 3,
+                danger(s).hp,
+                s.nightRun && s.round % 3 === 0
+                  ? Math.ceil(incoming * 1.5)
+                  : incoming,
+                frost,
+              ),
               danger(s),
             )
           : 0) + twinBlow(s, danger(s).atk, defense, sealed(s, frost))

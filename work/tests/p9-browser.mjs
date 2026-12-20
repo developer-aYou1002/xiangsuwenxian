@@ -127,6 +127,19 @@ try {
       await key(p, "lifeSky");
       assert.match(await p.locator("dialog").innerText(), /增伤 \+25%/);
       await close();
+      await align(3600, 1800);
+      await life();
+      await key(p, "lifeMoon");
+      await key(p, "lifeHunt");
+      assert.ok((await read(p)).nightRun);
+      await view(p, "night" + width);
+      await play(90);
+      assert.equal((await read(p)).moonWins, 1);
+      await life();
+      await key(p, "lifeMoon");
+      assert.ok(await p.locator('[data-key="lifeHunt"]').isDisabled());
+      await view(p, "moon" + width);
+      await close();
       await p.close();
     }),
   );

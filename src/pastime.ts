@@ -1,3 +1,5 @@
+import { moonPage } from "./moon.ts";
+import { moonGate } from "./world.ts";
 import { outlook } from "./climate.ts";
 import { smelt, smithPage } from "./smith.ts";
 import type { State } from "./world.ts";
@@ -69,6 +71,7 @@ const pages = [
   ["life", "山野"],
   ["lifeForge", "炼器"],
   ["lifeSky", "天象"],
+  ["lifeMoon", "夜猎"],
 ];
 export function living(s: State, key: string, i: number) {
   const tabs =
@@ -80,6 +83,8 @@ export function living(s: State, key: string, i: number) {
       )
       .join("") +
     "</div>";
+  if (key === "lifeHunt" && moonGate(s)) return "";
+  if (key === "lifeMoon" || key === "lifeHunt") return tabs + moonPage(s);
   if (key === "lifeSky") return tabs + outlook(s);
   if (key === "lifeForge" || key === "lifeSmelt") {
     if (key === "lifeSmelt") smelt(s, i);

@@ -91,3 +91,27 @@ test("雷链及冰法天气增伤不影响散修", () => {
     }
   }
 });
+import { readFileSync } from "node:fs";
+const veteran = () =>
+  restore(readFileSync("work/tests/party-save.json", "utf8"));
+test("隐藏首领昼间锁定，夜间开战跨昼击败，撤退可重试", () => {
+  const s = veteran();
+  s.paused = false;
+  advance(s, s.time + (3600 - (s.elapsedTicks % 3600)) * 100);
+  assert.ok(!w.moonGate(s));
+  advance(s, s.time + 180000);
+  assert.ok(w.moonGate(s));
+  assert.ok(w.moonGate(s));
+  assert.ok(!s.nightRun);
+  advance(s, s.time + 179900);
+  assert.ok(w.moonGate(s));
+  const ruins = s.ruins;
+  w.tick(s);
+  const t = restore(backup(s));
+  assert.ok(!night(t));
+  advance(t, t.time + 90000);
+  assert.equal(t.moonWins, 1);
+  assert.equal(t.ruins, ruins);
+  assert.equal(t.timber, 8);
+  restore(backup(t));
+});

@@ -1,3 +1,4 @@
+import { moon, validMoon } from "./moon.ts";
 import { smith, validSmith } from "./smith.ts";
 import { pastime, validPastime } from "./pastime.ts";
 import { cycles, validCycles } from "./cycles.ts";
@@ -171,6 +172,7 @@ export function restore(text: string): State {
     cycles(),
     pastime(),
     smith(),
+    moon(),
     growth(),
     formation(),
     fightState(),
@@ -331,6 +333,7 @@ export function restore(text: string): State {
     !validCycles(s) ||
     !validPastime(s) ||
     !validSmith(s) ||
+    !validMoon(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||
