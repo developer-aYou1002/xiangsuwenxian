@@ -1,3 +1,4 @@
+import { living } from "./pastime.ts";
 import { chronicle } from "./chronicle.ts";
 import { selectBlade, colors } from "./blades.ts";
 import { exchange, setText } from "./loot.ts";
@@ -216,6 +217,7 @@ ${["诛魔阵 +18% 攻", "御雷阵 +20% 血"].map((n, j) => button("rite", j + 
 }`;
 }
 export function panel(s: State, key: string, i: number) {
+  if (key.startsWith("life")) return living(s, key, i);
   if (
     key === "chronicle" ||
     key.startsWith("bookP8") ||

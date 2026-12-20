@@ -273,3 +273,5 @@ body.theater main > :is(.extra, .columns, .gates, footer) {
 }
 .gates [data-key=chronicle]{--scene:100% 53%}
 @media(max-width:680px){.gates{display:grid;grid-template-columns:1fr 1fr}}
+.gates [data-key=life]{--scene:20% 35%}
+@media(max-width:680px){#almanac{grid-column:1/-1}}

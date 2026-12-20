@@ -1,3 +1,4 @@
+import { pastime, validPastime } from "./pastime.ts";
 import { cycles, validCycles } from "./cycles.ts";
 import { invasion, validInvasion } from "./invasion.ts";
 import { rotate, bounties, validBounties } from "./bounties.ts";
@@ -166,6 +167,7 @@ export function restore(text: string): State {
     bounties(),
     invasion(),
     cycles(),
+    pastime(),
     growth(),
     formation(),
     fightState(),
@@ -245,6 +247,8 @@ export function restore(text: string): State {
                 "timeBoard",
                 "bountyProgress",
                 "talents",
+                "fish",
+                "caught",
                 "threat",
                 "wounds",
                 "cooldown",
@@ -322,6 +326,7 @@ export function restore(text: string): State {
     !validBounties(s) ||
     !validInvasion(s) ||
     !validCycles(s) ||
+    !validPastime(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

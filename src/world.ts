@@ -1,3 +1,4 @@
+import { pastime } from "./pastime.ts";
 import { cycles, canCycle, gifts } from "./cycles.ts";
 import { raidEnd, raidStart, invasion } from "./invasion.ts";
 import { tally, bounties } from "./bounties.ts";
@@ -166,6 +167,7 @@ export function fresh() {
     ...bounties(),
     ...invasion(),
     ...cycles(),
+    ...pastime(),
     ...growth(),
     ...formation(),
     ...fightState(),
