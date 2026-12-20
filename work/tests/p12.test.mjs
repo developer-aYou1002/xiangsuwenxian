@@ -94,3 +94,14 @@ test("装备外观跟随穿戴者及耐久状态", () => {
   g.durability = 0;
   assert.equal(regaliaOf(s, 1).dark, 0);
 });
+import { comparePage, alternative } from "../../src/compare.ts";
+test("试穿和实穿属性一致，模拟不改变资源与阵容", () => {
+  const s = veteran(),
+    g = s.bag[1];
+  const before = backup(s);
+  assert.match(comparePage(s, "compareTest" + g.id, 0), /5 桩/);
+  const t = alternative(s, g, 0);
+  assert.equal(backup(s), before);
+  manage(s, "don", g.id);
+  assert.deepEqual(w.stats(s), w.stats(t));
+});

@@ -110,6 +110,16 @@ try {
       await close();
       await p.waitForTimeout(300);
       await view(p, "ornament" + width);
+      const awaitSlot = (await read(p)).bag.find((g) => g.id === id).slot;
+      const candidate = (await read(p)).bag.find(
+        (g) => g.id !== id && g.slot === awaitSlot,
+      );
+      await key(p, "stash");
+      await key(p, "compare" + candidate.id);
+      await key(p, "compareTest" + candidate.id);
+      assert.match(await p.locator("dialog").innerText(), /5 桩/);
+      await view(p, "compare" + width);
+      await close();
       await p.close();
     }),
   );
