@@ -1,3 +1,4 @@
+import { affection } from "./affection.ts";
 import { farm } from "./farm.ts";
 import { pickup } from "./pickup.ts";
 import { gearArt } from "./gearArt.ts";
@@ -203,6 +204,7 @@ export function fresh() {
     ...gearArt(),
     ...pickup(),
     ...farm(),
+    ...affection(),
     ...growth(),
     ...formation(),
     ...fightState(),

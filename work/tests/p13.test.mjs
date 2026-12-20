@@ -17,3 +17,21 @@ test("十二人档案独立，未结识隐世人物不泄露", () => {
   for (const [i, p] of profiles.entries())
     assert.ok(book(s, "heart" + i).includes(p[2]));
 });
+import { present } from "../../src/affection.ts";
+test("偏好提升、越级拦截与资源保护", () => {
+  const s = veteran(),
+    ore = s.ore;
+  assert.ok(!present(s, 7, 0));
+  assert.ok(present(s, 0, 0));
+  assert.equal(s.ore, ore - 4);
+  assert.equal(s.bond[0], 4);
+  assert.ok(present(s, 0, 1));
+  assert.equal(s.warmth[0], 4);
+  for (let n = 0; n < 3; n++) present(s, 0, 0);
+  assert.equal(restore(backup(s)).warmth[0], 12);
+  assert.ok(!present(s, 0, 0));
+  s.herbs = 0;
+  assert.ok(!present(s, 1, 1));
+  s.warmth[7] = 1;
+  assert.throws(() => restore(backup(s)));
+});

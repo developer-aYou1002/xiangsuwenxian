@@ -87,6 +87,9 @@ try {
       await key(p, "heart0");
       assert.match(await p.locator("dialog").innerText(), /火灵根/);
       await view(p, "profile13-" + width);
+      for (let j = 0; j < 4; j++) await key(p, "heart0-give0");
+      assert.equal((await read(p)).warmth[0], 12);
+      await view(p, "gift13-" + width);
       await p.close();
     }),
   );

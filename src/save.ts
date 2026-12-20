@@ -1,3 +1,4 @@
+import { affection, validAffection } from "./affection.ts";
 import { farm, validFarm } from "./farm.ts";
 import { pickup, validPickup } from "./pickup.ts";
 import { gearArt, validGearArt } from "./gearArt.ts";
@@ -197,6 +198,7 @@ export function restore(text: string): State {
     gearArt(),
     pickup(),
     farm(),
+    affection(),
     growth(),
     formation(),
     fightState(),
@@ -381,6 +383,7 @@ export function restore(text: string): State {
     !validGearArt(s) ||
     !validPickup(s) ||
     !validFarm(s) ||
+    !validAffection(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||
