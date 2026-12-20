@@ -1,3 +1,4 @@
+import { farm } from "./farm.ts";
 import { pickup } from "./pickup.ts";
 import { gearArt } from "./gearArt.ts";
 import {
@@ -201,6 +202,7 @@ export function fresh() {
     ...umbral(),
     ...gearArt(),
     ...pickup(),
+    ...farm(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -676,6 +678,8 @@ export function tick(s: State): Event | undefined {
     if (resolveTrial(s)) promote(s);
     return;
   }
+  const gold = s.gold,
+    xp = s.xp;
   const event = combatStep(s);
   record(s, event);
   if (s.raidTicks) {
@@ -683,6 +687,9 @@ export function tick(s: State): Event | undefined {
       travel(s, s.stage, s.hp ? 1 : 2);
     else s.raidTicks--;
   }
+  s.farmTicks++;
+  s.farmGold += Math.max(0, s.gold - gold);
+  s.farmXp += Math.max(0, s.xp - xp);
   return event;
 }
 function combatStep(s: State) {

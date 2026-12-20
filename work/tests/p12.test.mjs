@@ -127,3 +127,24 @@ test("规则交集、流派优先、已有装备不变", () => {
   assert.equal(old, backup(s));
   restore(backup(s));
 });
+import { farmPage } from "../../src/farm.ts";
+test("刷宝统计记录实际战斗增量，暂停和手动操作不计入", () => {
+  const s = veteran();
+  w.tick(s);
+  assert.equal(s.farmTicks, 0);
+  s.paused = false;
+  const { gold, xp, serial } = s;
+  for (let i = 0; i < 1800; i++) w.tick(s);
+  assert.equal(s.farmTicks, 1800);
+  assert.equal(s.farmGold, s.gold - gold);
+  assert.equal(s.farmXp, s.xp - xp);
+  assert.equal(s.bagged + s.smelted, s.serial - serial);
+  assert.ok(s.bossKills.some(Boolean));
+  assert.deepEqual(restore(backup(s)).bossKills, s.bossKills);
+  farmPage(s, "farmReset");
+  assert.equal(s.farmTicks, 0);
+  drop(s, true, 7);
+  assert.equal(s.bossKills[7], 1);
+  s.bossKept[7] = 2;
+  assert.throws(() => restore(backup(s)));
+});

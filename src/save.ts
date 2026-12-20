@@ -1,3 +1,4 @@
+import { farm, validFarm } from "./farm.ts";
 import { pickup, validPickup } from "./pickup.ts";
 import { gearArt, validGearArt } from "./gearArt.ts";
 import { umbral, validUmbral } from "./umbral.ts";
@@ -195,6 +196,7 @@ export function restore(text: string): State {
     umbral(),
     gearArt(),
     pickup(),
+    farm(),
     growth(),
     formation(),
     fightState(),
@@ -282,6 +284,11 @@ export function restore(text: string): State {
                 "trailLast",
                 "trailLost",
                 "defeat",
+                "lootGrades",
+                "bossKills",
+                "bossRare",
+                "bossDark",
+                "bossKept",
                 "threat",
                 "wounds",
                 "cooldown",
@@ -373,6 +380,7 @@ export function restore(text: string): State {
     !validUmbral(s) ||
     !validGearArt(s) ||
     !validPickup(s) ||
+    !validFarm(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

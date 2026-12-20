@@ -1,3 +1,4 @@
+import { recordDrop } from "./farm.ts";
 import { pickupDecision } from "./pickup.ts";
 import { validSoul, spiritValue } from "./potential.ts";
 import { validTemper, power } from "./temper.ts";
@@ -197,6 +198,7 @@ export function drop(s: State, chief: boolean, foe: number) {
       ? 1 + ((s.seed >>> 9) % legends.length)
       : 0;
   const result = storeItem(s, { index, family, grade, exchange: false, dark });
+  recordDrop(s, grade, dark, !!result, chief ? foe : -1);
   if (chief && s.target && (!result || s.target !== index + 1))
     s.shards[s.target - 1]++;
   return result;

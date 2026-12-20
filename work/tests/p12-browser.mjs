@@ -128,6 +128,15 @@ try {
       await view(p, "pickup" + width);
       await key(p, "pickReset");
       await close();
+      await key(p, "stash");
+      await key(p, "farmPage");
+      assert.match(await p.locator("dialog").innerText(), /击杀/);
+      assert.ok((await read(p)).farmGold > 0);
+      await view(p, "ledger" + width);
+      await key(p, "farmConfirm");
+      await key(p, "farmReset");
+      assert.equal((await read(p)).farmTicks, 0);
+      await close();
       await p.close();
     }),
   );
