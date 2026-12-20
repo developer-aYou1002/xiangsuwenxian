@@ -46,3 +46,24 @@ test("兵种训练、转职、派出排除与存档边界", () => {
   delete s.drillLevel;
   assert.equal(restore(backup(s)).corps[0], 0);
 });
+test("拓荒需要空闲弟子，税收有上限，筑防不追溯加成", () => {
+  const s = founded();
+  assert.ok(!act(s, "settle", 0));
+  act(s, "recruit", 0);
+  assert.ok(!act(s, "settle", 2));
+  assert.ok(act(s, "settle", 1));
+  assert.ok(!act(s, "settle", 1));
+  s.elapsedTicks = 599;
+  assert.ok(!act(s, "tax", 1));
+  const ore = s.ore;
+  s.elapsedTicks = 6000;
+  assert.ok(act(s, "tax", 1));
+  assert.equal(s.ore, ore + 16);
+  assert.ok(!act(s, "tax", 1));
+  s.elapsedTicks += 600;
+  assert.ok(act(s, "fortify", 1));
+  assert.equal(s.ore, ore + 14);
+  assert.equal(restore(backup(s)).walls[1], 2);
+  s.taxStart[1]++;
+  assert.throws(() => restore(backup(s)));
+});

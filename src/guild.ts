@@ -1,3 +1,4 @@
+import { govern } from "./fiefs.ts";
 import { drill, school } from "./regiment.ts";
 import { council } from "./council.ts";
 import { defend, wardPanel } from "./mountain.ts";
@@ -64,7 +65,12 @@ export function manageGuild(s: State, action: string, i: number, name = "") {
     page = i;
     return true;
   }
-  if (drill(s, action, i) || defend(s, action, i) || tend(s, action, i))
+  if (
+    govern(s, action, i) ||
+    drill(s, action, i) ||
+    defend(s, action, i) ||
+    tend(s, action, i)
+  )
     return true;
   if (
     action === "expand" &&

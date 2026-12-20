@@ -1,3 +1,4 @@
+import { fiefs, validFiefs } from "./fiefs.ts";
 import { regiment, validRegiment } from "./regiment.ts";
 import { quality, validQuality } from "./quality.ts";
 import { mixer, validMix } from "./soundscape.ts";
@@ -199,6 +200,7 @@ export function restore(text: string): State {
     labyrinth(),
     layout(),
     guild(),
+    fiefs(),
     regiment(),
     garden(),
     mountain(),
@@ -328,6 +330,7 @@ export function restore(text: string): State {
                 "swarm",
                 "march",
                 "assignUntil",
+                "taxStart",
                 "ripe",
                 "shards",
                 "hitBoard",
@@ -392,6 +395,7 @@ export function restore(text: string): State {
   }
   if (
     !validRegiment(s) ||
+    !validFiefs(s) ||
     !validQuality(s) ||
     !validMix(s) ||
     !validAbsence(s) ||

@@ -1,5 +1,5 @@
 import type { State } from "./world.ts";
-export const rivals = ["松风阁", "玄铁堡", "赤霄门", "北辰宫"];
+import { rivals, territory } from "./fiefs.ts";
 export const houseName = (s: State, id: number) =>
   id ? rivals[id - 1] : s.house + "（本宗）";
 export function standings(s: State) {
@@ -12,12 +12,23 @@ export function standings(s: State) {
     Math.min(20, s.defenses * 2);
   const years = Math.min(40, Math.floor(s.elapsedTicks / 1800));
   return [home, 48 + years, 86 + years, 133 + years, 190 + years]
-    .map((power, id) => ({ id, power }))
+    .map((power, id) => ({
+      id,
+      power:
+        power +
+        s.lords.reduce(
+          (v, lord, i) => v + (lord === id ? 12 + s.walls[i] * 4 : 0),
+          0,
+        ),
+    }))
     .sort((a, b) => b.power - a.power || a.id - b.id);
 }
 export function council(s: State) {
   const list = standings(s);
-  return `<h3>九州势力榜 · 第 ${list.findIndex((v) => !v.id) + 1} 名</h3>
- <p>本地江湖 · 大殿每级 24，弟子每人 6、兵阶每级 2，阵阶每级 8，声望最多 50，守山每胜 2（上限 20）。其他宗门每修行 180 秒增长 1，最多 40。</p>
- ${list.map(({ id, power }, i) => `<div class="choice"><span>${i + 1}　${houseName(s, id)}</span><b>势力 ${power}</b></div>`).join("")}`;
+  return (
+    territory(s) +
+    `<h3>九州势力榜 · 第 ${list.findIndex((v) => !v.id) + 1} 名</h3>
+ <p>每城 12，城防每级 4。本地江湖 · 大殿每级 24，弟子每人 6、兵阶每级 2，阵阶每级 8，声望最多 50，守山每胜 2（上限 20）。其他宗门每修行 180 秒增长 1，最多 40。</p>
+ ${list.map(({ id, power }, i) => `<div class="choice"><span>${i + 1}　${houseName(s, id)}</span><b>势力 ${power}</b></div>`).join("")}`
+  );
 }

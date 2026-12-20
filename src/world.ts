@@ -1,3 +1,4 @@
+import { fiefs } from "./fiefs.ts";
 import { regiment } from "./regiment.ts";
 import { quality as graphicsOptions } from "./quality.ts";
 import { mixer } from "./soundscape.ts";
@@ -207,6 +208,7 @@ export function fresh() {
     ...labyrinth(),
     ...layout(),
     ...guild(),
+    ...fiefs(),
     ...regiment(),
     ...garden(),
     ...mountain(),
