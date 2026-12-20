@@ -1,5 +1,6 @@
 import { casualties, fieldForce, injure, woundPanel } from "./casualties.ts";
 import { supplyPanel } from "./provisions.ts";
+import { badge, crestNames } from "./crests.ts";
 import type { State } from "./world.ts";
 import { available, enlist, deploy, finish } from "./surge.ts";
 import { ruleText, realmAt, weekOf, weekLabel } from "./season.ts";
@@ -91,6 +92,7 @@ export function clearedRoad(s: State) {
     const first = s.wonWeek < s.runWeek;
     s.wonWeek = Math.max(s.wonWeek, s.runWeek);
     s.weeklyWins++;
+    s.crestsWon[s.runWeek % 4] = 1;
     finish(s, 1, {
       gold: bountyPoints(s) * 60 * (s.rank + 1),
       dust: bountyPoints(s) * 2,
@@ -108,7 +110,8 @@ export function clearRun(s: State) {
   Object.assign(s, emptyRun(), casualties());
 }
 export function departButton(s: State) {
-  return `<p>五关择路 · 出发锁定本周秘境和队伍。每点战功通关得 ${60 * (1 + s.rank)} 铜、2 灵砂。首通另得 5 灵玉 · ${s.wonWeek >= weekOf(s) ? "本周已领" : "本周未领"}</p>
+  const id = weekOf(s) % 4;
+  return `<p>${badge(id)}限定背饰 · ${crestNames[id]} · ${s.crestsWon[id] ? "已解锁" : "通关后在衣阁佩戴"}</p><p>五关择路 · 出发锁定本周秘境和队伍。每点战功通关得 ${60 * (1 + s.rank)} 铜、2 灵砂。首通另得 5 灵玉 · ${s.wonWeek >= weekOf(s) ? "本周已领" : "本周未领"}</p>
  <button data-do="extra" data-key="weeklyStart" data-section="adventures" ${available(s) && weekOf(s) > 0 ? "" : "disabled"}>开启远征</button>`;
 }
 export function camp(s: State) {

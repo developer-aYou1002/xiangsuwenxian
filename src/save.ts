@@ -1,3 +1,4 @@
+import { crests, validCrests } from "./crests.ts";
 import { provisions, validProvisions } from "./provisions.ts";
 import { casualties, validCasualties } from "./casualties.ts";
 import { expedition, validExpedition } from "./expedition.ts";
@@ -210,6 +211,7 @@ export function restore(text: string): State {
     labyrinth(),
     layout(),
     guild(),
+    crests(),
     provisions(),
     casualties(),
     expedition(),
@@ -430,6 +432,7 @@ export function restore(text: string): State {
     !validExpedition(s) ||
     !validCasualties(s) ||
     !validProvisions(s) ||
+    !validCrests(s) ||
     !validQuality(s) ||
     !validMix(s) ||
     !validAbsence(s) ||

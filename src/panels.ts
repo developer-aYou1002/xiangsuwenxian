@@ -31,6 +31,7 @@ import { bonusTiers } from "./twins.ts";
 import { elementNote, phases } from "./elements.ts";
 import { tiers, rates, change } from "./difficulty.ts";
 import { travel } from "./world.ts";
+import { wearCrest, crestPanel } from "./crests.ts";
 import { follow } from "./riding.ts";
 import { nurseryPage } from "./nursery.ts";
 import { heroInterval } from "./heroSkills.ts";
@@ -137,7 +138,9 @@ function wardrobe(s: State) {
         ),
       )
       .join("") +
-    "</div><h3>御剑幻化</h3><p>剑入囊后永久解锁。飞剑随身出招，不改变装备或属性。</p><div class='actions'>" +
+    "</div>" +
+    crestPanel(s) +
+    "<h3>御剑幻化</h3><p>剑入囊后永久解锁。飞剑随身出招，不改变装备或属性。</p><div class='actions'>" +
     button("blade", 0, "收剑", !!s.blade) +
     families
       .map((name, i) =>
@@ -511,6 +514,7 @@ export function panel(s: State, key: string, i: number) {
     s.skin = 0;
     s.matchGear = true;
   }
+  if (key === "wearCrest") wearCrest(s, i);
   if (key === "blade") selectBlade(s, i);
   if (key === "wear") choose(s, i);
   return wardrobe(s);

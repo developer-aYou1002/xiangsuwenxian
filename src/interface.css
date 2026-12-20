@@ -404,3 +404,23 @@ body.theater main > :is(.extra, .columns, .gates, footer) {
   image-rendering: pixelated;
   border-bottom: 2px solid var(--gold);
 }
+
+.crestIcon {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  vertical-align: middle;
+  image-rendering: pixelated;
+  background: url("./art/season/crests.png") 0 0 / 400% 100%;
+  margin-right: 5px;
+}
+.crestRack {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.crestRack small {
+  display: block;
+  color: var(--dim);
+}

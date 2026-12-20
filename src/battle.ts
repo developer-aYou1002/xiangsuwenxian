@@ -1,3 +1,4 @@
+import crestSheet from "./art/season/crests.png";
 import skyblade from "./art/steeds/sword.png";
 import kirin from "./art/steeds/kirin.png";
 import { shades } from "./variants.ts";
@@ -82,6 +83,7 @@ export class Battle extends Phaser.Scene {
   weaponArt!: Phaser.GameObjects.Graphics;
   ornaments!: Phaser.GameObjects.Graphics;
   bladeArt!: Phaser.GameObjects.Graphics;
+  crest!: Phaser.GameObjects.Image;
   skyblade!: Phaser.GameObjects.Image;
   pursuit!: Phaser.GameObjects.Image;
   steed!: Phaser.GameObjects.Sprite;
@@ -123,6 +125,10 @@ export class Battle extends Phaser.Scene {
   weatherLayer!: Phaser.GameObjects.Graphics;
   skyShade!: Phaser.GameObjects.Rectangle;
   preload() {
+    this.load.spritesheet("crest", crestSheet, {
+      frameWidth: 16,
+      frameHeight: 16,
+    });
     this.load.image("skyblade", skyblade);
     this.load.spritesheet("kirin", kirin, { frameWidth: 34, frameHeight: 22 });
     this.load.spritesheet("lords", guardians, {
@@ -152,7 +158,7 @@ export class Battle extends Phaser.Scene {
     });
   }
   create() {
-    for (const name of ["skyblade", "kirin"])
+    for (const name of ["skyblade", "kirin", "crest"])
       this.textures.get(name).setFilter(Phaser.Textures.FilterMode.NEAREST);
     this.back = this.add.image(480, 160, "sky").setDisplaySize(996, 332);
     this.skyShade = this.add.rectangle(480, 160, 960, 320);
@@ -164,6 +170,10 @@ export class Battle extends Phaser.Scene {
       this.add.sprite(0, 0, "cast1", 0).setOrigin(0.5, 0.88),
     );
     this.regalia = this.add.graphics();
+    this.crest = this.add
+      .image(heroX, ground, "crest")
+      .setScale(2.5)
+      .setVisible(false);
     this.skyblade = this.add
       .image(heroX, ground, "skyblade")
       .setScale(3)
@@ -450,6 +460,14 @@ export class Battle extends Phaser.Scene {
       else this.steed.clearTint();
       this.hero.y -= 39 + 2 * (stride % 2);
     }
+    this.crest.setVisible(!!s.wornCrest && !!s.hp && !s.venture && !s.trial);
+    if (this.crest.visible)
+      this.crest
+        .setFrame(s.wornCrest - 1)
+        .setPosition(
+          Math.round(this.hero.x - 62),
+          Math.round(this.hero.y - 83 + 4 * Math.sin(this.clock / 310)),
+        );
     robe(this.regalia, s, this.hero.x, this.hero.y, this.clock);
     const flight = attack && !waiting ? Math.sin(((p - 7) * Math.PI) / 9) : 0;
     drawBlade(this.bladeArt, s, {

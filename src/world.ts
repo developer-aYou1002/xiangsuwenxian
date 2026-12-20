@@ -1,3 +1,4 @@
+import { crests } from "./crests.ts";
 import { provisions } from "./provisions.ts";
 import { casualties } from "./casualties.ts";
 import { expedition } from "./expedition.ts";
@@ -218,6 +219,7 @@ export function fresh() {
     ...labyrinth(),
     ...layout(),
     ...guild(),
+    ...crests(),
     ...provisions(),
     ...casualties(),
     ...expedition(),

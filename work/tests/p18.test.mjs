@@ -181,3 +181,21 @@ test("四境特规只影响本局，冻结与剑雨可抵消，回魂不复活",
   finish(s, 3);
   assert.equal(decree(s), -1);
 });
+import { wearCrest } from "../../src/crests.ts";
+import { stats } from "../../src/world.ts";
+test("外观按出发周解锁，重复通关不重复计数，换周保留且不增战力", () => {
+  const s = veteran();
+  setOut(s);
+  const id = (s.runWeek % 4) + 1;
+  assert.ok(!wearCrest(s, id));
+  s.time = monday;
+  for (let k = 0; k < 5; k++) wave(s);
+  const before = stats(s);
+  assert.ok(wearCrest(s, id));
+  assert.deepEqual(stats(s), before);
+  assert.equal(restore(backup(s)).wornCrest, id);
+  assert.ok(!wearCrest(s, (id % 4) + 1));
+  assert.ok(wearCrest(s, 0));
+  s.wornCrest = (id % 4) + 1;
+  assert.throws(() => restore(backup(s)));
+});
