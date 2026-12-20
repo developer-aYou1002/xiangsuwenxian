@@ -1,3 +1,4 @@
+import { reserved } from "./decks.ts";
 import {
   affinity,
   patterns,
@@ -231,7 +232,7 @@ function storeItem(
         !old.locked &&
         !old.gem &&
         !old.mark &&
-        !s.presets.includes(old.id) &&
+        !reserved(s, old.id) &&
         wearer(s, old.id) < 0 &&
         old.grade < (weakest?.grade ?? grade)
       )
@@ -289,7 +290,7 @@ export function manage(s: State, key: string, id: number, owner = 0) {
     g.locked = !g.locked;
     return true;
   }
-  if (key === "scrap" && !worn && !g.locked && !s.presets.includes(g.id)) {
+  if (key === "scrap" && !worn && !g.locked && !reserved(s, g.id)) {
     s.bag.splice(s.bag.indexOf(g), 1);
     s.dust += 1 + g.grade + g.gem * 2;
     return true;

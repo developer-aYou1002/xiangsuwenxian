@@ -1,3 +1,4 @@
+import { deckPage } from "./decks.ts";
 import { orderPage } from "./orders.ts";
 import { formulaPage } from "./infusion.ts";
 import type { State } from "./world.ts";
@@ -120,15 +121,18 @@ const sections = [
   ["study", "天赋"],
   ["studyMix", "元素"],
   ["studyRules", "施法"],
+  ["studyTeam", "阵容"],
 ];
 export function studio(s: State, key: string, i: number) {
   if (key === "studyAdd") invest(s, i);
   if (key === "studyWash") wash(s);
-  const body = /^study(Rules|Toggle|When|Value|What|On|Up)$/.test(key)
-    ? orderPage(s, key, i)
-    : key === "studyMix"
-      ? formulaPage(s, i)
-      : tree(s);
+  const body = /^study(Team|Record|Clear|Apply)$/.test(key)
+    ? deckPage(s, key, i)
+    : /^study(Rules|Toggle|When|Value|What|On|Up)$/.test(key)
+      ? orderPage(s, key, i)
+      : key === "studyMix"
+        ? formulaPage(s, i)
+        : tree(s);
   return (
     `<h2>流派研修</h2><div class="actions">${sections.map(([k, n]) => `<button data-do="extra" data-key="${k}" data-section="${k}">${n}</button>`).join("")}<button data-do="extra" data-key="paths" data-section="paths">返回流派</button></div>` +
     body

@@ -106,6 +106,16 @@ try {
       await key(p, "studyUp", 1);
       assert.equal((await read(p)).conditions[0], 2);
       await view(p, "orders" + width);
+      await key(p, "studyTeam");
+      await key(p, "studyRecord", 0);
+      await close();
+      await paths();
+      await key(p, "path", 4);
+      await key(p, "study");
+      await key(p, "studyTeam");
+      await key(p, "studyApply", 0);
+      assert.equal((await read(p)).path, 1);
+      await view(p, "decks" + width);
       await p.close();
     }),
   );

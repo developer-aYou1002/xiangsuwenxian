@@ -1,3 +1,4 @@
+import { decks, validDecks } from "./decks.ts";
 import { orders, validOrders } from "./orders.ts";
 import { infusion, validInfusion } from "./infusion.ts";
 import { branches, validBranches } from "./branches.ts";
@@ -181,6 +182,7 @@ export function restore(text: string): State {
     branches(),
     infusion(),
     orders(),
+    decks(),
     growth(),
     formation(),
     fightState(),
@@ -346,6 +348,7 @@ export function restore(text: string): State {
     !validBranches(s) ||
     !validInfusion(s) ||
     !validOrders(s) ||
+    !validDecks(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

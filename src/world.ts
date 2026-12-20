@@ -1,3 +1,4 @@
+import { decks } from "./decks.ts";
 import { orders } from "./orders.ts";
 import { infusion, fuse } from "./infusion.ts";
 import { branches } from "./branches.ts";
@@ -180,6 +181,7 @@ export function fresh() {
     ...branches(),
     ...infusion(),
     ...orders(),
+    ...decks(),
     ...growth(),
     ...formation(),
     ...fightState(),

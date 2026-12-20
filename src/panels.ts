@@ -1,3 +1,4 @@
+import { reserved } from "./decks.ts";
 import { studio } from "./branches.ts";
 import { living } from "./pastime.ts";
 import { chronicle } from "./chronicle.ts";
@@ -570,7 +571,7 @@ function wardrobePanel(s: State, matching: number) {
 function gearPanel(s: State, g: State["bag"][number], on: boolean) {
   const r = s.polish[owner * 10 + g.slot],
     cost = polishCost(r);
-  return `<p>耐久 ${g.durability} · ${g.mark ? professionName(g.mark) + "铭刻" : "未铭刻"}${s.presets.includes(g.id) ? " · 方案保护" : ""}${on ? " · 部位 +" + r : ""}</p>
+  return `<p>耐久 ${g.durability} · ${g.mark ? professionName(g.mark) + "铭刻" : "未铭刻"}${reserved(s, g.id) ? " · 方案保护" : ""}${on ? " · 部位 +" + r : ""}</p>
  <div class="actions">${on ? button("mark", g.id, (g.mark ? "改刻" : "铭刻") + professionName(markFor(s, owner)) + " · 5 砂", s.dust >= 5 && g.mark !== markFor(s, owner)) + button("polish", g.id, r === 6 ? "已满" : "强化 " + cost + " 铜", r < 6 && s.gold >= cost) : ""}${g.durability < 100 ? button("repair", g.id, "修复 100 铜", s.gold >= 100) : ""}</div>`;
 }
 function stash(s: State) {
@@ -599,7 +600,7 @@ ${s.bag
     const delta = score(g, owner) - (old ? score(old, owner) : 0);
     return `<article class="treasure ${on ? "worn" : ""}"><b style="color:${["#ddd", "#9bfa93", "#85cdff", "#d7abff", "#ffc362", "#ff9595", "#ffdf87"][g.grade]}">${title(g)} ${g.locked ? "◆" : ""} #${g.id}</b><p>${holder >= 0 ? members[holder] + "持有" : "闲置"} · 评分差 ${delta > 0 ? "+" : ""}${delta}<br>${parts[g.slot]} · ${bonuses[mainStat[g.slot]]} +${intrinsic(g)}　${g.mods.map((m) => bonuses[Math.floor(m / 10)] + " +" + (m % 10)).join(" · ")}</p>
 ${g.grade >= 3 ? "<p>✦ " + gearEffects[g.family] + (g.grade === 6 ? " ×2" : "") + "</p>" : ""}
-${gearPanel(s, g, on)}<div class="actions">${button("don", g.id, on ? "卸下" : holder >= 0 ? "转交" : "佩戴")}${button("lock", g.id, g.locked ? "解锁" : "锁定")}${button("scrap", g.id, "分解", holder < 0 && !g.locked && !s.presets.includes(g.id))}${g.mods.length ? button("selectMod", g.id, washing === g.id ? "收起洗炼" : "指定洗炼") : ""}${button("reroll", g.id, "快洗末条 3", !!g.mods.length && s.dust >= 3)}${button("recast", g.id, "重铸 8", g.grade < 6 && s.dust >= 8)}${button("gem", g.id, "镶嵌 " + g.gem + "/3 · 5", g.gem < 3 && s.dust >= 5)}</div>${washing === g.id ? `<p>选择要换掉的词条 · 每次 3 灵砂</p><div class="actions">${g.mods.map((m, i) => button("wash" + i, g.id, bonuses[Math.floor(m / 10)] + " +" + (m % 10) + " ↻", s.dust >= 3)).join("")}</div>` : ""}</article>`;
+${gearPanel(s, g, on)}<div class="actions">${button("don", g.id, on ? "卸下" : holder >= 0 ? "转交" : "佩戴")}${button("lock", g.id, g.locked ? "解锁" : "锁定")}${button("scrap", g.id, "分解", holder < 0 && !g.locked && !reserved(s, g.id))}${g.mods.length ? button("selectMod", g.id, washing === g.id ? "收起洗炼" : "指定洗炼") : ""}${button("reroll", g.id, "快洗末条 3", !!g.mods.length && s.dust >= 3)}${button("recast", g.id, "重铸 8", g.grade < 6 && s.dust >= 8)}${button("gem", g.id, "镶嵌 " + g.gem + "/3 · 5", g.gem < 3 && s.dust >= 5)}</div>${washing === g.id ? `<p>选择要换掉的词条 · 每次 3 灵砂</p><div class="actions">${g.mods.map((m, i) => button("wash" + i, g.id, bonuses[Math.floor(m / 10)] + " +" + (m % 10) + " ↻", s.dust >= 3)).join("")}</div>` : ""}</article>`;
   })
   .join("")}`;
 }
