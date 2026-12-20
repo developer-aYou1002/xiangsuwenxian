@@ -1,3 +1,4 @@
+import { gates, titleOf } from "./beyond.ts";
 import { stance } from "./pressure.ts";
 import { skyName } from "./climate.ts";
 import { canCycle, gifts, cost } from "./cycles.ts";
@@ -155,6 +156,7 @@ function run() {
     gold = s.gold,
     serial = s.serial,
     stage = s.stage,
+    portal = s.portal,
     region = s.region,
     line = route(s, w.stages);
   const won = s.victories,
@@ -211,9 +213,11 @@ function run() {
   } else if (kills < s.kills) {
     log(
       "击败" +
-        (region && !s.wave
-          ? lords[region - 1][0]
-          : w.foes[line[(s.wave + 3) % 4]]) +
+        (portal && !s.wave
+          ? gates[portal - 1][1]
+          : region && !s.wave
+            ? lords[region - 1][0]
+            : w.foes[line[(s.wave + 3) % 4]]) +
         (s.kills - kills > 1 ? "等 " + (s.kills - kills) + " 敌" : "") +
         " · 铜钱 +" +
         (s.gold - gold) +
@@ -474,24 +478,28 @@ function render() {
   );
   text(
     "area",
-    s.region
-      ? "十地 · " + s.region + "/10"
-      : "第 " + String(s.stage + 1).padStart(2, "0") + " 关",
+    s.portal
+      ? "跨界 · " + s.portal
+      : s.region
+        ? "十地 · " + s.region + "/10"
+        : "第 " + String(s.stage + 1).padStart(2, "0") + " 关",
   );
   text(
     "place",
-    s.region
-      ? lands[s.region - 1]
-      : s.mode
-        ? s.nightRun
-          ? "夜间追猎"
-          : s.raidTicks
-            ? "世界首领"
-            : s.climbing
-              ? "无尽塔 " + (s.peak + 1) + "层"
-              : challenges[s.mode] +
-                (s.mode === 2 ? " " + (s.tower + 1) + "层" : "")
-        : w.areas[w.zone(s)],
+    s.portal
+      ? titleOf(s.portal)
+      : s.region
+        ? lands[s.region - 1]
+        : s.mode
+          ? s.nightRun
+            ? "夜间追猎"
+            : s.raidTicks
+              ? "世界首领"
+              : s.climbing
+                ? "无尽塔 " + (s.peak + 1) + "层"
+                : challenges[s.mode] +
+                  (s.mode === 2 ? " " + (s.tower + 1) + "层" : "")
+          : w.areas[w.zone(s)],
   );
   document.body.classList.toggle("compact", s.compact);
   text("compact", s.compact ? "展开" : "精简");
@@ -523,7 +531,7 @@ function render() {
   const path = route(s, w.stages)
     .map(
       (n, i) =>
-        `<span class="${i === step ? "now" : i < step ? "done" : ""}">${i < step ? "✓ " : i === 3 ? "✦ " : "◆ "}${i === 3 && s.region ? lords[s.region - 1][0] : w.foes[n]}</span>`,
+        `<span class="${i === step ? "now" : i < step ? "done" : ""}">${i < step ? "✓ " : i === 3 ? "✦ " : "◆ "}${i === 3 && s.portal ? gates[s.portal - 1][1] : i === 3 && s.region ? lords[s.region - 1][0] : w.foes[n]}</span>`,
     )
     .join("<em></em>");
   if (el("path").innerHTML !== path) el("path").innerHTML = path;

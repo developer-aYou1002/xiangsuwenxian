@@ -1,3 +1,4 @@
+import { gates } from "./beyond.ts";
 import type { State } from "./world.ts";
 export const lands = [
   "青竹村",
@@ -37,4 +38,5 @@ const encounters = [
   [6, 5, 2, 7],
 ];
 export const route = (s: State, main: number[][]) =>
-  s.region ? encounters[s.region - 1] : main[s.stage];
+  gates[s.portal - 1]?.[4] ??
+  (s.region ? encounters[s.region - 1] : main[s.stage]);

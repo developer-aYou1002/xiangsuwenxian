@@ -1,3 +1,4 @@
+import { gates } from "./beyond.ts";
 import { clash } from "./frontier.ts";
 import { mantle } from "./allyRobes.ts";
 import { drawGear } from "./gearArt.ts";
@@ -181,8 +182,8 @@ export class Battle extends Phaser.Scene {
     });
     this.back
       .setTexture(
-        s.region ? "scenery" : "sky",
-        s.region ? s.region - 1 : zone(s),
+        s.portal || s.region ? "scenery" : "sky",
+        s.portal ? gates[s.portal - 1][2] : s.region ? s.region - 1 : zone(s),
       )
       .setDisplaySize(996, 332).x = 480 + -Math.sin(this.scroll / 2100) * 15;
     this.skyShade.setFillStyle(
@@ -405,7 +406,7 @@ export class Battle extends Phaser.Scene {
     if (
       s.nightRun ||
       s.raidTicks ||
-      (s.region && boss(s)) ||
+      ((s.portal || s.region) && boss(s)) ||
       spiritIndex(s) >= 0
     ) {
       const pose =
@@ -417,13 +418,15 @@ export class Battle extends Phaser.Scene {
       this.mob
         .setTexture(
           "lords",
-          (s.nightRun
-            ? 4
-            : s.raidTicks
-              ? 8
-              : s.region
-                ? s.region - 1
-                : spiritIndex(s)) *
+          (s.portal
+            ? gates[s.portal - 1][3]
+            : s.nightRun
+              ? 4
+              : s.raidTicks
+                ? 8
+                : s.region
+                  ? s.region - 1
+                  : spiritIndex(s)) *
             4 +
             pose,
         )
@@ -722,19 +725,21 @@ export class Battle extends Phaser.Scene {
             ? "精英 · "
             : "") +
           auraName(s) +
-          (s.nightRun
-            ? "月蚀夜魇"
-            : s.raidTicks
-              ? "沧海龙尊"
-              : spiritIndex(s) >= 0
-                ? lords[spiritIndex(s)][0] + " · " + gateName(s.peak)
-                : s.region && boss(s)
-                  ? (clash(s) === 0
-                      ? "妖王 · "
-                      : clash(s) === 4
-                        ? "魔将 · "
-                        : "") + lords[s.region - 1][0]
-                  : foes[f]) +
+          (s.portal && boss(s)
+            ? gates[s.portal - 1][1]
+            : s.nightRun
+              ? "月蚀夜魇"
+              : s.raidTicks
+                ? "沧海龙尊"
+                : spiritIndex(s) >= 0
+                  ? lords[spiritIndex(s)][0] + " · " + gateName(s.peak)
+                  : s.region && boss(s)
+                    ? (clash(s) === 0
+                        ? "妖王 · "
+                        : clash(s) === 4
+                          ? "魔将 · "
+                          : "") + lords[s.region - 1][0]
+                    : foes[f]) +
           "  " +
           s.enemy +
           "/" +

@@ -9,7 +9,7 @@
     "test": "node --experimental-strip-types --test work/tests/*.test.mjs",
     "preview": "vite preview",
     "check": "tsc --noEmit",
-    "test:browser": "node work/tests/browser.mjs && node work/tests/p1-browser.mjs && node work/tests/p2-browser.mjs && node work/tests/p3-browser.mjs && node work/tests/p4-browser.mjs && node work/tests/p5-browser.mjs && node work/tests/p6-browser.mjs && node work/tests/p7-browser.mjs && node work/tests/p10-browser.mjs && node work/tests/p8-browser.mjs && node work/tests/p9-browser.mjs && node work/tests/p11-browser.mjs && node work/tests/p12-browser.mjs && node work/tests/p13-browser.mjs && node work/tests/p14-browser.mjs"
+    "test:browser": "node work/tests/browser.mjs && node work/tests/p1-browser.mjs && node work/tests/p2-browser.mjs && node work/tests/p3-browser.mjs && node work/tests/p4-browser.mjs && node work/tests/p5-browser.mjs && node work/tests/p6-browser.mjs && node work/tests/p7-browser.mjs && node work/tests/p10-browser.mjs && node work/tests/p8-browser.mjs && node work/tests/p9-browser.mjs && node work/tests/p11-browser.mjs && node work/tests/p12-browser.mjs && node work/tests/p13-browser.mjs && node work/tests/p14-browser.mjs && node work/tests/p15-browser.mjs"
   },
   "dependencies": {
     "phaser": "^3.90.0"

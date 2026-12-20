@@ -1,3 +1,5 @@
+import { gatePanel, door } from "./gatePanel.ts";
+import { titleOf } from "./beyond.ts";
 import { journeyPage } from "./roamPanel.ts";
 import { relation } from "./oaths.ts";
 import { book, leaf } from "./hearts.ts";
@@ -225,6 +227,7 @@ ${["诛魔阵 +18% 攻", "御雷阵 +20% 血"].map((n, j) => button("rite", j + 
 }`;
 }
 export function panel(s: State, key: string, i: number) {
+  if (key.startsWith("cross")) return gatePanel(s, key, i);
   if (key.startsWith("heart")) return book(s, key);
   if (key.startsWith("farm")) return farmPage(s, key);
   if (key.startsWith("pick")) return pickupPage(s, key);
@@ -275,11 +278,11 @@ export function panel(s: State, key: string, i: number) {
     return mapPanel(s, key, i);
   if (key === "domain") {
     selectField(s, i);
-    return altar(s) + roadmap(s);
+    return door + altar(s) + roadmap(s);
   }
   if (key === "road" || key === "rite") {
     if (key === "rite") prepareRite(s, i);
-    return altar(s) + roadmap(s);
+    return door + altar(s) + roadmap(s);
   }
   if (key === "element" && phases[i]) {
     s.element = i;
@@ -369,8 +372,8 @@ export function panel(s: State, key: string, i: number) {
       mode === 2
         ? "试炼塔"
         : ["主线", "秘境"][mode] + " · 第 " + (stage + 1) + " 关";
-    return `<h2>队伍战报</h2><p>本场 · ${lands[s.region - 1] || label(s.mode, s.stage)} · ${s.duration / 10} 秒</p>${table(members, s.totals, s.duration)}
- ${s.result ? `<p>上场${["", "胜利", "败退", "撤离"][s.result]} · ${lands[s.lastRegion - 1] || label(s.lastMode, s.lastStage)} · ${s.lastDuration / 10} 秒</p>${table(members, s.previous, s.lastDuration)}` : "<p>结束一关后保留上一场战报。</p>"}
+    return `<h2>队伍战报</h2><p>本场 · ${s.portal ? titleOf(s.portal) : lands[s.region - 1] || label(s.mode, s.stage)} · ${s.duration / 10} 秒</p>${table(members, s.totals, s.duration)}
+ ${s.result ? `<p>上场${["", "胜利", "败退", "撤离"][s.result]} · ${s.lastPortal ? titleOf(s.lastPortal) : lands[s.lastRegion - 1] || label(s.lastMode, s.lastStage)} · ${s.lastDuration / 10} 秒</p>${table(members, s.previous, s.lastDuration)}` : "<p>结束一关后保留上一场战报。</p>"}
  <p>按整关统计，含所有波次。贡献为实际输出、有效治疗和承伤之和占全队比例。回营与过波恢复不计入治疗。</p>`;
   }
   if (["tactics", "brew", "plan", "drink", "rule", "first"].includes(key)) {

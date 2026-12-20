@@ -1,3 +1,4 @@
+import { beyond, accessible, rewardGate } from "./beyond.ts";
 import { wayfarers } from "./wayfarers.ts";
 import { forage, harvest } from "./forage.ts";
 import { auction, closeLot } from "./auction.ts";
@@ -225,6 +226,7 @@ export function fresh() {
     ...auction(),
     ...forage(),
     ...wayfarers(),
+    ...beyond(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -311,8 +313,9 @@ export function stats(s: State) {
 export function danger(s: State) {
   if (s.raidTicks)
     return { hp: 150000, atk: Math.round(68 * atkScale[s.rank]) };
-  const rank =
-    s.mode === 2
+  const rank = s.portal
+    ? 9 + s.portal * 1.5
+    : s.mode === 2
       ? towerTier(s)
       : terrain(s) +
         (s.region ? Math.max(0, s.region - 5) * 0.85 : 0) +
@@ -465,6 +468,7 @@ export function travel(
   s.nightRun = 0;
   s.mode = 0;
   if (region !== s.region) s.target = 0;
+  s.portal = 0;
   s.fieldRound = fieldRound;
   s.region = region;
   s.stage = to;
@@ -485,6 +489,15 @@ export function cycle(s: State, i: number) {
   s.talents[i]++;
   s.level = s.late = s.xp = s.rank = s.fieldArt = s.echoAt = s.resolve = 0;
   return travel(s, 0);
+}
+export function enterGate(s: State, j: number) {
+  if (!accessible(s, j) || s.region || s.mode || !travel(s, s.stage))
+    return false;
+  s.mode = 1;
+  s.portal = j + 1;
+  s.enemy = danger(s).hp;
+  spawn(s);
+  return true;
 }
 export function moonGate(s: State) {
   if (s.nightRun) return travel(s, s.stage);
@@ -653,6 +666,13 @@ function reward(s: State): Event {
         1,
         s.auto && !s.target ? Math.min(lands.length, s.region + 1) : s.region,
       );
+      return msg;
+    }
+    if (s.portal) {
+      const j = s.portal - 1;
+      msg.trial = rewardGate(s);
+      travel(s, s.stage, 1);
+      if (s.repeatGate) enterGate(s, j);
       return msg;
     }
     if (s.nightRun) {

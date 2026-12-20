@@ -1,3 +1,4 @@
+import { door } from "./gatePanel.ts";
 import { lords } from "./landlords.ts";
 import { due, talk, dialogue } from "./errands.ts";
 import { decide, pending, mystery } from "./secrets.ts";
@@ -21,7 +22,7 @@ export function mapPanel(s: State, key: string, i: number) {
   const j = selected,
     can = openLand(s, j),
     count = s.conquests.filter(Boolean).length;
-  return `<h2>十地山河图</h2><div class="actions"><button data-do="extra" data-key="lifeRoam${s.landing}" data-section="lifeRoam${s.landing}">御剑游历 · 动态大世界</button></div><p>平定 ${count}/10 · 委托 ${s.quests.filter((q) => q === 2).length}/10 · ${s.region ? "正在" + lands[s.region - 1] : "主线第 " + (s.stage + 1) + " 关"}</p>
+  return `<h2>十地山河图</h2><div class="actions"><button data-do="extra" data-key="lifeRoam${s.landing}" data-section="lifeRoam${s.landing}">御剑游历 · 动态大世界</button>${door}</div><p>平定 ${count}/10 · 委托 ${s.quests.filter((q) => q === 2).length}/10 · ${s.region ? "正在" + lands[s.region - 1] : "主线第 " + (s.stage + 1) + " 关"}</p>
  <section class="atlas"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M25 10H75V30H25V50H75V70H25V90H75" stroke="#ffe1a2" stroke-width=".9" stroke-dasharray="2 1" fill="none"/></svg>
  ${lands.map((name, k) => `<button data-do="extra" data-key="pin" data-i="${k}" class="${j === k ? "chosen" : ""} ${openLand(s, k) ? "" : "locked"}" style="grid-row:${1 + Math.floor(k / 2)};grid-column:${[1, 2, 2, 1][k % 4]}">${due(s, k) ? "赏" : pending(s, k) ? "！" : s.region === k + 1 ? "◆" : s.conquests[k] ? "✓" : k + 1} ${name}</button>`).join("")}</section>
  <article><b>${lands[j]}</b> · 讨伐 ${s.conquests[j]} 次
