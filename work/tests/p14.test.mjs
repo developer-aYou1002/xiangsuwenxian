@@ -50,3 +50,26 @@ test("兽潮接战、离线结算、同轮不可重领，复苏修为翻倍", ()
   assert.equal(s.xp - xp, 2 * (t.xp - xp));
   restore(backup(s));
 });
+import { take, unlockSeal, rune } from "../../src/finds.ts";
+import { stats } from "../../src/world.ts";
+test("异宝单轮限取、过期拒绝、错印重置和遗迹封顶", () => {
+  const s = veteran(),
+    atk = stats(s).atk;
+  s.elapsedTicks = 1800;
+  journeyPage(s, "lifeRoam0-take0", 2);
+  assert.equal(stats(s).atk, atk);
+  assert.ok(take(s, 0, 0));
+  assert.ok(!take(s, 0, 1));
+  assert.equal(stats(s).atk, atk + 4);
+  s.elapsedTicks = 2700;
+  assert.ok(!take(s, 0, 0));
+  const next = () => unlockSeal(s, 0, (rune(s, 0) + 1) % 5);
+  next();
+  assert.ok(!unlockSeal(s, 0, rune(s, 0)));
+  assert.equal(s.sealStep, 0);
+  next();
+  next();
+  next();
+  assert.ok(!next());
+  assert.equal(restore(backup(s)).excavations, 1);
+});

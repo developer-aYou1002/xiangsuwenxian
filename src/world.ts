@@ -1,3 +1,4 @@
+import { finds } from "./finds.ts";
 import { frontier, clash, victory } from "./frontier.ts";
 import { roam } from "./roam.ts";
 import { allyRobes } from "./allyRobes.ts";
@@ -217,6 +218,7 @@ export function fresh() {
     ...allyRobes(),
     ...roam(),
     ...frontier(),
+    ...finds(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -259,6 +261,7 @@ export function stats(s: State) {
     atk:
       10 +
       kit.atk +
+      s.keepsakes[0] * 4 +
       implementBonus(s, 0) +
       s.talents[0] * 5 +
       boon(s, 0) +
@@ -274,6 +277,7 @@ export function stats(s: State) {
     hp:
       100 +
       seals[1] +
+      s.keepsakes[2] * 30 +
       traits(s).life +
       implementBonus(s, 2) +
       s.talents[2] * 30 +
@@ -282,6 +286,7 @@ export function stats(s: State) {
       s.skill[1] * 20,
     def:
       kit.def +
+      s.keepsakes[1] * 3 +
       implementBonus(s, 1) +
       s.talents[1] * 3 +
       boon(s, 1) +

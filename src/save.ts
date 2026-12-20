@@ -1,3 +1,4 @@
+import { finds, validFinds } from "./finds.ts";
 import { frontier, validFrontier } from "./frontier.ts";
 import { roam, validRoam } from "./roam.ts";
 import { allyRobes, validAllyRobes } from "./allyRobes.ts";
@@ -211,6 +212,7 @@ export function restore(text: string): State {
     allyRobes(),
     roam(),
     frontier(),
+    finds(),
     growth(),
     formation(),
     fightState(),
@@ -402,6 +404,7 @@ export function restore(text: string): State {
     !validAllyRobes(s) ||
     !validRoam(s) ||
     !validFrontier(s) ||
+    !validFinds(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

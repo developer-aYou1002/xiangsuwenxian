@@ -105,6 +105,13 @@ try {
       await round(1);
       await act("breathe");
       assert.ok((await read(p)).auraUntil > 900);
+      await round(2);
+      await act("take0");
+      assert.equal((await read(p)).keepsakes[0], 1);
+      await round(3);
+      await view(p, "ruins14-" + width);
+      for (const n of [0, 1, 2]) await act("seal" + n);
+      assert.equal((await read(p)).excavations, 1);
       await p.close();
     }),
   );
