@@ -133,3 +133,24 @@ test("世界首领跨日开战可存档", () => {
   assert.equal(s.raidBest, 0);
   restore(backup(s));
 });
+test("轮回保留五人队、历史进度与三种永久天赋", () => {
+  assert.ok(!w.cycle(w.fresh(), 0));
+  for (let i = 0; i < 3; i++) {
+    const s = veteran();
+    s.fieldArt = 1;
+    s.skin = 3;
+    const old = restore(backup(s));
+    assert.ok(!w.cycle(s, 3));
+    assert.ok(w.cycle(s, i));
+    assert.ok(!w.cycle(s, i));
+    assert.equal(s.level + s.xp + s.rank + s.stage + s.fieldArt, 0);
+    for (const k of ["best", "bag", "team", "gold", "skin", "unlocked"])
+      assert.deepEqual(s[k], old[k]);
+    const stat = ["atk", "def", "hp"][i],
+      value = w.stats(s)[stat];
+    restore(backup(s));
+    s.talents[i] = 0;
+    assert.equal(value - w.stats(s)[stat], [5, 3, 30][i]);
+    assert.throws(() => restore(backup(s)));
+  }
+});

@@ -6,7 +6,7 @@ export const formation = () => ({
   focused: 0,
 });
 export const maxAllies = (s: State) =>
-  2 + Number(s.level >= 4) + Number(s.level >= 5);
+  s.laps ? 4 : 2 + Number(s.level >= 4) + Number(s.level >= 5);
 export const membersOnField = (s: State) => [0, ...s.team.filter(Boolean)];
 export function validFormation(s: State) {
   const ids = membersOnField(s),

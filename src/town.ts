@@ -26,7 +26,7 @@ export const objectives = (s: State) => [
   s.unlocked >= 8,
   s.clears > 0,
   s.tower === 10,
-  s.level === 8,
+  s.level === 8 || !!s.laps,
 ];
 export const challenges = ["主线", "青竹秘境", "试炼塔"];
 export function visit(s: State, key: string, i: number) {

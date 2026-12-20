@@ -7,7 +7,7 @@ export const difficulty = () => ({ rank: 0, best: [0, 0, 0, 0, 0] });
 export const validDifficulty = (s: State) =>
   s.rank <= 4 &&
   s.level >= s.rank * 2 &&
-  s.best.every((v, i) => v <= 12 && (!v || i * 2 <= s.level));
+  s.best.every((v, i) => v <= 12 && (!v || !!s.laps || i * 2 <= s.level));
 export function change(
   s: State,
   i: number,

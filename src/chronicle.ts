@@ -1,3 +1,4 @@
+import { cyclePage } from "./cycles.ts";
 import { raidPage } from "./invasion.ts";
 import { notices, collectBounty } from "./bounties.ts";
 import { badges, wearHonor } from "./honors.ts";
@@ -16,6 +17,7 @@ const pages = [
   ["bookP8Honors", "称号"],
   ["bookP8Daily", "每日悬赏"],
   ["bookP8Raid", "世界首领"],
+  ["bookP8Rebirth", "飞升轮回"],
 ];
 function tabs(key: string) {
   return (
@@ -30,6 +32,7 @@ function tabs(key: string) {
   );
 }
 export function chronicle(s: State, key: string, i: number) {
+  if (key === "bookP8Rebirth") return tabs(key) + cyclePage(s);
   if (key === "bookP8RaidGo" && raidGate(s)) return "";
   if (key === "bookP8Raid" || key === "bookP8RaidGo")
     return tabs("bookP8Raid") + raidPage(s);

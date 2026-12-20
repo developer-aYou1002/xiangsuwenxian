@@ -1,3 +1,4 @@
+import { cycles, validCycles } from "./cycles.ts";
 import { invasion, validInvasion } from "./invasion.ts";
 import { rotate, bounties, validBounties } from "./bounties.ts";
 import { honors, validHonors } from "./honors.ts";
@@ -164,6 +165,7 @@ export function restore(text: string): State {
     honors(),
     bounties(),
     invasion(),
+    cycles(),
     growth(),
     formation(),
     fightState(),
@@ -242,6 +244,7 @@ export function restore(text: string): State {
                 "heightBoard",
                 "timeBoard",
                 "bountyProgress",
+                "talents",
                 "threat",
                 "wounds",
                 "cooldown",
@@ -318,6 +321,7 @@ export function restore(text: string): State {
     !validHonors(s) ||
     !validBounties(s) ||
     !validInvasion(s) ||
+    !validCycles(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

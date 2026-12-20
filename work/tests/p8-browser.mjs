@@ -127,6 +127,28 @@ try {
       await key(p, "bookP8Raid");
       await view(p, "raidPay" + width);
       await close();
+      await book();
+      await key(p, "bookP8Rebirth");
+      await view(p, "cycle" + width);
+      const cycle = () => click(p, '[data-do="cycle"][data-i="0"]');
+      p.once("dialog", (d) => d.dismiss());
+      await cycle();
+      assert.equal((await read(p)).level, 8);
+      p.once("dialog", (d) => d.accept());
+      await cycle();
+      await p.waitForFunction(
+        () => JSON.parse(localStorage.getItem("wenxian.local.1")).laps === 1,
+      );
+      assert.equal(
+        await p.evaluate(
+          () => JSON.parse(localStorage.getItem("wenxian.beforeCycle.1")).level,
+        ),
+        8,
+      );
+      await p.reload();
+      await p.waitForSelector("canvas");
+      assert.equal((await read(p)).level, 0);
+      assert.deepEqual((await read(p)).talents, [1, 0, 0]);
       await p.close();
     }),
   );

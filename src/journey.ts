@@ -25,9 +25,16 @@ export const requirements = [
 export function unlocked(s: State, i: number) {
   const [a, b, c] = s.found;
   return (
-    [s.level >= 1, true, s.level >= 3, a >= 2, a >= 1, b >= 1, c >= 1, c >= 3][
-      i
-    ] === true
+    [
+      !!s.laps || s.level >= 1,
+      true,
+      !!s.laps || s.level >= 3,
+      a >= 2,
+      a >= 1,
+      b >= 1,
+      c >= 1,
+      c >= 3,
+    ][i] === true
   );
 }
 export function look(s: State) {

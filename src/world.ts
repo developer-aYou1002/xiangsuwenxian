@@ -1,3 +1,4 @@
+import { cycles, canCycle, gifts } from "./cycles.ts";
 import { raidEnd, raidStart, invasion } from "./invasion.ts";
 import { tally, bounties } from "./bounties.ts";
 import { boon, honors } from "./honors.ts";
@@ -164,6 +165,7 @@ export function fresh() {
     ...honors(),
     ...bounties(),
     ...invasion(),
+    ...cycles(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -206,6 +208,7 @@ export function stats(s: State) {
     atk:
       10 +
       kit.atk +
+      s.talents[0] * 5 +
       boon(s, 0) +
       seals[0] +
       (s.sect === 1 ? 12 : 0) +
@@ -220,11 +223,13 @@ export function stats(s: State) {
       100 +
       seals[1] +
       traits(s).life +
+      s.talents[2] * 30 +
       s.level * 30 +
       armor * 18 +
       s.skill[1] * 20,
     def:
       kit.def +
+      s.talents[1] * 3 +
       boon(s, 1) +
       seals[2] +
       (s.sect === 2 ? 6 : 0) +
@@ -384,6 +389,13 @@ export function travel(s: State, to: number, result = 3, region = 0) {
   s.barrier = s.bastion = 0;
   s.hp = stats(s).hp;
   return true;
+}
+export function cycle(s: State, i: number) {
+  if (!canCycle(s) || !Number.isInteger(i) || !gifts[i]) return false;
+  s.laps++;
+  s.talents[i]++;
+  s.level = s.late = s.xp = s.rank = s.fieldArt = s.echoAt = s.resolve = 0;
+  return travel(s, 0);
 }
 export function raidGate(s: State) {
   if (s.raidTicks) return travel(s, s.stage);
