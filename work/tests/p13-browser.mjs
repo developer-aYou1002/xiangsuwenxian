@@ -106,6 +106,9 @@ try {
         await key(p, "heart0-seal" + n);
         assert.equal((await read(p)).vows[0], n);
       };
+      await key(p, "heart0-ask1");
+      await key(p, "heart0-cancel");
+      assert.equal((await read(p)).vows[0], 0);
       await pledge(2);
       await pledge(0);
       await pledge(1);

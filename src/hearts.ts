@@ -7,7 +7,7 @@ import { choice, present, giftsPage } from "./affection.ts";
 import type { State } from "./world.ts";
 import { companions } from "./journey.ts";
 import { professions } from "./followers.ts";
-import { portrait } from "./panels.ts";
+import { portrait } from "./portrait.ts";
 export const profiles = [
   [
     "火",

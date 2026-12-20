@@ -103,9 +103,8 @@ import { visit, sects, objectives, quests } from "./town.ts";
 import { challenge } from "./world.ts";
 import type { State } from "./world.ts";
 import { skins, requirements, choose, look, unlocked } from "./journey.ts";
-export function portrait(i: number) {
-  return "face cast" + Math.floor(i / 4) + " col" + (i % 4);
-}
+import { portrait } from "./portrait.ts";
+export { portrait };
 export function button(key: string, i: number, label: string, ok = true) {
   return `<button data-do="extra" data-key="${key}" data-i="${i}" ${ok ? "" : "disabled"}>${label}</button>`;
 }

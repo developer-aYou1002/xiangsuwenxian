@@ -1,3 +1,4 @@
+import { normalize } from "../../src/formation.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -143,4 +144,85 @@ test("九境装饰互异，隐藏不绘制", () => {
   s.showMantles = false;
   mantle(g, s, 0, 0, 0, 0);
   assert.equal(blocks.length, 0);
+});
+test("十二人扩容后两种结局均可存取、同行与离线复算", () => {
+  for (const cmd of ["stay", "pursue"]) {
+    const s = veteran();
+    expand(s);
+    s.chapters.fill(2);
+    s.bond.fill(5);
+    for (let i = 0; i < 12; i++) {
+      s.team = [i + 1, 0, 0, 0];
+      s.warmth[i] = 12;
+      assert.ok(resolveLetter(s, i, "accept"));
+      for (let n = 0; n < 12; n++) accompany(s, true);
+      assert.ok(resolveLetter(s, i, cmd));
+      assert.ok(forgeArm(s, i));
+      assert.ok(vow(s, i, i ? 2 : 1));
+    }
+    s.team = [1, 6, 9, 12];
+    normalize(s);
+    s.paused = false;
+    const t = restore(backup(s));
+    for (let k = 0; k < 30; k++) advance(s, s.time + 1000);
+    advance(t, t.time + 30000);
+    assert.deepEqual(t, s);
+    assert.deepEqual(restore(backup(t)).vows, s.vows);
+  }
+});
+import { act } from "../../src/squad.ts";
+test("十二天赋的触发与未触发条件、实战伤害和战报归属", () => {
+  for (let i = 0; i < 12; i++) {
+    const s = veteran();
+    expand(s);
+    s.chapters.fill(2);
+    s.bond.fill(3);
+    s.team = [i + 1, 0, 0, 0];
+    normalize(s);
+    s.questStep[i] = 2;
+    s.questWins[i] = letters[i][1];
+    s.attacks[i] = 1;
+    s.wave = 0;
+    s.hp = 100;
+    s.enemy = 10000;
+    s.wounds[i] = 0;
+    s.sealNext = false;
+    s.interrupted = false;
+    s.poison = 0;
+    s.inner = 0;
+    s.flank.fill(0);
+    assert.equal(talent(s, i, false, 100, 10000), 0, traditions[i][0]);
+    s.attacks[i] = 12;
+    s.wave = 3;
+    s.hp = 80;
+    s.enemy = 2000;
+    s.wounds[i] = 1;
+    s.sealNext = true;
+    s.poison = 1;
+    s.inner = 50;
+    s.flank = [100, 0, 0];
+    assert.equal(
+      talent(s, i, true, 100, 10000),
+      traditions[i][3],
+      traditions[i][0],
+    );
+  }
+  const s = veteran();
+  s.phase = 8;
+  s.cooldown.fill(0);
+  s.attacks[0] = 2;
+  s.wave = 0;
+  s.enemy = 50000;
+  const t = structuredClone(s);
+  t.questStep[0] = 2;
+  t.questWins[0] = 6;
+  const hit = (x) =>
+    act(
+      x,
+      () => 1000,
+      () => 50000,
+      false,
+    );
+  assert.ok(hit(t).amount > hit(s).amount);
+  assert.ok(t.totals[1] > s.totals[1]);
 });

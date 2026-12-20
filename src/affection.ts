@@ -31,7 +31,13 @@ export function present(s: State, i: number, j: number) {
   return true;
 }
 export function choice(i: number, cmd: string, label: string, on = true) {
-  return `<button data-do="extra" data-key="heart${i}-${cmd}" ${on ? "" : "disabled"}>${label}</button>`;
+  // 自动战斗刷新面板时保留待确认选项，绝不重放立誓、扣款或领奖。
+  const section = cmd.startsWith("ask")
+    ? "heart" + i + "-" + cmd
+    : cmd.startsWith("seal") || cmd === "cancel"
+      ? "heart" + i
+      : "";
+  return `<button data-do="extra" data-section="${section}" data-key="heart${i}-${cmd}" ${on ? "" : "disabled"}>${label}</button>`;
 }
 export function giftsPage(s: State, i: number) {
   const n = s.warmth[i];
