@@ -1,3 +1,10 @@
+import {
+  commands,
+  coolCommands,
+  marked,
+  sideTarget,
+  covered,
+} from "./commands.ts";
 import { resolveField } from "./battlefield.ts";
 import { divine, blessingOf, arrow, mirror } from "./divine.ts";
 import { court, palacePrize } from "./court.ts";
@@ -243,6 +250,7 @@ export function fresh() {
     ...divine(),
     ...growth(),
     ...formation(),
+    ...commands(),
     ...fightState(),
     ...training(),
     ...town(),
@@ -386,6 +394,7 @@ export function guardHP(s: State) {
 }
 export function spawn(s: State) {
   Object.assign(s, encounter());
+  s.markSide = s.coverTicks = s.coverId = 0;
   s.breach = 0;
   s.coat = 0;
   s.reacted = 0;
@@ -823,6 +832,7 @@ function step(s: State, dummy = false): Event | undefined {
   s.duration++;
   if (s.breach) s.breach--;
   coolPairs(s);
+  coolCommands(s);
   s.phase++;
   prepare(s, () => stats(s).hp);
 
@@ -900,7 +910,7 @@ function step(s: State, dummy = false): Event | undefined {
         )
       : strikeDamage;
     const amount =
-      chief && !(s.twin && (s.focusTwin || !s.enemy))
+      chief && marked(s) < 0 && !(s.twin && (s.focusTwin || !s.enemy))
         ? absorb(s, damage - armor, kit.pierce, true)
         : damage;
     s.hp = Math.min(
@@ -913,7 +923,7 @@ function step(s: State, dummy = false): Event | undefined {
       s.hp = siphon(hp - sacrifice, amount, hero.hp);
     }
     s.pierced = Math.min(rearLimit(s), s.pierced + Math.floor(amount / 2));
-    const target = s.enemy ? -1 : s.flank.findIndex((v) => v > 0);
+    const target = sideTarget(s);
     const sweep =
       Math.ceil(hero.atk * blessingOf(s, 2) * 0.45) +
       art.area +
@@ -933,7 +943,7 @@ function step(s: State, dummy = false): Event | undefined {
       );
     });
     provoke(s, 0, amount);
-    deal(s, amount);
+    if (target < 0) deal(s, amount);
     bestHit(s, 0, before - enemyLife(s));
     s.totals[0] += before - enemyLife(s);
     s.totals[s.front.length] += teamLifeDelta(s) - life;
@@ -991,37 +1001,41 @@ function step(s: State, dummy = false): Event | undefined {
       : sealed(s, frost)
         ? 0
         : coordinated(s, incoming);
-    const hit = mirror(
+    const hit = covered(
       s,
-      protect(
+      defender,
+      mirror(
         s,
-        deflect(
+        protect(
           s,
-          defender,
-          guard(
+          deflect(
             s,
             defender,
-            attune(
+            guard(
               s,
-              affixHit(
+              defender,
+              attune(
                 s,
-                shelter(
+                affixHit(
                   s,
-                  weaken(
+                  shelter(
                     s,
-                    gateHit(
+                    weaken(
                       s,
-                      backlash(
+                      gateHit(
                         s,
-                        punish(s, rawHit),
-                        s.portal ? danger(s).hp : 0,
+                        backlash(
+                          s,
+                          punish(s, rawHit),
+                          s.portal ? danger(s).hp : 0,
+                        ),
                       ),
                     ),
                   ),
+                  danger(s).hp,
                 ),
-                danger(s).hp,
+                true,
               ),
-              true,
             ),
           ),
         ),

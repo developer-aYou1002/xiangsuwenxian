@@ -1,3 +1,4 @@
+import { commands, validCommands } from "./commands.ts";
 import { divine, validDivine } from "./divine.ts";
 import { court, validCourt } from "./court.ts";
 import { union, validUnion } from "./union.ts";
@@ -240,6 +241,7 @@ export function restore(text: string): State {
     court(),
     divine(),
     growth(),
+    commands(),
     { spacing: 0 },
     (({ spacing, ...legacy }) => legacy)(formation()),
     fightState(),
@@ -373,6 +375,7 @@ export function restore(text: string): State {
       throw Error("存档数据异常");
   }
   if (
+    !validCommands(s) ||
     !validTactics(s) ||
     !validMetrics(s) ||
     !validTreasures(s) ||

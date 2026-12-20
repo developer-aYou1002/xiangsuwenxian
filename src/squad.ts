@@ -1,3 +1,4 @@
+import { marked, sideTarget } from "./commands.ts";
 import { reachHit } from "./formation.ts";
 import { talent } from "./heirlooms.ts";
 import { hasDark } from "./umbral.ts";
@@ -121,7 +122,7 @@ export function act(
   const base = reachHit(s, id, exploit(s, amplify(s, id, attune(s, unscaled))));
   const boss = s.wave === 3;
   const amount =
-    boss && !(s.twin && (s.focusTwin || !s.enemy))
+    boss && marked(s) < 0 && !(s.twin && (s.focusTwin || !s.enemy))
       ? absorb(
           s,
           Math.max(
@@ -142,7 +143,7 @@ export function act(
       Math.floor((amount * Math.min(25, kit.drain)) / 100),
   );
   provoke(s, id, amount);
-  const target = s.enemy ? -1 : s.flank.findIndex(Boolean);
+  const target = sideTarget(s);
   s.flank = s.flank.map((hp, n) =>
     Math.max(
       0,
@@ -153,7 +154,7 @@ export function act(
     ),
   );
   prime(s);
-  deal(s, amount);
+  if (target < 0) deal(s, amount);
   bestHit(s, id, before - enemyLife(s));
   s.totals[id] += before - enemyLife(s);
   if (hasDark(s, 4)) s.hp = Math.min(s.hp, hp);

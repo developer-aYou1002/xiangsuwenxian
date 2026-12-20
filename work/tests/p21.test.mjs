@@ -120,3 +120,26 @@ test("前后排预警与四种场地结算，封雷、治疗、伤害保命", ()
     }
   }
 });
+import { issue, covered, marked } from "../../src/commands.ts";
+test("集火不重复伤害主敌，保护冷却、撤退与即时打断", () => {
+  const s = w.fresh();
+  s.phase = 11;
+  const hp = s.enemy;
+  assert.ok(issue(s, "aim", 1));
+  assert.equal(w.tick(s).type, "hit");
+  assert.equal(s.enemy, hp);
+  assert.ok(s.flank[0] < 9);
+  assert.ok(issue(s, "cut", 0));
+  assert.ok(!issue(s, "cut", 0));
+  assert.ok(issue(s, "coverUnit", 0));
+  assert.equal(covered(s, 0, 100), 55);
+  s.phase = 15;
+  assert.equal(w.tick(s).amount, 0);
+  restore(backup(s));
+  s.orderCD = 0;
+  s.team[0] = 1;
+  assert.ok(issue(s, "fallBack", 0));
+  assert.equal(s.front[0], 0);
+  w.spawn(s);
+  assert.equal(marked(s), -1);
+});
