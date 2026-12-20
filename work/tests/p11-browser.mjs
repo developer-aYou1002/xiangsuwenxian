@@ -129,9 +129,29 @@ try {
       await key(p, "study");
       assert.match(await p.locator("dialog").innerText(), /高难破阵/);
       await close();
+      await paths();
+      await key(p, "path", 3);
+      await key(p, "study");
+      for (let i = 0; i < 3; i++) await key(p, "studyAdd", 2);
+      await close();
+      await play(120);
+      await p.reload();
+      await p.waitForSelector("canvas");
+      assert.equal((await read(p)).nodes[8], 3);
+      assert.ok((await read(p)).recentDrill[0]);
       await p.close();
     }),
   );
+  const fresh = await open(390, 844);
+  await skip(fresh, 240);
+  await click(fresh, "#pause");
+  assert.ok((await read(fresh)).deaths);
+  await key(fresh, "paths");
+  await key(fresh, "study");
+  await key(fresh, "studyLog");
+  assert.match(await fresh.locator("dialog").innerText(), /致命一击/);
+  await view(fresh, "loss11");
+  await fresh.close();
   assert.deepEqual(errors, []);
   console.log("P11 Chrome OK");
 } finally {

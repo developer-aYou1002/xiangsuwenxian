@@ -72,6 +72,28 @@ function read(s: State, index: number): Setup | undefined {
     )
       throw Error("阵容预设异常");
   }
+  if (
+    data.team.length < 2 ||
+    data.team.length > 4 ||
+    data.allocation.some((v: number) => v > 3) ||
+    data.allocation.reduce((a: number, b: number) => a + b, 0) > 5
+  )
+    throw Error("预设越界");
+  for (const k of keys) {
+    if (!Array.isArray(data[k]) || k === "team") continue;
+    const sizes: Record<string, number> = {
+      front: 5,
+      destiny: 5,
+      order: 16,
+      rules: 16,
+      racks: 40,
+    };
+    if (
+      data[k].length !== (s[k] as number[]).length &&
+      data[k].length !== sizes[k]
+    )
+      throw Error("预设长度异常");
+  }
   if (!pathsInfo[data.path]) throw Error("预设流派异常");
   return data;
 }
@@ -104,7 +126,9 @@ export function deploy(s: State, i: number) {
   // 早期四人名册扩大到十二人后，新增道友沿用现有策略。
   for (const k of ["rules", "order", "racks", "destiny", "front"] as const) {
     if (next[k].length < s[k].length)
-      next[k].push(...s[k].slice(next[k].length));
+      next[k].push(
+        ...s[k].slice(next[k].length).map((n) => (k === "front" ? 0 : n)),
+      );
   }
   next.charges = next.rebound = next.coat = next.queued = 0;
   try {

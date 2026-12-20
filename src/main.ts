@@ -233,7 +233,9 @@ function run() {
           Math.floor(s.elapsedTicks / 10) !== Math.floor(teamRefresh / 10)) ||
         oldDay !== s.calendar ||
         s.kills !== kills ||
-        (["team", "tactics", "summary", "war"].includes(currentPanel) &&
+        (["team", "tactics", "summary", "war", "studyLog"].includes(
+          currentPanel,
+        ) &&
           s.phase === 16 &&
           s.time !== teamRefresh))
   ) {

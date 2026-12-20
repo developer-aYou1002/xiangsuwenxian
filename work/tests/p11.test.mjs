@@ -168,3 +168,73 @@ test("高难破阵时序、反制与两秒窗口", () => {
     assert.equal(s.breach, 0);
   }
 });
+import { change } from "../../src/difficulty.ts";
+import { switchPath } from "../../src/paths.ts";
+import { manage } from "../../src/loot.ts";
+test("魔修三阶献祭不得产生负治疗，在线与离线一致", () => {
+  const s = veteran();
+  s.paused = false;
+  switchPath(s, 3);
+  s.formula = 3;
+  editOrder(s, "studyToggle", 0);
+  for (const k of [0, 0, 2, 2, 2]) assert.ok(invest(s, k));
+  if (s.rank !== 1) assert.ok(change(s, 1, w.travel));
+  w.travel(s, 11);
+  s.auto = false;
+  const other = restore(backup(s));
+  for (let j = 0; j < 1800; j++) {
+    w.tick(s);
+    assert.ok(s.totals.every((n) => n >= 0));
+    if (j % 100 === 0) restore(backup(s));
+  }
+  advance(other, other.time + 180000);
+  s.time = other.time;
+  assert.deepEqual(s, other);
+});
+test("整队天赋重配按需收费，余额不足无半切换，预设引用不可分解", () => {
+  const s = veteran();
+  s.path = 1;
+  invest(s, 1);
+  assert.ok(manage(s, "recommend", 0));
+  const item = s.bag.find((g) => s.outfit.includes(g.id));
+  assert.ok(item);
+  assert.ok(saveDeck(s, 0));
+  manage(s, "don", item.id);
+  item.locked = false;
+  assert.ok(!s.outfit.includes(item.id));
+  manage(s, "scrap", item.id);
+  assert.ok(s.bag.includes(item));
+  assert.ok(invest(s, 0));
+  s.gold = 99;
+  const before = backup(s);
+  assert.ok(!deploy(s, 0));
+  assert.equal(backup(s), before);
+  s.gold = 100;
+  assert.ok(deploy(s, 0));
+  assert.equal(s.gold, 0);
+  assert.ok(s.outfit.includes(item.id));
+  assert.equal(s.nodes[0], 0);
+  assert.equal(s.nodes[1], 1);
+  assert.ok(deploy(s, 0));
+  assert.equal(s.gold, 0);
+});
+test("一小时离线保留天赋、阵容、复盘及模拟记录", () => {
+  const s = veteran();
+  s.paused = false;
+  s.path = 4;
+  s.formula = 1;
+  editOrder(s, "studyToggle", 0);
+  invest(s, 0);
+  for (let i = 0; i < 5; i++) saveDeck(s, i);
+  drillPage(s, "studyRun", 1);
+  drillPage(s, "studyRun", 5);
+  advance(s, s.time + 3600000);
+  const raw = backup(s);
+  assert.ok(Buffer.byteLength(raw) < 50000);
+  const t = restore(raw);
+  assert.ok(t.bursts);
+  assert.ok(t.trailLast.some(Boolean));
+  assert.ok(t.recentDrill[0]);
+  assert.ok(deploy(t, 4));
+  assert.equal(t.nodes[9], 1);
+});

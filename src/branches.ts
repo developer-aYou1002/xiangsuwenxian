@@ -1,3 +1,4 @@
+import { pathsInfo } from "./paths.ts";
 import { guidance } from "./pressure.ts";
 import { recap } from "./review.ts";
 import { drillPage } from "./drills.ts";
@@ -82,11 +83,15 @@ export function develop(s: State, base: number, crit: boolean, max: number) {
       hit = Math.ceil(s.rebound * 0.6 * a) + bonus(n % 4 ? 0 : 65 * c);
       if (s.hp * 2 < max) heal(max * b * 0.02);
       break;
-    case 3:
+    case 3: {
       hit = bonus(3 * b * Math.floor((10 * (max - s.hp)) / max) + 18 * c);
-      s.hp -= Math.floor(s.hp * 0.02 * c);
+      const sacrifice = Math.floor(s.hp * 0.02 * c);
+      // 出手结束按净气血变化结算有效治疗，先抵消天赋的额外献祭成本。
+      s.totals[s.front.length] += sacrifice;
+      s.hp -= sacrifice;
       heal(base * a * 0.06);
       break;
+    }
     case 4:
       area = bonus(18 * a + (n % 4 ? 0 : 45 * c));
       hit = bonus(n % 4 ? 0 : 70 * b);
@@ -131,21 +136,33 @@ const sections = [
 export function studio(s: State, key: string, i: number) {
   if (key === "studyAdd") invest(s, i);
   if (key === "studyWash") wash(s);
-  const body =
+  const active =
     key === "studyLog"
-      ? recap(s)
-      : key === "studyLab" || key === "studyRun"
-        ? drillPage(s, key, i)
+      ? 5
+      : /^study(Lab|Run)$/.test(key)
+        ? 4
         : /^study(Team|Record|Clear|Apply)$/.test(key)
-          ? deckPage(s, key, i)
+          ? 3
           : /^study(Rules|Toggle|When|Value|What|On|Up)$/.test(key)
-            ? orderPage(s, key, i)
+            ? 2
             : key === "studyMix"
+              ? 1
+              : 0;
+  const body =
+    active === 5
+      ? recap(s)
+      : active === 4
+        ? drillPage(s, key, i)
+        : active === 3
+          ? deckPage(s, key, i)
+          : active === 2
+            ? orderPage(s, key, i)
+            : active === 1
               ? formulaPage(s, i)
               : tree(s) +
                 `<article><b>高难破阵</b><p>${guidance}</p></article>`;
   return (
-    `<h2>流派研修</h2><div class="actions">${sections.map(([k, n]) => `<button data-do="extra" data-key="${k}" data-section="${k}">${n}</button>`).join("")}<button data-do="extra" data-key="paths" data-section="paths">返回流派</button></div>` +
+    `<h2>流派研修 · ${pathsInfo[s.path][0]}</h2><div class="actions research">${sections.map(([k, n], j) => `<button aria-pressed="${active === j}" data-do="extra" data-key="${k}" data-section="${k}">${n}</button>`).join("")}<button data-do="extra" data-key="paths" data-section="paths">返回流派</button></div>` +
     body
   );
 }

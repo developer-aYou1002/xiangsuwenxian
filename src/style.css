@@ -313,7 +313,8 @@ h2 {
 }
 #ascend:enabled,
 .upgrade:enabled,
-.actions button:first-child {
+.actions:where(:not(.research)) button:first-child,
+.research button[aria-pressed="true"] {
   background: linear-gradient(#ffdf97, #ddae59);
   color: #3e290e;
   border-color: #ffdb8a;
