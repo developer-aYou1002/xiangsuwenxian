@@ -1,3 +1,4 @@
+import { mandate, validMandate } from "./mandate.ts";
 import { laws, validLaws } from "./laws.ts";
 import { beyond, validBeyond } from "./beyond.ts";
 import { wayfarers, validWayfarers } from "./wayfarers.ts";
@@ -223,6 +224,7 @@ export function restore(text: string): State {
     wayfarers(),
     beyond(),
     laws(),
+    mandate(),
     growth(),
     formation(),
     fightState(),
@@ -422,6 +424,7 @@ export function restore(text: string): State {
     !validWayfarers(s) ||
     !validBeyond(s) ||
     !validLaws(s) ||
+    !validMandate(s) ||
     !validBag(s) ||
     !validTown(s) ||
     !validTraining(s) ||

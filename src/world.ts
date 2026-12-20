@@ -1,3 +1,4 @@
+import { mandate } from "./mandate.ts";
 import { laws, law } from "./laws.ts";
 import { backlash, beyond, accessible, rewardGate } from "./beyond.ts";
 import { wayfarers } from "./wayfarers.ts";
@@ -229,6 +230,7 @@ export function fresh() {
     ...wayfarers(),
     ...beyond(),
     ...laws(),
+    ...mandate(),
     ...growth(),
     ...formation(),
     ...fightState(),
@@ -271,6 +273,7 @@ export function stats(s: State) {
     atk:
       10 +
       kit.atk +
+      6 * s.office +
       6 * law(s, 0) +
       s.keepsakes[0] * 4 +
       implementBonus(s, 0) +
@@ -288,6 +291,7 @@ export function stats(s: State) {
     hp:
       100 +
       seals[1] +
+      50 * s.office +
       s.keepsakes[2] * 30 +
       traits(s).life +
       implementBonus(s, 2) +
@@ -297,6 +301,7 @@ export function stats(s: State) {
       s.skill[1] * 20,
     def:
       kit.def +
+      3 * s.office +
       5 * law(s, 1) +
       s.keepsakes[1] * 3 +
       implementBonus(s, 1) +

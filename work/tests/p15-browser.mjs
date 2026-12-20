@@ -106,6 +106,10 @@ try {
       assert.equal((await read(p)).lawFocus, 2);
       await view(p, "law15-" + width);
       await page("");
+      await page("Office");
+      await cmd("OfficeUp");
+      assert.equal((await read(p)).office, 1);
+      await page("");
       await p.close();
     }),
   );

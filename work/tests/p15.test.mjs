@@ -78,3 +78,16 @@ test("法则按关卡解锁、资源与主修校验", () => {
   s.lawFocus = 3;
   assert.throws(() => restore(backup(s)));
 });
+import { confer } from "../../src/mandate.ts";
+test("仙位受封校验与满血上限一致", () => {
+  const s = veteran();
+  for (let j = 0; j < 3; j++) clear(s, j);
+  assert.ok(!confer(s));
+  study(s, 0);
+  const a = stats(s);
+  assert.ok(confer(s));
+  assert.ok(!confer(s));
+  assert.equal(stats(s).hp, a.hp + 50);
+  assert.equal(stats(s).def, a.def + 3);
+  assert.equal(restore(backup(s)).office, 1);
+});
