@@ -14,3 +14,20 @@ test("八步行走和主角出手跟随独立攻速", () => {
   assert.equal(poseTime(s, 0), 10);
   assert.equal(frameAt(500, [160, 110, 170, 60, 90]), 4);
 });
+import { weaponStep } from "../../src/weaponArt.ts";
+test("四种持握发力轨迹，十八把幻剑归位", () => {
+  const s = fresh();
+  assert.equal(
+    new Set(
+      [0, 1, 2, 3].map((i) => {
+        s.worn[0] = i;
+        return weaponStep(s, 12).advance;
+      }),
+    ).size,
+    4,
+  );
+  for (let i = 1; i <= 18; i++) {
+    s.blade = i;
+    assert.ok(Math.abs(weaponStep(s, 16).advance) < 0.001);
+  }
+});

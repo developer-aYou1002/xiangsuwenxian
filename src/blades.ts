@@ -26,10 +26,12 @@ export function drawBlade(
     color = colors[i],
     len = 15 + (i % 6),
     w = 1 + Math.floor(i / 6);
+  const form = i % 3;
+  const side = Math.sin(p.flight * Math.PI);
   g.setPosition(
-    Math.round(p.x + 120 * p.flight),
-    Math.round(p.y + 6 * Math.sin(p.time / 300)),
-  ).setRotation(-1.13 + 1.1 * p.flight);
+    Math.round(p.x + [162, 106, 132][form] * p.flight),
+    Math.round(p.y + [0, -64, 42][form] * side + 6 * Math.sin(p.time / 300)),
+  ).setRotation(-1.13 + 1.1 * p.flight + side * [0, 1.3, -2.4][form]);
   const block = (x: number, y: number, h: number, c: number) =>
     g.fillStyle(c).fillRect(x * 3, y * 3, 3, 3 * h);
   g.fillStyle(color, 0.19).fillEllipse(20, 0, 95, 29);

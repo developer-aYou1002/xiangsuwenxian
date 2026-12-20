@@ -1,3 +1,4 @@
+import { strikeArt, weaponStep } from "./weaponArt.ts";
 import { frameAt, poseTime, stride } from "./motion.ts";
 import { drawBlade } from "./blades.ts";
 import { defenseArt } from "./defenseArt.ts";
@@ -57,6 +58,7 @@ export class Battle extends Phaser.Scene {
   spiritView!: ReturnType<typeof spiritArt>;
   adventureView!: ReturnType<typeof defenseArt>;
   trialView!: ReturnType<typeof stageTrial>;
+  weaponArt!: Phaser.GameObjects.Graphics;
   bladeArt!: Phaser.GameObjects.Graphics;
   regalia!: Phaser.GameObjects.Graphics;
   hero!: Phaser.GameObjects.Sprite;
@@ -137,6 +139,7 @@ export class Battle extends Phaser.Scene {
     this.trialView = stageTrial(this);
     this.adventureView = defenseArt(this);
     this.bladeArt = this.add.graphics();
+    this.weaponArt = this.add.graphics();
   }
   update(_time: number, delta: number) {
     const s = this.state;
@@ -266,12 +269,11 @@ export class Battle extends Phaser.Scene {
     });
   }
   pose(p: number) {
-    const t = 0;
     const step = stride(p, this.clock);
     const s = this.state;
     const attack = p >= 7 && p < 16;
     let frame = Math.floor((p * 8) / 6) % 8;
-    if (attack) frame = 8 + frameAt((p - 7) * 100 + t, timings);
+    if (attack) frame = 8 + frameAt((p - 7) * 100, timings);
     const waiting = (p >= 6 && p < 7) || p >= 16 || !s.hp;
     if (waiting)
       frame = frameAt(this.clock % 1800, [400, 320, 300, 120, 320, 340]);
@@ -287,18 +289,25 @@ export class Battle extends Phaser.Scene {
         .setDisplaySize(137, 137);
     }
     const spot = position(s, 0);
-    this.hero.y = spot.y - step.lift;
-    this.hero.x = spot.x + step.dx;
+    const weapon = weaponStep(s, p);
+    this.hero.y = spot.y - step.lift - weapon.lift;
+    this.hero.x = spot.x + step.dx + weapon.advance;
     robe(this.regalia, s, this.hero.x, this.hero.y, this.clock);
-    const flight =
-      attack && !waiting ? Math.sin(((p - 7 + t / 100) * Math.PI) / 9) : 0;
+    const flight = attack && !waiting ? Math.sin(((p - 7) * Math.PI) / 9) : 0;
     drawBlade(this.bladeArt, s, {
       x: s.venture ? 205 : this.hero.x + 44,
       y: s.venture ? 138 : this.hero.y - 64,
       flight,
       time: this.clock,
     });
-    this.hero.angle = s.hp ? step.angle : -50;
+    this.hero.angle = s.hp ? step.angle + weapon.angle : -50;
+    strikeArt(this.weaponArt, s, {
+      p,
+      x: s.venture ? 165 : this.hero.x,
+      y: s.venture ? 230 : this.hero.y,
+      frame,
+      skin,
+    });
     if (s.phase === 16 && !s.focused && s.hp && !s.paused)
       this.hero.setTint(0xff9285);
     else this.hero.clearTint();
