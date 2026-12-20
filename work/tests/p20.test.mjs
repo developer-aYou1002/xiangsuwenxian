@@ -110,3 +110,24 @@ test("迁移兼容 JSON 与文本，提示回退风险，拒绝坏档和错误�
   assert.throws(() => decode(portable(s).replace('"format":1', '"format":2')));
   assert.throws(() => decode(portable(s).slice(1)));
 });
+import { theme, phrase } from "../../src/soundscape.ts";
+test("六组旋律按区域、城镇、首领和跨界切换，分轨音量有上限", () => {
+  const s = w.fresh();
+  assert.equal(theme(s, false), 0);
+  s.stage = 9;
+  assert.equal(theme(s, false), 2);
+  assert.equal(theme(s, true), 3);
+  s.portal = 2;
+  assert.equal(theme(s, false), 5);
+  s.wave = 3;
+  assert.equal(theme(s, false), 4);
+  assert.equal(
+    new Set(
+      Array.from({ length: 6 }, (_, i) =>
+        JSON.stringify(Array.from({ length: 16 }, (_, n) => phrase(i, n))),
+      ),
+    ).size,
+    6,
+  );
+  assert.throws(() => restore(backup({ ...w.fresh(), fxVolume: 5 })));
+});

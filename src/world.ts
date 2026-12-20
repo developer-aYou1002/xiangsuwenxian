@@ -1,3 +1,4 @@
+import { mixer } from "./soundscape.ts";
 import { absence } from "./away.ts";
 import { mentoring } from "./guide.ts";
 import { shortcuts } from "./hub.ts";
@@ -259,6 +260,7 @@ export function fresh() {
     ...shortcuts(),
     ...mentoring(),
     ...absence(),
+    ...mixer(),
     ...fightState(),
     ...training(),
     ...town(),

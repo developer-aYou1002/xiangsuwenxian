@@ -1,3 +1,4 @@
+import { play, theme, phrase, soundSettings } from "./soundscape.ts";
 import {
   portable,
   comparison,
@@ -100,19 +101,6 @@ function save() {
     text("save", "存储不可用，请导出备份");
   }
 }
-function tone(freq: number) {
-  if (!audio || !s.sound) return;
-  const osc = audio.createOscillator(),
-    gain = audio.createGain();
-  const t = audio.currentTime;
-  osc.type = "sine";
-  osc.frequency.value = freq;
-  gain.gain.setValueAtTime(0.05, t);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
-  osc.connect(gain).connect(audio.destination);
-  osc.start();
-  osc.stop(t + 0.2);
-}
 function log(msg: string) {
   logs.unshift(msg);
   logs.splice(20);
@@ -136,11 +124,11 @@ function receive(e: w.Event) {
   if (e.type === "hit") {
     if (s.lastPair && s.comboAt === s.elapsedTicks)
       notify("合击 · " + duets[s.lastPair - 1]);
-    tone(e.critical ? 740 : 395);
+    play(audio, s, e.critical ? "critical" : "strike");
     return;
   }
   if (e.type === "hurt") {
-    tone(138);
+    play(audio, s, "hurt");
     return;
   }
   if (e.type === "lose") {
@@ -148,7 +136,7 @@ function receive(e: w.Event) {
     notify("力竭回营 · 可强化装备后再战");
     return;
   }
-  tone(640);
+  play(audio, s, e.gear || e.loot || e.beast ? "drop" : "victory");
   if (e.trial) {
     notify(e.trial);
     log(e.trial);
@@ -214,7 +202,10 @@ function run() {
         : "渡劫未成 · 丹阵保留，定力 +15%（最多 150%）";
     log(msg);
     notify(msg);
-    if (won < s.victories) scene.ascend();
+    if (won < s.victories) {
+      scene.ascend();
+      if (!away) play(audio, s, "rise");
+    }
   }
   if (away && res.seconds && prior) {
     remember(s, prior, res.seconds);
@@ -613,7 +604,7 @@ function bag(i: number) {
 }
 function settings() {
   popup(
-    `<h2>设置与存档</h2><button data-do='slots'>角色 ${activeSlot + 1} · 存档与恢复</button><button data-do='transfer'>跨端迁移</button><p>击败三波敌群后挑战首领。败退会回到本关起点，保留战利品。点击「自动推进」可改为本关循环。</p><p>挂机时自动存档，离线最多结算 8 小时。暂停后停止收益。切换浏览器或打开另一版本前，请先导出。</p><button class="choice" data-do="shake">暴击震屏（本次）<b>${scene.shakeEnabled ? "开启" : "关闭"}</b></button><button class="choice" data-do="numbers">伤害数字<b>${s.numbers ? "开启" : "关闭"}</b></button><button class="choice" data-do="music">五音乐曲 · 随音效开关<b>${s.music ? "开启" : "关闭"}</b></button><div class="actions"><button data-do="export">导出存档</button><button data-do="import">导入存档</button><button data-do="reset">重新开始</button></div>`,
+    `<h2>设置与存档</h2><button data-do='slots'>角色 ${activeSlot + 1} · 存档与恢复</button><button data-do='transfer'>跨端迁移</button><p>击败三波敌群后挑战首领。败退会回到本关起点，保留战利品。点击「自动推进」可改为本关循环。</p><p>挂机时自动存档，离线最多结算 8 小时。暂停后停止收益。切换浏览器或打开另一版本前，请先导出。</p><button class="choice" data-do="shake">暴击震屏（本次）<b>${scene.shakeEnabled ? "开启" : "关闭"}</b></button><button class="choice" data-do="numbers">伤害数字<b>${s.numbers ? "开启" : "关闭"}</b></button><button class="choice" data-do="music">五音乐曲 · 随音效开关<b>${s.music ? "开启" : "关闭"}</b></button>${soundSettings(s)}<div class="actions"><button data-do="export">导出存档</button><button data-do="import">导入存档</button><button data-do="reset">重新开始</button></div>`,
   );
 }
 function download(data = backup(s)) {
@@ -830,6 +821,11 @@ function action(b: HTMLButtonElement) {
     case "compact":
       s.compact = !s.compact;
       break;
+    case "fxVolume":
+    case "bgmVolume":
+      s[b.dataset.do === "fxVolume" ? "fxVolume" : "bgmVolume"] = i;
+      settings();
+      break;
     case "music":
       s.music = !s.music;
       if (s.music) s.sound = true;
@@ -878,6 +874,7 @@ function action(b: HTMLButtonElement) {
         }
         log("突破至" + title(s));
         notify("境界突破 · " + w.realms[s.level]);
+        play(audio, s, "rise");
         scene.ascend();
       }
       break;
@@ -971,7 +968,7 @@ function action(b: HTMLButtonElement) {
     default:
       return;
   }
-  tone(880);
+
   save();
   render();
 }
@@ -985,6 +982,7 @@ document.addEventListener("click", (e) => {
     audio ??= new AudioContext();
     void audio.resume();
   }
+  play(audio, s, "press");
   if (b.dataset.tab !== undefined) return chooseTab(Number(b.dataset.tab));
   action(b);
 });
@@ -1010,12 +1008,17 @@ window.addEventListener("storage", (e) => {
   text("save", "其他窗口已存档，本页停止写入");
   notify("多窗口运行，请保留一个窗口并刷新");
 });
-const melody = [
-  262, 330, 392, 440, 392, 330, 294, 262, 330, 392, 523, 587, 523, 440, 392,
-  294,
-];
-let beat = 0;
+let beat = 0,
+  lastTheme = -1;
 setInterval(() => {
-  if (s.music && s.sound && !s.paused && !document.hidden)
-    tone(melody[beat++ % melody.length]);
-}, 530);
+  if (!audio || !s.music || !s.sound || s.paused || document.hidden) return;
+  const index = theme(
+    s,
+    dialog.open && ["town", "guild", "home"].includes(currentPanel),
+  );
+  if (index !== lastTheme) {
+    beat = 0;
+    lastTheme = index;
+  }
+  play(audio, s, phrase(index, beat++), true);
+}, 420);
