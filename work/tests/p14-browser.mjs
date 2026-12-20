@@ -112,6 +112,12 @@ try {
       await view(p, "ruins14-" + width);
       for (const n of [0, 1, 2]) await act("seal" + n);
       assert.equal((await read(p)).excavations, 1);
+      await round(4);
+      await act("repel");
+      await close();
+      await play(35);
+      assert.equal((await read(p)).repelled, 1);
+      await map();
       await p.close();
     }),
   );

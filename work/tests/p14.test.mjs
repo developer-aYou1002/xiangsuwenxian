@@ -73,3 +73,22 @@ test("异宝单轮限取、过期拒绝、错印重置和遗迹封顶", () => {
   assert.ok(!next());
   assert.equal(restore(backup(s)).excavations, 1);
 });
+import { relief } from "../../src/frontier.ts";
+test("魔将入侵与宗门救援互斥结算", () => {
+  const s = veteran();
+  s.elapsedTicks = 3600;
+  assert.ok(!enlist(s, 0));
+  assert.ok(enlist(s, 0, 4));
+  s.paused = false;
+  advance(s, s.time + 35000);
+  assert.equal(s.repelled, 1);
+  assert.ok(!enlist(s, 0, 4));
+  s.elapsedTicks = 7200;
+  const h = s.herbs;
+  s.timber = 0;
+  assert.ok(!relief(s, 0, false));
+  assert.ok(relief(s, 0, true));
+  assert.equal(s.herbs, h - 12);
+  assert.ok(!relief(s, 0, true));
+  assert.equal(restore(backup(s)).rescues, 1);
+});

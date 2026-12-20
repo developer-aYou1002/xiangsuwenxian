@@ -729,7 +729,11 @@ export class Battle extends Phaser.Scene {
               : spiritIndex(s) >= 0
                 ? lords[spiritIndex(s)][0] + " · " + gateName(s.peak)
                 : s.region && boss(s)
-                  ? (clash(s) === 0 ? "妖王 · " : "") + lords[s.region - 1][0]
+                  ? (clash(s) === 0
+                      ? "妖王 · "
+                      : clash(s) === 4
+                        ? "魔将 · "
+                        : "") + lords[s.region - 1][0]
                   : foes[f]) +
           "  " +
           s.enemy +

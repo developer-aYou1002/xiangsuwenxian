@@ -322,7 +322,7 @@ export function danger(s: State) {
         (1 + Math.max(0, terrain(s) - 3) * 0.008),
     ),
     atk: Math.round(
-      (boss(s) ? (clash(s) === 0 ? 24 : 17) : 6 + s.wave) *
+      (boss(s) ? (clash(s) === 0 ? 17 * 1.4 : 17) : 6 + s.wave) *
         (1 + rank * 0.38) *
         atkScale[s.rank],
     ),
@@ -912,6 +912,11 @@ function step(s: State, dummy = false): Event | undefined {
         ),
       ),
     );
+    if (hit && boss(s) && clash(s) === 4 && s.enemy) {
+      const max = danger(s).hp;
+      s.inner = Math.max(0, s.inner - 15);
+      s.enemy = Math.min(max, s.enemy + Math.ceil(max * 0.06));
+    }
     if (!elite(s) && s.blockHeal) s.blockHeal--;
     if (elite(s)) enemySupport(s, danger(s).hp, !!rawHit);
     s.sealNext = false;
