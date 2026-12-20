@@ -100,3 +100,33 @@ test("家园药田等级、三种收成、单次浇灌与独立宗门存档", ()
   assert.deepEqual(t.crop, s.crop);
   restore(backup(t));
 });
+import { tend, penArt } from "../../src/pasture.ts";
+test("兽园限位、照料结算、满资质和重复安置校验", () => {
+  const s = cottage();
+  s.aptitude[0] = 99;
+  s.blood[0] = 1;
+  s.spirit = 1;
+  assert.ok(
+    !tend(s, "yardPenAdd", 1) &&
+      tend(s, "yardPenAdd", 0) &&
+      !tend(s, "yardPenAdd", 0),
+  );
+  assert.match(penArt(s), /碧竹狸/);
+  for (let j = 0; j < 2; j++) {
+    assert.ok(
+      tend(s, "yardPenFeed", 0) &&
+        !tend(s, "yardPenRemove", 0) &&
+        !tend(s, "yardPenTake", 0),
+    );
+    s.elapsedTicks += 900;
+    assert.ok(tend(s, "yardPenTake", 0) && !tend(s, "yardPenTake", 0));
+  }
+  assert.equal(restore(backup(s)).aptitude[0], 100);
+  assert.equal(s.spirit, 1);
+  assert.equal(s.herbs, 72);
+  expandHouse(s);
+  s.penned[1] = 1;
+  assert.throws(() => restore(backup(s)));
+  s.penned[1] = 0;
+  assert.ok(tend(s, "yardPenRemove", 0));
+});

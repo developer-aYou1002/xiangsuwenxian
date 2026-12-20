@@ -2,7 +2,7 @@ import { shades } from "./variants.ts";
 import type Phaser from "phaser";
 import type { State } from "./world.ts";
 // 耳、角、翎羽与尾巴沿用同一像素网格。进化后放大并增加灵环。
-const patterns = [
+export const patterns = [
   [
     "....gg.gg",
     ".....ggg.",
@@ -73,7 +73,7 @@ const patterns = [
     "..g..g...",
   ],
 ];
-const colors = [
+export const colors = [
   0x84e871, 0x9facf9, 0xffde64, 0x77ffed, 0x8ab999, 0xf67958, 0x8ed1ff,
   0xb38af5,
 ];
