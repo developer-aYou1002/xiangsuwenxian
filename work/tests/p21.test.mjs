@@ -15,3 +15,23 @@ test("阵距影响后排射程、站位与存档", () => {
   delete s.spacing;
   assert.equal(restore(backup(s)).spacing, 0);
 });
+import { enemySupport, unitRole } from "../../src/rivals.ts";
+function pack(stage = 4) {
+  const s = w.fresh();
+  s.unlocked = s.stage = stage;
+  s.wave = 2;
+  s.enemy = w.danger(s).hp;
+  w.spawn(s);
+  return s;
+}
+test("唤灵师只补充编制内的空位，受封招时无法召唤", () => {
+  const s = pack();
+  assert.equal(unitRole(s, 1), "唤灵师");
+  s.flank[0] = 0;
+  s.rivalTurn = 2;
+  enemySupport(s, 100, false, 50);
+  assert.equal(s.flank[0], 0);
+  s.rivalTurn = 5;
+  enemySupport(s, 100, true, 50);
+  assert.equal(s.flank[0], 23);
+});

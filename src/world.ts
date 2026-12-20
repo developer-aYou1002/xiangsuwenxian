@@ -1027,7 +1027,7 @@ function step(s: State, dummy = false): Event | undefined {
       s.enemy = Math.min(max, s.enemy + Math.ceil(max * 0.06));
     }
     if (!elite(s) && s.blockHeal) s.blockHeal--;
-    if (elite(s)) enemySupport(s, danger(s).hp, !!rawHit);
+    if (elite(s)) enemySupport(s, danger(s).hp, !!rawHit, guardHP(s));
     s.sealNext = false;
     if (defender) return injure(s, defender, hit, true);
     const amount = endure(

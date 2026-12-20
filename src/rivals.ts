@@ -8,17 +8,35 @@ export const elite = (s: State) =>
   (s.rank > 0 || terrain(s) >= 3) &&
   (s.wave === 2 || s.rank >= 2);
 export const roles = ["药师", "咒师", "盾卫", "游刺"];
+export function unitRole(s: State, i: number) {
+  if (!elite(s)) return "随从";
+  if (i === 1 && (terrain(s) + s.rank + s.wave) % 3 === 0) return "唤灵师";
+  if (i === 0 && (terrain(s) + s.rank + s.wave) % 4 === 0) return "还魂师";
+  return roles[i];
+}
 export const raid = (s: State) =>
   elite(s) && !!s.flank[3] && s.rivalTurn % 2 === 1;
 export const screen = (s: State, hit: number) =>
   Math.ceil(hit * (elite(s) && s.flank[2] ? 0.75 : 1) * (has(s, 7) ? 0.75 : 1));
-export function enemySupport(s: State, max: number, acting: boolean) {
+export function enemySupport(s: State, max: number, acting: boolean, cap = 0) {
   s.rivalTurn++;
   if (acting) {
-    if (s.flank[0] && s.enemy && !s.blockHeal && !s.poison && s.path !== 5)
+    if (
+      s.flank[0] &&
+      unitRole(s, 0) === "药师" &&
+      s.enemy &&
+      !s.blockHeal &&
+      !s.poison &&
+      s.path !== 5
+    )
       s.enemy = Math.min(max, s.enemy + Math.ceil(max * 0.045));
     if (s.flank[1] && s.rivalTurn % 3 === 0)
-      s.swing = Math.min(13, s.swing + 4);
+      if (unitRole(s, 1) === "唤灵师") {
+        // 只补充本波已有编制内的空位。
+        const i = s.flank.findIndex((v, k) => !v && k < s.groupSize - 1);
+        if (i >= 0 && cap && s.rivalTurn <= 6)
+          s.flank[i] = Math.ceil(cap * 0.45);
+      } else s.swing = Math.min(13, s.swing + 4);
   }
   if (s.blockHeal) s.blockHeal--;
 }
@@ -33,6 +51,10 @@ export const roleSummary = (s: State) =>
   elite(s)
     ? "精英" +
       (s.flank.some(Boolean)
-        ? " · " + roles.filter((_, i) => s.flank[i]).join(" ")
+        ? " · " +
+          s.flank
+            .map((_, i) => unitRole(s, i))
+            .filter((_, i) => s.flank[i])
+            .join(" ")
         : "")
     : "";
