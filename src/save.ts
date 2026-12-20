@@ -152,6 +152,12 @@ export function restore(text: string): State {
     }
   if ("heroCD" in s && !("delayed" in s)) s.delayed = false;
   if ("bank" in s && !("timber" in s)) s.timber = 0;
+  // P14 的四组首领账本各有 29 项。只迁移整套旧账本。
+  if (!("portal" in s)) {
+    const ledgers = [s.bossKills, s.bossKept, s.bossDark, s.bossRare];
+    if (ledgers.every((a) => Array.isArray(a) && a.length === 29))
+      for (const a of ledgers) a.push(...Array(16).fill(0));
+  }
   const oldBlades = !("blades" in s);
   for (const group of [
     { skin },

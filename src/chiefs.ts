@@ -1,3 +1,4 @@
+import { lostAbove } from "./beyond.ts";
 import { lords, foretold } from "./landlords.ts";
 import type { State } from "./world.ts";
 import { stunned } from "./paths.ts";
@@ -125,8 +126,9 @@ export function retaliation(
 }
 export function report(s: State, names: string[]) {
   if (!s.lostTo) return "";
-  const tip =
-    s.lostTo > 8
+  const tip = s.portalLoss
+    ? "尝试封招、修复装备或调整主修法则。"
+    : s.lostTo > 8
       ? lords[s.lostTo - 9][2]
       : s.lostTo === 4
         ? "毒修压制治疗，火修破盾。"
@@ -135,7 +137,11 @@ export function report(s: State, names: string[]) {
           : "用雷修清理侧翼或强化防具。";
   return (
     "上次败于" +
-    (s.lostTo > 8 ? lords[s.lostTo - 9][0] : names[s.lostTo - 1]) +
+    (s.portalLoss
+      ? lostAbove(s)
+      : s.lostTo > 8
+        ? lords[s.lostTo - 9][0]
+        : names[s.lostTo - 1]) +
     " · 剩余 " +
     s.leftPct +
     "% · 最后一击 " +

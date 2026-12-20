@@ -1028,6 +1028,8 @@ function step(s: State, dummy = false): Event | undefined {
     );
     s.totals[2 * s.front.length] += Math.min(amount, s.hp);
     if (amount >= s.hp) {
+      s.portalLoss =
+        boss(s) && s.portal ? (s.palace ? 12 + s.palace : s.portal) : 0;
       s.lostTo = s.region && boss(s) ? 8 + s.region : monster(s) + 1;
       s.finalHit = amount;
       s.lossRound = s.round;

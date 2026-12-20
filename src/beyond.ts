@@ -2,6 +2,7 @@ import type { State } from "./world.ts";
 export const beyond = () => ({
   portal: 0,
   lastPortal: 0,
+  portalLoss: 0,
   passages: Array<number>(12).fill(0),
   essence: 0,
   repeatGate: false,
@@ -47,6 +48,7 @@ export const accessible = (s: State, j: number) =>
   s.level === 8 &&
   (j === 0 || s.passages[j - 1] > 0);
 export const validBeyond = (s: State) =>
+  s.portalLoss <= 16 &&
   s.lastPortal <= gates.length &&
   (!s.portal ||
     (s.mode === 1 &&
@@ -62,6 +64,10 @@ export const validBeyond = (s: State) =>
         (s.level === 8 || !!s.laps) &&
         (!j || s.passages[j - 1] > 0)),
   );
+export const lostAbove = (s: State) =>
+  s.portalLoss > 12
+    ? "仙宫 · " + gates[(s.portalLoss - 12) * 3 - 1][1]
+    : gates[s.portalLoss - 1]?.[1];
 export function rewardGate(s: State) {
   const j = s.portal - 1,
     first = !s.passages[j],

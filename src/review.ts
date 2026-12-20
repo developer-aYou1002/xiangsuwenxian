@@ -1,3 +1,4 @@
+import { lostAbove } from "./beyond.ts";
 import type { State, Event } from "./world.ts";
 import { professions } from "./followers.ts";
 import { tiers } from "./difficulty.ts";
@@ -72,9 +73,11 @@ export function recap(s: State) {
         ? "月蚀夜魇"
         : mode === 3
           ? "无尽塔 " + floor + " 层"
-          : s.lostTo > 8
-            ? lords[s.lostTo - 9][0]
-            : foes[s.lostTo - 1];
+          : s.portalLoss
+            ? lostAbove(s)
+            : s.lostTo > 8
+              ? lords[s.lostTo - 9][0]
+              : foes[s.lostTo - 1];
   const tips = [
     rage ? "首领狂暴，试试换上斩杀与爆发技能。" : "",
     adds ? "侧翼仍有 " + adds + " 人，试用雷链或感电清场。" : "",

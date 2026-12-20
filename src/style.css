@@ -985,3 +985,7 @@ dialog summary{color:#f4d592;cursor:pointer;margin:10px 0}
   .relic-row { font-size:12px; padding:4px; gap:3px }
 }
 .atlas.roaming{height:365px}.atlas.roaming button{padding:3px;line-height:1.25}.atlas.roaming small{font-size:11px;color:inherit}
+dialog .actions.crossTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.crossSite{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.crossSite button{flex-shrink:0}
+.crossSite p{margin:5px 0 0;font-size:12px}

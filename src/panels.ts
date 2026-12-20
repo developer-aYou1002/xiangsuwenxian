@@ -1,3 +1,4 @@
+import { halls } from "./court.ts";
 import { gatePanel, door } from "./gatePanel.ts";
 import { titleOf } from "./beyond.ts";
 import { journeyPage } from "./roamPanel.ts";
@@ -372,8 +373,8 @@ export function panel(s: State, key: string, i: number) {
       mode === 2
         ? "试炼塔"
         : ["主线", "秘境"][mode] + " · 第 " + (stage + 1) + " 关";
-    return `<h2>队伍战报</h2><p>本场 · ${s.portal ? titleOf(s.portal) : lands[s.region - 1] || label(s.mode, s.stage)} · ${s.duration / 10} 秒</p>${table(members, s.totals, s.duration)}
- ${s.result ? `<p>上场${["", "胜利", "败退", "撤离"][s.result]} · ${s.lastPortal ? titleOf(s.lastPortal) : lands[s.lastRegion - 1] || label(s.lastMode, s.lastStage)} · ${s.lastDuration / 10} 秒</p>${table(members, s.previous, s.lastDuration)}` : "<p>结束一关后保留上一场战报。</p>"}
+    return `<h2>队伍战报</h2><p>本场 · ${s.palace ? halls[s.palace - 1] : s.portal ? titleOf(s.portal) : lands[s.region - 1] || label(s.mode, s.stage)} · ${s.duration / 10} 秒</p>${table(members, s.totals, s.duration)}
+ ${s.result ? `<p>上场${["", "胜利", "败退", "撤离"][s.result]} · ${s.lastPalace ? halls[s.lastPalace - 1] : s.lastPortal ? titleOf(s.lastPortal) : lands[s.lastRegion - 1] || label(s.lastMode, s.lastStage)} · ${s.lastDuration / 10} 秒</p>${table(members, s.previous, s.lastDuration)}` : "<p>结束一关后保留上一场战报。</p>"}
  <p>按整关统计，含所有波次。贡献为实际输出、有效治疗和承伤之和占全队比例。回营与过波恢复不计入治疗。</p>`;
   }
   if (["tactics", "brew", "plan", "drink", "rule", "first"].includes(key)) {

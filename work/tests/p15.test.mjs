@@ -172,3 +172,22 @@ test("宫主解锁神器、铸造和升阶消耗、卸下不生效", () => {
   s.divinity[1] = 3;
   assert.equal(mirror(s, 100), 82);
 });
+test("旧刷宝账本只做完整迁移，界主与宫主分列", () => {
+  const s = promoted();
+  palace(s, 0);
+  assert.equal(s.bossKills[29], 1);
+  assert.equal(s.bossKills[41], 1);
+  restore(backup(s));
+  const old = veteran();
+  delete old.portal;
+  delete old.portalLoss;
+  delete old.passages;
+  delete old.essence;
+  delete old.lastPortal;
+  delete old.repeatGate;
+  for (const key of ["bossKills", "bossDark", "bossRare", "bossKept"])
+    old[key].length = 29;
+  assert.equal(restore(backup(old)).bossKills.length, 45);
+  old.bossRare.pop();
+  assert.throws(() => restore(backup(old)));
+});

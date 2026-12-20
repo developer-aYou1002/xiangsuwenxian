@@ -1,3 +1,5 @@
+import { gates } from "./beyond.ts";
+import { halls } from "./court.ts";
 import { foes, type State } from "./world.ts";
 import { lords } from "./landlords.ts";
 import { spiritIndex } from "./spire.ts";
@@ -10,10 +12,10 @@ export const farm = () => ({
   lootGrades: counts(7),
   bagged: 0,
   smelted: 0,
-  bossKills: counts(29),
-  bossKept: counts(29),
-  bossDark: counts(29),
-  bossRare: counts(29),
+  bossKills: counts(45),
+  bossKept: counts(45),
+  bossDark: counts(45),
+  bossRare: counts(45),
 });
 const total = (a: number[]) => a.reduce((x, y) => x + y, 0);
 export function validFarm(s: State) {
@@ -39,13 +41,17 @@ export function recordDrop(
   else s.smelted++;
   if (foe < 0) return;
   const gate = spiritIndex(s);
-  const i = s.nightRun
-    ? 28
-    : gate >= 0
-      ? 18 + gate
-      : s.region
-        ? 7 + s.region
-        : foe;
+  const i = s.palace
+    ? 40 + s.palace
+    : s.portal
+      ? 28 + s.portal
+      : s.nightRun
+        ? 28
+        : gate >= 0
+          ? 18 + gate
+          : s.region
+            ? 7 + s.region
+            : foe;
   s.bossKills[i]++;
   if (kept) s.bossKept[i]++;
   if (dark) s.bossDark[i]++;
@@ -58,6 +64,8 @@ export function farmPage(s: State, key: string) {
     ...lords.map((l) => l[0]),
     ...lords.map((l) => "塔·" + l[0]),
     "月蚀夜魇",
+    ...gates.map((g) => g[1]),
+    ...halls.map((h) => h + "宫主"),
   ];
   const rate = (n: number) =>
     s.farmTicks
