@@ -1,3 +1,11 @@
+import {
+  activeKey,
+  slotName,
+  slot,
+  selected,
+  saves,
+  reserve,
+} from "./slots.ts";
 import { preview, batchPage, labels } from "./batch.ts";
 import { snapshot, remember, awayPage } from "./away.ts";
 import { gather, guide, objective } from "./guide.ts";
@@ -55,9 +63,13 @@ let tab = 0,
   lastSave = 0,
   stamp = "",
   audio: AudioContext | undefined;
+let activeSlot = 0;
+const store = () => slot(localStorage, activeSlot);
+const cycleKey = () => beforeCycle + (activeSlot ? "." + activeSlot : "");
 function load() {
   try {
-    return openSave(localStorage);
+    activeSlot = selected(localStorage);
+    return openSave(store());
   } catch {
     locked = true;
     return { state: w.fresh(), warning: "本地存储不可用，请导出备份" };
@@ -73,7 +85,7 @@ function notify(message: string) {
 function save() {
   if (locked) return;
   try {
-    persist(localStorage, s);
+    persist(store(), s);
     lastSave = Date.now();
     text("save", "◆  已保存至本机");
   } catch {
@@ -594,7 +606,7 @@ function bag(i: number) {
 }
 function settings() {
   popup(
-    `<h2>设置与存档</h2><p>击败三波敌群后挑战首领。败退会回到本关起点，保留战利品。点击「自动推进」可改为本关循环。</p><p>挂机时自动存档，离线最多结算 8 小时。暂停后停止收益。切换浏览器或打开另一版本前，请先导出。</p><button class="choice" data-do="shake">暴击震屏（本次）<b>${scene.shakeEnabled ? "开启" : "关闭"}</b></button><button class="choice" data-do="numbers">伤害数字<b>${s.numbers ? "开启" : "关闭"}</b></button><button class="choice" data-do="music">五音乐曲 · 随音效开关<b>${s.music ? "开启" : "关闭"}</b></button><div class="actions"><button data-do="export">导出存档</button><button data-do="import">导入存档</button><button data-do="reset">重新开始</button></div>`,
+    `<h2>设置与存档</h2><button data-do='slots'>角色 ${activeSlot + 1} · 存档与恢复</button><p>击败三波敌群后挑战首领。败退会回到本关起点，保留战利品。点击「自动推进」可改为本关循环。</p><p>挂机时自动存档，离线最多结算 8 小时。暂停后停止收益。切换浏览器或打开另一版本前，请先导出。</p><button class="choice" data-do="shake">暴击震屏（本次）<b>${scene.shakeEnabled ? "开启" : "关闭"}</b></button><button class="choice" data-do="numbers">伤害数字<b>${s.numbers ? "开启" : "关闭"}</b></button><button class="choice" data-do="music">五音乐曲 · 随音效开关<b>${s.music ? "开启" : "关闭"}</b></button><div class="actions"><button data-do="export">导出存档</button><button data-do="import">导入存档</button><button data-do="reset">重新开始</button></div>`,
   );
 }
 function download(data = backup(s)) {
@@ -605,6 +617,12 @@ function download(data = backup(s)) {
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 }
 function replace(data: w.State) {
+  if (locked) return alert("当前窗口只读，请先导出。");
+  try {
+    reserve(store(), s);
+  } catch {
+    return alert("备份失败，未替换角色。");
+  }
   Object.assign(s, data, { time: Date.now() });
   rotate(s, s.time);
   logs.length = 0;
@@ -736,7 +754,7 @@ function action(b: HTMLButtonElement) {
     }
     case "oldCycle": {
       try {
-        const data = localStorage.getItem(beforeCycle);
+        const data = localStorage.getItem(cycleKey());
         if (data) return download(data);
       } catch {
         alert("无法读取本机备份");
@@ -759,7 +777,7 @@ function action(b: HTMLButtonElement) {
       )
         return;
       try {
-        localStorage.setItem(beforeCycle, backup(s));
+        localStorage.setItem(cycleKey(), backup(s));
       } catch {
         alert("备份写入失败，已取消轮回");
         return;
@@ -864,6 +882,44 @@ function action(b: HTMLButtonElement) {
     case "sound":
       s.sound = !s.sound;
       break;
+    case "slots":
+      if (locked) return alert("当前窗口只读，请先导出。");
+      popup(saves(localStorage, activeSlot, s), "slots");
+      return;
+    case "switchSlot": {
+      if (locked || i === activeSlot || ![0, 1, 2].includes(i)) return;
+      save();
+      if (locked) return;
+      try {
+        const next = openSave(slot(localStorage, i));
+        localStorage.setItem(activeKey, String(i));
+        activeSlot = i;
+        Object.assign(s, next.state);
+        logs.length = 0;
+        dialog.close();
+        chooseTab(0);
+        run();
+        save();
+        notify(next.warning || "已切换角色 " + (i + 1));
+      } catch {
+        alert("无法切换，请检查本机存储空间。");
+      }
+      return;
+    }
+    case "recover": {
+      try {
+        const previous = restore(
+          store().getItem(key + (i ? ".prev" : ".safe")) || "",
+        );
+        if (
+          confirm("恢复 " + title(previous) + "？当前进度将保留在覆盖前备份。")
+        )
+          replace(previous);
+      } catch {
+        alert("备份无法读取，当前角色未变。");
+      }
+      return;
+    }
     case "settings":
       return settings();
     case "shake":
@@ -917,7 +973,11 @@ document.addEventListener("visibilitychange", () =>
 );
 window.addEventListener("pagehide", save);
 window.addEventListener("storage", (e) => {
-  if (e.key !== key || locked) return;
+  if (
+    (e.key !== null && e.key !== slotName(activeSlot) && e.key !== activeKey) ||
+    locked
+  )
+    return;
   locked = true;
   text("save", "其他窗口已存档，本页停止写入");
   notify("多窗口运行，请保留一个窗口并刷新");

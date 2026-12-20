@@ -74,3 +74,30 @@ test("批量操作只修改副本，逐笔扣费，无超支或降级", () => {
   restore(backup(b.s));
 });
 import { readFileSync } from "node:fs";
+import { slot, selected, activeKey, reserve } from "../../src/slots.ts";
+import { persist, openSave, key } from "../../src/save.ts";
+test("旧档留在一号，角色槽、自动备份和覆盖前备份相互隔离", () => {
+  const data = new Map(),
+    db = {
+      getItem: (k) => data.get(k) ?? null,
+      setItem: (k, v) => data.set(k, v),
+    };
+  const a = w.fresh();
+  a.gold = 80;
+  persist(db, a);
+  assert.equal(selected(db), 0);
+  assert.equal(openSave(slot(db, 0)).state.gold, 80);
+  const b = slot(db, 1);
+  a.gold = 300;
+  persist(b, a);
+  reserve(b, a);
+  a.gold = 250;
+  persist(b, a);
+  b.setItem(key, "bad");
+  db.setItem(activeKey, "1");
+  assert.equal(selected(db), 1);
+  assert.equal(openSave(b).state.gold, 300);
+  assert.equal(restore(b.getItem(key + ".safe")).gold, 300);
+  assert.equal(openSave(db).state.gold, 80);
+  assert.throws(() => slot(db, 4));
+});
